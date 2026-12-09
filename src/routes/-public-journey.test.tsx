@@ -19,10 +19,9 @@ vi.mock("@/framework/router", () => ({
   ),
 }));
 vi.mock("@/components/site/trailer", () => ({ Trailer: () => <div>Film preview</div> }));
-vi.mock("@/components/site/backtrace", () => ({ Backtrace: () => <div>Trace illustration</div> }));
 import { Route } from "./index";
 describe("client homepage", () => {
-  it("puts discussion before platform and retains the complete evidence journey", () => {
+  it("keeps a brand-first hero and a shorter evidence journey", () => {
     const Home = Route.options.component!;
     const html = renderToStaticMarkup(<Home />);
     expect(html).toContain("Human imagination.");
@@ -34,16 +33,11 @@ describe("client homepage", () => {
       "Build a bounded workflow",
       "Harden the release path",
       "Inspect the architecture",
-      "Read the source",
-      "Compare product availability",
-      "Open the documentation",
-      "Engagement process",
       "Film preview",
       "AI should amplify human creativity.",
       "Distinct roles. One inspectable architecture.",
-      "Hosted Quesar APIs and platform SDKs are not published.",
-      "NYON: deterministic worlds",
-      "Build in the open.",
+      "Ask the architecture without inventing a model.",
+      "Catalog explorer",
     ])
       expect(html).toContain(text);
     expect(html).toContain('href="/contact"');
@@ -51,8 +45,10 @@ describe("client homepage", () => {
     expect(html).toContain("Planned");
     expect(html).toContain('href="/abbey"');
     expect(html).toContain('href="/developers"');
-    expect(html).toContain('href="/source/nyon"');
-    expect(html).toContain("This example illustrates an inspectable trace.");
+    expect(html).toContain('href="/architecture"');
+    expect(html).toContain('id="catalog"');
+    expect(html).toContain('id="film"');
+    expect(html).toContain('id="builders"');
     const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map((match) => match[1]);
     expect(new Set(ids).size).toBe(ids.length);
   });

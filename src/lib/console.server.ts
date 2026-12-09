@@ -298,6 +298,19 @@ async function recordAudit(userId: string, content: AuditContent, provider: stri
   return { id, createdAt: iso(row.created_at), expiresAt: iso(row.expires_at) };
 }
 
+/**
+ * Seal a finished streaming turn. Used by `/api/chat` after the model reply is
+ * complete; if this throws, the stream must fail so the client drops the reply.
+ */
+export async function sealConversationAudit(
+  userId: string,
+  content: AuditContent,
+  provider: string,
+  model: string,
+) {
+  return recordAudit(userId, content, provider, model);
+}
+
 // ------------------------------------------------------------ audit reading
 
 export interface AuditSummary {
