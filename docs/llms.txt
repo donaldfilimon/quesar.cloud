@@ -5,7 +5,6 @@
 ## Site
 - [Quesar by MLAI: Private AI operations](https://quesar.cloud/): AI engineering engagements for traceable retrieval, bounded agent workflows, and private deployment.
 - [Abbey — Adaptive assistant on MLAI architecture](https://quesar.cloud/abbey): Abbey is the adaptive assistant experience on Quesar: a local document workspace and a CLI/TUI companion that will not claim what the ledger cannot prove.
-- [Abbey bot — Quesar](https://quesar.cloud/abbey-bot): Browser persona-routing illustration with an optional configured server model-request path.
 - [ABI — Orchestration and inspectable context](https://quesar.cloud/abi): ABI is MLAI's local nightly Rust framework for routing assistant requests, assembling inspectable context, and reporting capabilities honestly.
 - [About — MLAI Corporation](https://quesar.cloud/about): MLAI Corporation values, operating principles, and registration-level facts.
 - [Apps — Quesar surfaces](https://quesar.cloud/apps): In-browser orientations of MLAI apps: Abbey workspace, mobile vault, Quasar studio, Abbey bot, plugins, and more.

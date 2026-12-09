@@ -1,5 +1,6 @@
 import { createFileRoute, useNavigate } from "@/framework/router";
 import { ArchitectureDiagram } from "@/components/diagram/architecture-diagram";
+import { CatalogExplorer } from "@/components/site/catalog-explorer";
 import { JourneyRail, PageClose, PageHero, Section, StepList } from "@/components/site";
 import { architectureSteps } from "@/lib/mlai/categories/architecture";
 import { fieldNotesOffline } from "@/lib/mlai/categories/site-copy";
@@ -52,6 +53,13 @@ function ArchitecturePage() {
             void navigate({ search: { node: id }, replace: true });
           }}
         />
+      </Section>
+      <Section
+        eyebrow="Catalog explorer"
+        title="Ask the diagram without inventing a model."
+        lede="Lexical retrieval over the same architecture nodes. Live streaming desks stay on the signed-in server deployment."
+      >
+        <CatalogExplorer />
       </Section>
       <Section
         eyebrow="Reading the diagram"
