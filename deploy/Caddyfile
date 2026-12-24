@@ -1,0 +1,12 @@
+# HTTPS in front of quesar-server. Caddy obtains and renews the certificate for
+# QUESAR_HOST, and redirects http to https.
+{$QUESAR_HOST} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+
+	reverse_proxy server:8787 {
+		# Overwrites whatever the client sent: the server keys rate limits on
+		# this header (TRUSTED_PROXY=x-real-ip).
+		header_up X-Real-IP {remote_host}
+	}
+}

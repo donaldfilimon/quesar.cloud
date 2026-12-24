@@ -34,6 +34,8 @@ bun run build    # the live export it serves (server/site/)
 bun run server   # http://127.0.0.1:8787
 ```
 
+To run it on a host, see [`deploy/README.md`](../deploy/README.md).
+
 For frontend work, run `bun run dev` beside it and open `http://localhost:8080`:
 the dev server passes `/api/*` on to this one (`QUESAR_API_ORIGIN` names another
 address). Without `DATABASE_URL` the site loads and every account feature says it

@@ -2,7 +2,7 @@
 
 This checklist is for Donald. Claude sets no secret values.
 
-The static site on GitHub Pages needs **none** of these. They are for `quesar-server` (`server/README.md`), the Rust process that serves the live site. It has no host yet; put the values in that host's private environment, never in the repository.
+The static site on GitHub Pages needs **none** of these. They are for `quesar-server` (`server/README.md`), the Rust process that serves the live site. It has no host yet; put the values in that host's private environment, never in the repository. `deploy/README.md` has the deployment files and steps; with them, the values go in `deploy/.env`, and `DATABASE_URL`, `PUBLIC_ORIGIN`, `QUESAR_ENV` and `TRUSTED_PROXY` are set for you.
 
 | Variable | Needed for | How to get it |
 |---|---|---|

@@ -72,7 +72,7 @@ on an unused port. Vitest remains the unit-test runner; Playwright is the
 separate browser acceptance runner.
 
 - **As of 2026-09-23, `https://quesar.cloud` is the static build**, served by GitHub Pages from `main:/docs`. `bun run build:static` runs the Next static export (`VITE_STATIC_SITE=true` is defined for it in `next.config.ts`), `scripts/next-export.ts` moves each `x.html` to `x/index.html`, then `scripts/publish-static.ts` replaces `docs/` wholesale and adds `.nojekyll` (Pages must serve `_next/`), `CNAME` and the sitemap; the export's own `404.html` is the Pages 404. **`docs/` is build output only: never hand-edit it.** Internal records go in `notes/`. The `quesar-static-publish` skill (`.claude/skills/`) is the republish recipe: how to tell a real `docs/` change from timestamp noise, why built pages need `grep -a`, and the two-commit (source, then `build(docs): ...`) convention.
-- The live site (`bun run build` served by `quesar-server`) has no hosting yet. It needs a persistent host, PostgreSQL and an HTTPS proxy; `server/README.md` has its variables and "Before go-live", and secrets are in `notes/deploy/secrets-checklist.md`. Audit expiry runs inside the server, so no scheduler is needed.
+- The live site (`bun run build` served by `quesar-server`) has no hosting yet. It needs a persistent host, PostgreSQL and an HTTPS proxy; `Dockerfile` and `deploy/` (Compose, Caddy, `deploy/README.md`) run all three on one machine; `server/README.md` has its variables and "Before go-live", and secrets are in `notes/deploy/secrets-checklist.md`. Audit expiry runs inside the server, so no scheduler is needed.
 - `git fetch` before any push, never force-push.
 
 ## Architecture

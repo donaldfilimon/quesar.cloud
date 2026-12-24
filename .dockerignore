@@ -1,0 +1,26 @@
+# Secrets never enter the build context.
+**/.env
+**/.env.*
+**/*.pem
+**/*.p8
+.git
+.claude
+.codex
+.agents
+# Build output and local scratch.
+**/node_modules
+.next*
+out
+server/target
+server/site
+test-results
+playwright-report
+screenshots
+artifacts
+# Not inputs of the live site or its server.
+docs
+notes
+native
+sidecars
+e2e
+deploy
