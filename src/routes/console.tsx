@@ -4,11 +4,12 @@ import { AdminLink } from "@/components/console/admin-link";
 import { AuditsPanel } from "@/components/console/audits-panel";
 import { ChatPanel } from "@/components/console/chat-panel";
 import { NotesPanel } from "@/components/console/notes-panel";
+import { UsagePanel } from "@/components/console/usage-panel";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { RequireSession } from "@/lib/auth/gates";
 import { isArchitectureNodeId } from "@/lib/architecture-node-ids";
 
-const TABS = ["notes", "chat", "audits"] as const;
+const TABS = ["notes", "chat", "audits", "usage"] as const;
 type ConsoleTab = (typeof TABS)[number];
 
 function parseNode(value: unknown) {
@@ -75,6 +76,7 @@ function ConsoleTabs() {
                   <TabsTrigger value="notes">Notes</TabsTrigger>
                   <TabsTrigger value="chat">Chat</TabsTrigger>
                   <TabsTrigger value="audits">My audits</TabsTrigger>
+                  <TabsTrigger value="usage">Usage</TabsTrigger>
                 </TabsList>
                 <TabsContent value="notes">
                   <NotesPanel initialNode={node} />
@@ -84,6 +86,9 @@ function ConsoleTabs() {
                 </TabsContent>
                 <TabsContent value="audits">
                   <AuditsPanel />
+                </TabsContent>
+                <TabsContent value="usage">
+                  <UsagePanel />
                 </TabsContent>
               </Tabs>
             </Section>

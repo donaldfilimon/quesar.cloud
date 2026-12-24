@@ -35,10 +35,15 @@ describe("llm", () => {
 
   it("uses xAI when its key is set", async () => {
     process.env.XAI_API_KEY = "k";
-    const fetchSpy = vi.fn(async (_url: string, _init?: RequestInit) => reply("from grok"));
+    const fetchSpy = vi.fn(async (_url: string, _init?: RequestInit) =>
+      Response.json({
+        choices: [{ message: { content: "from grok" } }],
+        usage: { prompt_tokens: 7, completion_tokens: 3 },
+      }),
+    );
     vi.stubGlobal("fetch", fetchSpy);
     const result = await complete({ messages: user });
-    expect(result).toEqual({ ok: true, provider: "xai", model: "grok-4.5", text: "from grok" });
+    expect(result).toEqual({ ok: true, provider: "xai", model: "grok-4.5", text: "from grok", usage: { inputTokens: 7, outputTokens: 3 } });
     expect(String(fetchSpy.mock.calls[0][0])).toContain("api.x.ai");
   });
 

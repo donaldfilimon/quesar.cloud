@@ -14,9 +14,19 @@ const byId = z.object({ id: z.string().max(64) });
 
 export const listMyConversations = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
-  .validator((input: unknown) => z.object({ surface: z.enum(CHAT_SURFACES) }).parse(input))
+  .validator((input: unknown) =>
+    z
+      .object({ surface: z.enum(CHAT_SURFACES).optional(), projectId: z.uuid().optional() })
+      .parse(input),
+  )
   .handler(async ({ context, data }) =>
-    (await import("./server/conversations.server")).listConversations(context.userId, data.surface),
+    (await import("./server/conversations.server")).listConversations(
+      context.userId,
+      data.surface,
+      {
+        projectId: data.projectId,
+      },
+    ),
   );
 
 export const readMyConversation = createServerFn({ method: "POST" })
@@ -24,6 +34,19 @@ export const readMyConversation = createServerFn({ method: "POST" })
   .validator((input: unknown) => byId.parse(input))
   .handler(async ({ context, data }) =>
     (await import("./server/conversations.server")).readConversation(context.userId, data.id),
+  );
+
+export const fileMyConversation = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: unknown) =>
+    z.object({ id: z.uuid(), projectId: z.uuid().nullable() }).parse(input),
+  )
+  .handler(async ({ context, data }) =>
+    (await import("./server/conversations.server")).fileConversation(
+      context.userId,
+      data.id,
+      data.projectId,
+    ),
   );
 
 export const deleteMyConversation = createServerFn({ method: "POST" })

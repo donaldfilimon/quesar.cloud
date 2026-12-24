@@ -25,6 +25,7 @@ export type {
   ReadResult,
   TelemetrySummary,
 } from "./console.server";
+export type { Usage } from "./server/usage.server";
 
 const auditRead = z.object({ id: z.string().max(64), download: z.boolean().optional() });
 const reasoned = z.object({ id: z.string().max(64), reason: z.string().max(400) });
@@ -53,6 +54,10 @@ export const sendChat = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) =>
     (await import("./console.server")).runChat(context.userId, data.messages),
   );
+
+export const getMyUsage = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .handler(async ({ context }) => (await import("./server/usage.server")).usageFor(context.userId));
 
 export const listMyAudits = createServerFn({ method: "GET" })
   .middleware([authMiddleware])
