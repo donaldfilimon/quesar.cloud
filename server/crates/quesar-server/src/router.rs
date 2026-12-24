@@ -202,6 +202,9 @@ pub fn router_with_services(
         // A service, not a nested router: a nested router does not answer
         // `/api/fn/` itself, and its fallback must see every path below.
         .nest_service(api::MOUNT, functions)
+        .nest(api::chat::MOUNT, api::chat::routes())
+        .nest(api::connections::MOUNT, api::connections::routes())
+        .nest(api::v1::MOUNT, api::v1::routes())
         .nest(api::telemetry::MOUNT, api::telemetry::routes())
         .nest(api::csp_report::MOUNT, api::csp_report::routes())
         .route("/docs/intro", get(docs_intro))

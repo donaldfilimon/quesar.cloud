@@ -4,18 +4,51 @@
 use ts_rs::{Config, TS};
 
 use crate::{
-    ErrorBody, NoInput, ServerFunction,
+    Done, ErrorBody, False, NoInput, Outcome, Refusal, ServerFunction, True,
     billing::{
         BillingPlan, BillingPlansResult, BillingReason, CheckoutResult, CreateCheckout,
         CreateCheckoutInput, GetBillingPlans,
     },
     commerce::{CommerceReadiness, CommerceStorage, GetCommerceReadiness, PaymentMode},
+    connections::{
+        ConnectionReason, WorkspaceConnection, WorkspaceConnections, WorkspaceDisconnected,
+        WorkspaceFile, WorkspaceFileKind, WorkspaceFiles, WorkspaceProvider, WorkspaceSource,
+    },
+    console::{
+        AcceptConsent, AcceptConsentInput, AdminAudits, AdminAuditsInput, AdminDeleteAudit,
+        AdminInquiries, AdminReadAudit, AdminReason, AdminStatus, AdminTelemetry, AskDesk,
+        AskDeskInput, AskPersona, AskPersonaInput, AuditContent, AuditOpened, AuditPolicy,
+        AuditReason, AuditReceipt, AuditRecord, AuditSummary, CatalogHit, ChatConsent, ChatReason,
+        ChatReply, ChatRole, ChatTurn, ConsentAccepted, ConsentReason, ConsoleStatus, Conversion,
+        DeleteMyAudit, DeskAnswer, DeskId, EventCounts, GetAdminStatus, GetConsoleStatus,
+        GetMyUsage, GetTelemetry, IdInput, InquiryRow, ListAudits, ListInquiries, ListMyAudits,
+        LlmStatus, PageInput, PersonaId, ReadAuditInput, ReadMyAudit, ReasonedInput, SendChat,
+        SendChatInput, TelemetrySummary, Usage, UsageDay, UsageGroup, WithdrawConsent,
+    },
+    conversations::{
+        ChatSurface, ConversationDeleted, ConversationMatches, ConversationMessage,
+        ConversationOpened, ConversationReason, ConversationRecord, ConversationSummary,
+        Conversations, DeleteConversation, FileConversation, FileConversationInput,
+        ListConversations, ListConversationsInput, ReadConversation, SearchConversations,
+        SearchConversationsInput,
+    },
     inquiries::{
         GetTurnstileConfig, InquiryCode, InquiryField, InquiryResult, SendInquiry,
         SendInquiryInput, TurnstileConfig,
     },
     profile::{GetProfile, ProfileRecord},
     quasar::GetQuasarDefaultOrigin,
+    studio::{
+        ActionId, AgentDocument, AgentTool, ApiKeyCreated, ApiKeySummary, ArtifactDocument,
+        ArtifactFormat, CreateApiKey, CreateApiKeyInput, DeleteStudio, DocumentContent,
+        DocumentKind, DocumentSummary, DraftFailure, DraftInterface, DraftInterfaceInput,
+        DraftReason, ExperimentDocument, ExperimentRun, FeedItem, FeedSource, InterfaceData,
+        InterfaceDataRead, InterfaceDocument, InterfaceDraft, InterfaceNode, KeyReason, LabReason,
+        ListApiKeys, ListStudio, MetricSource, ProjectDocument, RateLab, RateLabInput,
+        ReadInterfaceData, ReadStudio, ReadStudioInput, RevokeApiKey, Revoked, RunLab, RunLabInput,
+        SaveStudio, SaveStudioInput, Step, StepStudio, StepStudioInput, StudioDocument, StudioList,
+        StudioOpened, StudioReason, Tone,
+    },
     workspace::{AddNote, AddNoteInput, DeleteNote, DeleteNoteInput, FieldNote, ListNotes},
 };
 
@@ -52,6 +85,39 @@ fn functions() -> Vec<Entry> {
         entry::<GetProfile>(),
         entry::<GetBillingPlans>(),
         entry::<CreateCheckout>(),
+        entry::<GetConsoleStatus>(),
+        entry::<AcceptConsent>(),
+        entry::<WithdrawConsent>(),
+        entry::<SendChat>(),
+        entry::<GetMyUsage>(),
+        entry::<ListMyAudits>(),
+        entry::<ReadMyAudit>(),
+        entry::<DeleteMyAudit>(),
+        entry::<GetAdminStatus>(),
+        entry::<ListAudits>(),
+        entry::<AdminReadAudit>(),
+        entry::<AdminDeleteAudit>(),
+        entry::<GetTelemetry>(),
+        entry::<ListInquiries>(),
+        entry::<AskPersona>(),
+        entry::<AskDesk>(),
+        entry::<ListConversations>(),
+        entry::<ReadConversation>(),
+        entry::<FileConversation>(),
+        entry::<DeleteConversation>(),
+        entry::<SearchConversations>(),
+        entry::<ListStudio>(),
+        entry::<ReadStudio>(),
+        entry::<SaveStudio>(),
+        entry::<StepStudio>(),
+        entry::<DeleteStudio>(),
+        entry::<DraftInterface>(),
+        entry::<ReadInterfaceData>(),
+        entry::<RunLab>(),
+        entry::<RateLab>(),
+        entry::<ListApiKeys>(),
+        entry::<CreateApiKey>(),
+        entry::<RevokeApiKey>(),
     ]
 }
 
@@ -115,6 +181,112 @@ pub fn files() -> Vec<(String, String)> {
     one::<BillingPlansResult>(&mut out);
     one::<CreateCheckoutInput>(&mut out);
     one::<CheckoutResult>(&mut out);
+    one::<True>(&mut out);
+    one::<Done>(&mut out);
+    one::<Refusal<String>>(&mut out);
+    one::<Outcome<String, String>>(&mut out);
+    one::<ChatRole>(&mut out);
+    one::<ChatTurn>(&mut out);
+    one::<AuditContent>(&mut out);
+    one::<LlmStatus>(&mut out);
+    one::<ChatConsent>(&mut out);
+    one::<AuditPolicy>(&mut out);
+    one::<ConsoleStatus>(&mut out);
+    one::<AcceptConsentInput>(&mut out);
+    one::<ConsentReason>(&mut out);
+    one::<ConsentAccepted>(&mut out);
+    one::<SendChatInput>(&mut out);
+    one::<ChatReason>(&mut out);
+    one::<AuditReceipt>(&mut out);
+    one::<ChatReply>(&mut out);
+    one::<AuditSummary>(&mut out);
+    one::<AuditRecord>(&mut out);
+    one::<ReadAuditInput>(&mut out);
+    one::<IdInput>(&mut out);
+    one::<AuditReason>(&mut out);
+    one::<AuditOpened>(&mut out);
+    one::<UsageGroup>(&mut out);
+    one::<UsageDay>(&mut out);
+    one::<Usage>(&mut out);
+    one::<DeskId>(&mut out);
+    one::<PersonaId>(&mut out);
+    one::<CatalogHit>(&mut out);
+    one::<AskPersonaInput>(&mut out);
+    one::<AskDeskInput>(&mut out);
+    one::<DeskAnswer>(&mut out);
+    one::<AdminStatus>(&mut out);
+    one::<AdminReason>(&mut out);
+    one::<AdminAuditsInput>(&mut out);
+    one::<AdminAudits>(&mut out);
+    one::<ReasonedInput>(&mut out);
+    one::<EventCounts>(&mut out);
+    one::<Conversion>(&mut out);
+    one::<TelemetrySummary>(&mut out);
+    one::<AdminTelemetry>(&mut out);
+    one::<PageInput>(&mut out);
+    one::<InquiryRow>(&mut out);
+    one::<AdminInquiries>(&mut out);
+    one::<ChatSurface>(&mut out);
+    one::<ConversationSummary>(&mut out);
+    one::<ConversationMessage>(&mut out);
+    one::<ConversationRecord>(&mut out);
+    one::<ConversationReason>(&mut out);
+    one::<Conversations>(&mut out);
+    one::<ConversationMatches>(&mut out);
+    one::<ConversationOpened>(&mut out);
+    one::<ConversationDeleted>(&mut out);
+    one::<ListConversationsInput>(&mut out);
+    one::<FileConversationInput>(&mut out);
+    one::<SearchConversationsInput>(&mut out);
+    one::<False>(&mut out);
+    one::<WorkspaceProvider>(&mut out);
+    one::<ConnectionReason>(&mut out);
+    one::<WorkspaceConnection>(&mut out);
+    one::<WorkspaceConnections>(&mut out);
+    one::<WorkspaceDisconnected>(&mut out);
+    one::<WorkspaceFileKind>(&mut out);
+    one::<WorkspaceSource>(&mut out);
+    one::<WorkspaceFile>(&mut out);
+    one::<WorkspaceFiles>(&mut out);
+    one::<DocumentKind>(&mut out);
+    one::<Tone>(&mut out);
+    one::<InterfaceNode>(&mut out);
+    one::<InterfaceDocument>(&mut out);
+    one::<AgentDocument>(&mut out);
+    one::<ArtifactFormat>(&mut out);
+    one::<ArtifactDocument>(&mut out);
+    one::<ProjectDocument>(&mut out);
+    one::<ExperimentRun>(&mut out);
+    one::<ExperimentDocument>(&mut out);
+    one::<DocumentContent>(&mut out);
+    one::<DocumentSummary>(&mut out);
+    one::<StudioDocument>(&mut out);
+    one::<StudioReason>(&mut out);
+    one::<StudioList>(&mut out);
+    one::<StudioOpened>(&mut out);
+    one::<ReadStudioInput>(&mut out);
+    one::<SaveStudioInput>(&mut out);
+    one::<Step>(&mut out);
+    one::<StepStudioInput>(&mut out);
+    one::<DraftInterfaceInput>(&mut out);
+    one::<DraftFailure>(&mut out);
+    one::<DraftReason>(&mut out);
+    one::<InterfaceDraft>(&mut out);
+    one::<FeedItem>(&mut out);
+    one::<InterfaceData>(&mut out);
+    one::<InterfaceDataRead>(&mut out);
+    one::<RunLabInput>(&mut out);
+    one::<LabReason>(&mut out);
+    one::<RateLabInput>(&mut out);
+    one::<ApiKeySummary>(&mut out);
+    one::<CreateApiKeyInput>(&mut out);
+    one::<KeyReason>(&mut out);
+    one::<ApiKeyCreated>(&mut out);
+    one::<Revoked>(&mut out);
+    one::<MetricSource>(&mut out);
+    one::<FeedSource>(&mut out);
+    one::<ActionId>(&mut out);
+    one::<AgentTool>(&mut out);
     let idx = index(&functions(), &out);
     out.push(("index.ts".to_string(), idx));
     out
@@ -139,7 +311,7 @@ mod tests {
     #[test]
     fn function_names_are_well_formed_and_unique() {
         let names = function_names();
-        assert_eq!(names.len(), 10);
+        assert_eq!(names.len(), 43);
         for name in &names {
             assert!(valid_name(name), "bad function name {name}");
         }

@@ -24,6 +24,15 @@ studio, lab, API key, persona, usage and project flows were driven in a browser 
 
 Model behaviour was exercised with a local stand-in for the xAI API, not a live provider.
 
-Decision still open: the directive puts the server in Next.js, while `server/` is a Rust
-replacement for it. The new features are in Next.js only; the Rust server covers just their
-account deletion.
+Decision made 2026-12-24: the live features move to the Rust server in `server/`. Every
+phase above marked verified was verified on the Next.js server, which still serves the
+frontend. Rust port:
+
+| Part | State | Evidence or what is missing |
+| --- | --- | --- |
+| Chat, consent, audits, history, usage, admin, audit expiry | ported, tested | `server/crates/quesar-server/tests/api_console.rs`. |
+| Studio, interfaces, experiments, agents, API keys, `/api/v1` | ported, tested | `server/crates/quesar-server/tests/api_studio.rs`. |
+| Workspace connections (M5) | ported, tested | `server/crates/quesar-server/tests/api_workspace.rs`, against an in-process provider. Never run against Google or Microsoft. |
+| Commerce (M6) | not started | Runs the native `wdbx` binary, which this record's environment lacks. |
+| Frontend switch (M7) | not started | No page calls the Rust server yet, so nothing was checked in a browser. |
+| Removal of the Node server (M8) | not started | |

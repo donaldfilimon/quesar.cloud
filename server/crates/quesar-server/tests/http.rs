@@ -257,7 +257,7 @@ async fn unknown_api_paths_answer_in_json_for_every_method() {
     for method in [Method::GET, Method::POST, Method::DELETE] {
         let request = Request::builder()
             .method(method.clone())
-            .uri("/api/fn/console.sendChat")
+            .uri("/api/fn/console.noSuchFunction")
             // Same-origin first: a request that is not gets 403 before the
             // name is looked up (tests/api_fn.rs).
             .header("sec-fetch-site", "same-origin")

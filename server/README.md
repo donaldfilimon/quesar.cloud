@@ -5,14 +5,22 @@ and `/api/*` from a single origin, so the `__Host-` session cookies and the
 same-origin request checks hold without CORS.
 
 **Status: in development.** It is replacing the Next.js server build in stages;
-the plan and its progress log are in
-`notes/superpowers/plans/2026-11-10-rust-server-and-site-improvements.md`.
+the original plan is in git history
+(`git show 34cd289c^:notes/superpowers/plans/2026-11-10-rust-server-and-site-improvements.md`).
 It serves the export, answers `/api/readiness`, and provides the authentication
 API (see [Authentication](#authentication)). It also accepts anonymous
 telemetry and CSP reports. Its `/api/fn/*` routes cover public configuration,
 contact inquiries, and, for a signed-in user, workspace notes, the user's own
 profile (`profile.getProfile`) and billing (`billing.getBillingPlans`,
-`billing.createCheckout`). Their TypeScript types are generated from
+`billing.createCheckout`), the console (consent, chat, audits, usage, admin
+reads), conversation history, and the studio (documents, generated interfaces,
+experiments, API keys). `POST /api/chat` answers the site's chat in the AI SDK
+stream format, and `GET /api/v1/artifacts` serves API keys. Expired audits are
+deleted at startup and every 24 hours by the server itself, so no cron call is
+needed. `/api/workspace/*` connects Google Drive and SharePoint
+(see [Workspace connections](#workspace-connections)). **Not ported yet:**
+commerce (M6); then the frontend switch (M7) and the removal of the Node server
+(M8). The routes' TypeScript types are generated from
 `quesar-contract` into `src/lib/api/generated/`; the contract's `drift` test
 fails when the two differ. The frontend still uses the
 Next.js server for its live API calls while the Rust migration is in progress.
@@ -37,6 +45,7 @@ bun run server         # http://127.0.0.1:8787
 | `APP_ENCRYPTION_KEY`, `BETTER_AUTH_SECRET` | unset | The first set one keys the rate-limit subject hash (`APP_ENCRYPTION_KEY` also seals data). In production readiness reports `rate_limit_secret_missing` when neither is set. |
 | `STRIPE_PAYMENT_LINK` | unset | The hosted checkout link `billing.createCheckout` returns for the `pilot` plan, with `client_reference_id` and `prefilled_email` set from the session. Unset, billing reports `unconfigured`; not an `https` URL, `misconfigured`. |
 | `BILLING_PROVIDER` | `manual` | The provider label `billing.getBillingPlans` returns. |
+| `XAI_API_KEY`, `CLOUDFLARE_AI_GATEWAY_URL`/`_TOKEN`/`_ID`, `LLM_PROVIDER` | unset | The model provider, with the same names and rules as the Node server (`AGENTS.md`). Unset, the desk answers from the site catalog and says so; every other model call reports `not_configured`. |
 | `RUST_LOG`        | `info`           | Log filter. Logs are JSON on stdout.                                                           |
 
 `/api/readiness` reports the shape of the configuration only. It does not claim
@@ -100,12 +109,30 @@ optional variable switches that feature off, it never falls back to a guess.
 | `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` | No Apple sign-in (all four are needed; an unusable key is logged and turns Apple off). |
 | `TWITTER_CLIENT_ID`/`_SECRET` | No X sign-in. |
 | `ADMIN_EMAILS` | Nobody is admin. |
-| `WDBX_COMMERCE_DIRECTORY`, `WDBX_COMMERCE_CONFIG`, `WDBX_COMMERCE_HOST_KEY` (and `WDBX_BINARY`) | Account deletion answers 503 `DELETION_UNAVAILABLE` both when any `WDBX_COMMERCE_*` is set but the three are not all present, and when the configuration is complete (`WDBX_BINARY` plus the three as absolute paths), because the commerce store cannot be reached before M6. Deletion works only with none of the `WDBX_COMMERCE_*` variables set and no workspace connection on the user; `WDBX_BINARY` alone is irrelevant. |
+| `WDBX_COMMERCE_DIRECTORY`, `WDBX_COMMERCE_CONFIG`, `WDBX_COMMERCE_HOST_KEY` (and `WDBX_BINARY`) | Account deletion answers 503 `DELETION_UNAVAILABLE` both when any `WDBX_COMMERCE_*` is set but the three are not all present, and when the configuration is complete (`WDBX_BINARY` plus the three as absolute paths), because the commerce store cannot be reached before M6. Deletion works only with none of the `WDBX_COMMERCE_*` variables set; `WDBX_BINARY` alone is irrelevant. |
 
 Provider redirect URIs are `/api/auth/callback/google`, `/api/auth/callback/apple`
 and `/api/auth/callback/twitter` on the public origin. They are unchanged from
 Better Auth, so the URIs already registered carry over; register them for any
 new origin.
+
+### Workspace connections
+
+`GET /api/workspace/connect/{google,microsoft}` and its `callback` are browser
+navigations that end at `/console/workspace?connected=…` or `?error=…`;
+`connections`, `disconnect/{provider}` (POST, same origin), `drive` and
+`sharepoint` answer JSON. All need a session and share a limit of 60 requests a
+minute per user. They use `GOOGLE_OAUTH_CLIENT_ID`/`_SECRET`,
+`MICROSOFT_OAUTH_CLIENT_ID`/`_SECRET`/`_TENANT` and `APP_ENCRYPTION_KEY`; without
+them a provider is reported as `provider_not_configured` or
+`encryption_not_configured` and nothing is sent. The redirect URIs to register
+are `/api/workspace/callback/google` and `/api/workspace/callback/microsoft`.
+
+Only the refresh token is stored, sealed for its user and provider. The OAuth
+state is a single-use `auth_flows` row (migration 0015). Disconnecting and
+deleting the account revoke the grant at Google where possible; Microsoft offers
+no revocation endpoint, so the user removes that grant in their Microsoft
+account. The tests use an in-process provider, never Google or Microsoft.
 
 ### Cookies in development
 

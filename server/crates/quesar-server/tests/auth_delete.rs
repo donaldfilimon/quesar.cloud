@@ -4,7 +4,9 @@ mod common;
 
 use axum::http::StatusCode;
 use common::{COOKIE_NAME, Harness, PASSWORD};
+use quesar_auth::deletion::NoWorkspaceRevoker;
 use serde_json::{Value, json};
+use std::sync::Arc;
 use std::time::Duration;
 
 fn hours(h: u64) -> Duration {
@@ -456,8 +458,11 @@ async fn a_purge_failure_is_a_500_and_leaves_the_account_whole() {
 }
 
 #[tokio::test]
-async fn a_workspace_connection_refuses_deletion_until_revocation_exists() {
-    let h = Harness::new().await;
+async fn a_workspace_connection_refuses_deletion_without_a_revoker() {
+    let h = Harness::with_services(&[], |services, _| {
+        services.deletion.workspace = Arc::new(NoWorkspaceRevoker);
+    })
+    .await;
     let (id, cookie) = account(&h, "ada@example.com").await;
     sqlx::query("insert into workspace_connections (user_id, provider, sealed) values ($1, 'google', 'v1.x.y.z')")
         .bind(&id)

@@ -142,7 +142,12 @@ async fn check_constraints_refuse_unknown_values() {
     insert_user(pool, "u1").await;
     assert!(insert_flow(pool, "bad", "magic_link", None).await.is_err());
     assert!(insert_passkey(pool, "bad", "u1", "tablet").await.is_err());
-    for kind in ["oauth", "passkey_register", "passkey_authenticate"] {
+    for kind in [
+        "oauth",
+        "passkey_register",
+        "passkey_authenticate",
+        "workspace_oauth",
+    ] {
         insert_flow(pool, kind, kind, None).await.unwrap();
     }
     insert_passkey(pool, "ok", "u1", "singleDevice")

@@ -287,23 +287,29 @@ pub async fn attach_post(
     })
 }
 
-fn cookie_attributes(value: &str, max_age: i64) -> String {
-    format!("{BINDING_COOKIE}={value}; Path=/; Max-Age={max_age}; HttpOnly; Secure; SameSite=Lax")
+/// A `Set-Cookie` value with the attributes every flow cookie has.
+pub fn cookie(name: &str, value: &str, max_age: i64) -> String {
+    format!("{name}={value}; Path=/; Max-Age={max_age}; HttpOnly; Secure; SameSite=Lax")
 }
 
 /// The `Set-Cookie` value that carries the binding to the browser.
 pub fn binding_cookie(binding: &SecretToken) -> String {
-    cookie_attributes(binding.expose(), FLOW_TTL.whole_seconds())
+    cookie(BINDING_COOKIE, binding.expose(), FLOW_TTL.whole_seconds())
 }
 
 /// The `Set-Cookie` value that removes the binding cookie.
 pub fn clear_binding_cookie() -> String {
-    cookie_attributes("", 0)
+    cookie(BINDING_COOKIE, "", 0)
 }
 
 /// The binding from the request's `Cookie` headers: the first cookie of that
 /// name, if it is 43 base64url characters.
 pub fn read_binding_cookie(headers: &HeaderMap) -> Option<String> {
+    read_cookie(headers, BINDING_COOKIE)
+}
+
+/// As [`read_binding_cookie`], for the flow cookie called `cookie_name`.
+pub fn read_cookie(headers: &HeaderMap, cookie_name: &str) -> Option<String> {
     let value = headers
         .get_all(header::COOKIE)
         .iter()
@@ -311,7 +317,7 @@ pub fn read_binding_cookie(headers: &HeaderMap) -> Option<String> {
         .flat_map(|header| header.split(';'))
         .find_map(|pair| {
             let (name, value) = pair.trim().split_once('=')?;
-            (name == BINDING_COOKIE).then_some(value)
+            (name == cookie_name).then_some(value)
         })?;
     (value.len() == TOKEN_LEN
         && value

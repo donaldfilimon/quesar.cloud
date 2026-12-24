@@ -48,6 +48,10 @@ pub enum Bucket {
     Workspace,
     CommerceCreate,
     AuditExpiry,
+    /// `/api/v1`, per key owner.
+    Api,
+    /// `/api/v1` requests without a valid key, per client address.
+    ApiRefused,
     /// Sign-in and sign-up: Better Auth's `/sign-in*` and `/sign-up*` rule.
     AuthCredential,
     /// Every other auth endpoint.
@@ -65,6 +69,8 @@ impl Bucket {
             Self::Workspace => "workspace",
             Self::CommerceCreate => "commerce-create",
             Self::AuditExpiry => "audit-expiry",
+            Self::Api => "api",
+            Self::ApiRefused => "api-refused",
             Self::AuthCredential => "auth",
             Self::AuthGeneral => "auth-general",
         }
@@ -79,6 +85,7 @@ impl Bucket {
             Self::Workspace => (60_000, 60),
             Self::CommerceCreate => (3_600_000, 20),
             Self::AuditExpiry => (60_000, 5),
+            Self::Api | Self::ApiRefused => (60_000, 60),
             Self::AuthCredential => (10_000, 3),
             Self::AuthGeneral => (10_000, 100),
         };
