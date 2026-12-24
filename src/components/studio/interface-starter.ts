@@ -1,4 +1,4 @@
-import type { InterfaceDocument } from "@/lib/studio/schemas";
+import type { InterfaceDocument } from "@/lib/studio/documents";
 
 /** A new interface: useful as it is, with no model needed. */
 export const STARTER: InterfaceDocument = {

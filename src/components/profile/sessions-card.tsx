@@ -1,47 +1,35 @@
 import { Surface } from "@/components/site";
 import { Button } from "@/components/ui/button";
+import type { SessionRow } from "@/lib/auth/client";
 
-export interface SessionRow {
-  id: string;
-  token: string;
-  createdAt: Date | string;
-  expiresAt: Date | string;
-  ipAddress?: string | null;
-  userAgent?: string | null;
-}
+export type { SessionRow };
 
 export type SessionsState =
   | { kind: "loading" }
-  /** Better Auth refuses `list-sessions` once the session is older than `freshAge` (1 day). */
+  /** The server lists sessions only for a sign-in less than a day old. */
   | { kind: "stale" }
   | { kind: "error"; message: string }
   | { kind: "ready"; sessions: SessionRow[] };
 
-function when(value: Date | string): string {
-  const date = value instanceof Date ? value : new Date(value);
+function when(value: string): string {
+  const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "unknown" : date.toLocaleString();
 }
 
 export function SessionsCard({
   state,
-  currentSessionId,
   busy,
-  canSignOut,
   onRevoke,
   onRevokeOthers,
   onSignOutEverywhere,
 }: {
   state: SessionsState;
-  currentSessionId: string | null;
   busy: boolean;
-  /** False for the disabled-auth dev user, who has no session to end. */
-  canSignOut: boolean;
-  onRevoke: (token: string) => void;
+  onRevoke: (id: string) => void;
   onRevokeOthers: () => void;
   onSignOutEverywhere: () => void;
 }) {
-  const others =
-    state.kind === "ready" ? state.sessions.filter((s) => s.id !== currentSessionId) : [];
+  const others = state.kind === "ready" ? state.sessions.filter((s) => !s.current) : [];
   return (
     <Surface>
       <p className="text-xs text-fg-subtle">Active sessions</p>
@@ -61,7 +49,6 @@ export function SessionsCard({
       {state.kind === "ready" ? (
         <ul className="mt-3 grid gap-3">
           {state.sessions.map((session) => {
-            const current = session.id === currentSessionId;
             return (
               <li
                 key={session.id}
@@ -76,7 +63,7 @@ export function SessionsCard({
                     signed in {when(session.createdAt)} · expires {when(session.expiresAt)}
                   </p>
                 </div>
-                {current ? (
+                {session.current ? (
                   <span className="text-xs text-status-current">This device</span>
                 ) : (
                   <Button
@@ -84,7 +71,7 @@ export function SessionsCard({
                     variant="secondary"
                     size="sm"
                     disabled={busy}
-                    onClick={() => onRevoke(session.token)}
+                    onClick={() => onRevoke(session.id)}
                   >
                     Revoke
                   </Button>
@@ -107,11 +94,9 @@ export function SessionsCard({
         >
           Sign out other sessions
         </Button>
-        {canSignOut ? (
-          <Button type="button" variant="secondary" disabled={busy} onClick={onSignOutEverywhere}>
-            Sign out everywhere
-          </Button>
-        ) : null}
+        <Button type="button" variant="secondary" disabled={busy} onClick={onSignOutEverywhere}>
+          Sign out everywhere
+        </Button>
       </div>
     </Surface>
   );

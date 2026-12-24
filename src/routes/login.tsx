@@ -2,9 +2,6 @@ import { ServerOnlyNotice } from "@/components/site/server-only-notice";
 import { staticSite } from "@/lib/static-site";
 import { createFileRoute } from "@/framework/router";
 import { LoginForm } from "@/components/auth/login-form";
-import { authEnabled } from "@/lib/auth/enabled";
-import { getSignInMethods } from "@/lib/auth/methods";
-import type { SignInMethods } from "@/lib/auth/providers";
 import { safeInternalPath } from "@/lib/internal";
 import { pageHead } from "@/lib/seo";
 import { signInFailure, type SignInFailure } from "@/lib/auth/callback";
@@ -22,12 +19,8 @@ function parseNext(search: Record<string, unknown>): LoginSearch {
   };
 }
 
-const NO_METHODS: SignInMethods = { email: false, passkey: false, social: [] };
-
 export const Route = createFileRoute("/login")({
   validateSearch: (search: Record<string, unknown>): LoginSearch => parseNext(search),
-  // The static build has no server to ask; the page shows ServerOnlyNotice there.
-  loader: async () => (staticSite || !authEnabled ? NO_METHODS : getSignInMethods()),
   head: () =>
     pageHead("Sign in — Quesar", "Sign in to the desk for Abbey, Aviva, Abi, Quesar, and WDBX."),
   component: Login,

@@ -1,8 +1,8 @@
-use quesar_contract::console::{DeskId, PersonaId};
+use quesar_contract::console::DeskId;
 use quesar_services::catalog::Catalog;
 use quesar_services::console::{
-    AGENT_PROMPT, MAX_CHAT_BYTES, MAX_MESSAGE_CHARS, MAX_TURNS, POLICY_VERSION, RETENTION_DAYS,
-    SYSTEM_PREAMBLE, desk_prompt, persona_prompt, summarize,
+    MAX_CHAT_BYTES, MAX_MESSAGE_CHARS, MAX_TURNS, POLICY_VERSION, RETENTION_DAYS, SYSTEM_PREAMBLE,
+    summarize,
 };
 use quesar_services::crypto::{SealingKeys, digest};
 use quesar_services::desk::{catalog_hits, local_reply};
@@ -66,24 +66,22 @@ fn prompts_and_limits_match_the_typescript() {
     assert_eq!(constants["MAX_TURNS"], MAX_TURNS);
     assert_eq!(constants["MAX_CHAT_BYTES"], MAX_CHAT_BYTES);
     assert_eq!(constants["MAX_MESSAGE_CHARS"], MAX_MESSAGE_CHARS);
+}
 
-    // The vectors predate the shared prompt module, so the source decides.
-    let source = include_str!("../../../../src/lib/chat-surfaces.ts");
-    let has = |prompt: &str| assert!(source.contains(prompt), "{prompt}");
-    has(AGENT_PROMPT);
-    for desk in [
-        DeskId::Abbey,
-        DeskId::Aviva,
-        DeskId::Abi,
-        DeskId::Quesar,
-        DeskId::Wdbx,
+#[test]
+fn the_preamble_keeps_its_limits_on_what_may_be_claimed() {
+    for statement in [
+        "configured model provider on the Quesar website",
+        "separately running, operator-owned website-builder service",
+        "model-request path is separate from that builder",
+        "ABI, WDBX, and Abbey have their own source",
+        "Do not infer a trained Quesar foundation model",
+        "Distinguish source implementation, configured operation, and deployment acceptance",
+        "Never imply that an unverified target is a measured result",
     ] {
-        has(&format!("{}:", desk.name()));
-        has(desk_prompt(desk));
+        assert!(SYSTEM_PREAMBLE.contains(statement), "{statement}");
     }
-    for persona in [PersonaId::Abbey, PersonaId::Aviva, PersonaId::Abi] {
-        has(persona_prompt(persona));
-    }
+    assert!(!SYSTEM_PREAMBLE.contains("Quesar is the large model that trains and improves"));
 }
 
 #[test]

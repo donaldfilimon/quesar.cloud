@@ -53,7 +53,7 @@ export const DOCS_HUB_SECTIONS = [
     label: "Site surfaces",
     group: "Reference",
     title: "What this site exposes",
-    lede: "Protected surfaces require a Better Auth session and fail closed. There is no public hosted assistant API.",
+    lede: "Protected surfaces require a signed-in session and fail closed. There is no public hosted assistant API.",
   },
 ] as const;
 

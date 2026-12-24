@@ -1,5 +1,7 @@
 # Staging qualification and release boundary
 
+> **History only (2026-12-24).** The Node server this describes was removed; the server is Rust now. For running and deploying it, see [`server/README.md`](../../server/README.md) and [`secrets-checklist.md`](secrets-checklist.md).
+
 Prepared 2026-10-02. This runbook is not authorization to provision, configure
 secrets, migrate a shared database, deploy, call paid providers, or cut over.
 The current site remains GitHub Pages. A local green gate is not staged service

@@ -23,20 +23,22 @@ bun install --frozen-lockfile
 bun run dev
 ```
 
-Development runs the Next.js dev server (server mode) on port **8080**. It binds
+Development runs the Next.js dev server on port **8080**. Sign-in, chat and the
+other account features also need the Rust server, `bun run server`, in a second
+terminal (see [server/README.md](server/README.md)). It binds
 `0.0.0.0`, so use a trusted development network and do not expose it as a
 production service. If changing the port or origin, also configure
-`BETTER_AUTH_URL` as described in [AGENTS.md](AGENTS.md).
+`PUBLIC_ORIGIN` as described in [AGENTS.md](AGENTS.md).
 
 Use `bun run test`, not bare `bun test`: the configured test runner is Vitest.
 The project scripts use Node where declared; do not substitute `bun --bun`.
 
 ## Two delivery modes
 
-| Mode                          | Build                  | Boundary                                                                                                                                    |
-| ----------------------------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| Full server application       | `bun run build`        | Next.js server build (`.next-server/`) with optional configured auth, database, connectors, and model providers. Building is not deploying. |
-| Static research/showcase site | `bun run build:static` | Next.js static export published under `docs/`; server-only features show explicit unavailable notices.                                      |
+| Mode                          | Build                                  | Boundary                                                                                                                                                                                      |
+| ----------------------------- | -------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Live application              | `bun run build`, then `bun run server` | A static export in `server/site/`, served with `/api/*` by the Rust server. Auth, database, connectors and model providers are optional and configured separately. Building is not deploying. |
+| Static research/showcase site | `bun run build:static`                 | The same export published under `docs/`; server-only features show explicit unavailable notices.                                                                                              |
 
 The repository's publishing guidance identifies GitHub Pages from `main:/docs`
 as the static-site path. This README does not independently verify the live
@@ -47,17 +49,17 @@ to rebuild or publish the website.
 
 ## Architecture
 
-| Area                                                | Source                                                               |
-| --------------------------------------------------- | -------------------------------------------------------------------- |
-| Route modules (`createFileRoute`) and server routes | `src/routes/`, generated into `app/` by `scripts/next-routes.ts`     |
-| Router, server functions and their Next.js wiring   | `src/framework/`, `next.config.ts`, `proxy.server.ts`                |
-| Site UI and explicit server-only notices            | `src/components/site/`                                               |
-| Typed project/research content                      | `src/lib/site-identity.ts`, `src/lib/mlai/`                          |
-| Cinematic showcase                                  | `src/cinematic/`, with playback support in `src/lib/trailer-engine/` |
-| First-party authentication                          | `src/lib/auth/`                                                      |
-| Server services and model-provider interface        | `src/lib/server/`, including `llm/`                                  |
-| Database and release migrations                     | `src/lib/db.ts`, `migrations/`, `scripts/migrate.ts`                 |
-| Native shell                                        | `native/`, with its own package and dependency boundary              |
+| Area                                              | Source                                                               |
+| ------------------------------------------------- | -------------------------------------------------------------------- |
+| Route modules (`createFileRoute`)                 | `src/routes/`, generated into `app/` by `scripts/next-routes.ts`     |
+| Router and its Next.js wiring                     | `src/framework/`, `next.config.ts`                                   |
+| Site UI and explicit server-only notices          | `src/components/site/`                                               |
+| Typed project/research content                    | `src/lib/site-identity.ts`, `src/lib/mlai/`                          |
+| Cinematic showcase                                | `src/cinematic/`, with playback support in `src/lib/trailer-engine/` |
+| Browser calls to the server                       | `src/lib/api/`, `src/lib/auth/`                                      |
+| Server: authentication, services, model providers | `server/crates/` (Rust)                                              |
+| Database migrations                               | `migrations/`, applied by `quesar-server migrate`                    |
+| Native shell                                      | `native/`, with its own package and dependency boundary              |
 
 The site uses React, TypeScript, Next.js (App Router, webpack) and Tailwind. Read
 [`package.json`](package.json) for exact versions and scripts rather than
@@ -82,7 +84,7 @@ These commands describe required checks; they are not a claim that this commit
 has passed them. Browser acceptance, generated-asset verification, live auth,
 model-provider availability, and a deployment are separate evidence.
 
-Useful additional commands are `bun run start` (serves the last server build),
+Useful additional commands are `bun run test:e2e:server` (the live site in a browser, on the Rust server),
 `bun run check:parity`,
 `bun run check:research-drift`, and `bun run export:research-site`.
 Research drift is report-only. Review [CLAUDE.md](CLAUDE.md) for the complete
@@ -92,9 +94,9 @@ command map and output locations.
 
 Start with the environment table in [AGENTS.md](AGENTS.md). In particular:
 
-- Without `DATABASE_URL`, the default in-memory PGLite data does **not** survive
-  a restart or a new serverless instance. Persistent deployments need an
-  explicitly configured and qualified database.
+- Without `DATABASE_URL`, account features refuse; there is no in-memory
+  fallback. Persistent deployments need an explicitly configured and qualified
+  PostgreSQL database.
 - `bun run db:migrate` is an explicit state-changing release step, not part of
   `bun run build`. Never run it against an unintended database.
 - Authentication, encryption, workspace OAuth, and model providers require
@@ -105,7 +107,7 @@ Start with the environment table in [AGENTS.md](AGENTS.md). In particular:
   checks to make a demonstration appear functional.
 
 The complete account, provider, encryption, and administration boundaries are
-specified in `AGENTS.md` and the server sources. Static previews do not prove
+specified in `AGENTS.md`, `server/README.md` and the server sources. Static previews do not prove
 those live paths work.
 
 ## Content and provenance
@@ -126,6 +128,6 @@ Related projects: [ABI](https://github.com/donaldfilimon/abi),
 ## Contributing
 
 Read [AGENTS.md](AGENTS.md) first, then [CLAUDE.md](CLAUDE.md). Preserve the
-server/client boundary, generated files, static-mode behavior, and data-access
+separation of site and server, generated files, static-mode behavior, and data-access
 controls. Fetch current repository state before pushing, never force-push, and
 report checks that were not run alongside those that passed.

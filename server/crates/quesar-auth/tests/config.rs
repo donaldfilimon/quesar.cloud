@@ -88,22 +88,11 @@ fn x_needs_both_variables() {
 fn the_origin_loses_trailing_slashes_and_paths() {
     let c = config(&[("PUBLIC_ORIGIN", "https://quesar.cloud//")], true);
     assert_eq!(c.public_origin.as_deref(), Some("https://quesar.cloud"));
-    let c = config(
-        &[("BETTER_AUTH_URL", "https://quesar.cloud/app/x?y=1")],
-        true,
-    );
+    let c = config(&[("PUBLIC_ORIGIN", "https://quesar.cloud/app/x?y=1")], true);
     assert_eq!(c.public_origin.as_deref(), Some("https://quesar.cloud"));
     assert_eq!(c.rp_id, "quesar.cloud");
     assert_eq!(c.rp_origins, vec!["https://quesar.cloud"]);
     assert_eq!(c.rp_name, "Quesar");
-    let c = config(
-        &[
-            ("PUBLIC_ORIGIN", "https://a.example"),
-            ("BETTER_AUTH_URL", "https://b.example"),
-        ],
-        true,
-    );
-    assert_eq!(c.public_origin.as_deref(), Some("https://a.example"));
 }
 
 #[test]

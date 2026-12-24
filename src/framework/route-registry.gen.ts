@@ -39,7 +39,7 @@ import type { Route as Route36 } from "@/routes/projects";
 import type { Route as Route37 } from "@/routes/projects.$slug";
 import type { Route as Route38 } from "@/routes/quasar.new";
 import type { Route as Route39 } from "@/routes/quasar.settings";
-import type { Route as Route40 } from "@/routes/quasar.site.$id";
+import type { Route as Route40 } from "@/routes/quasar.site";
 import type { Route as Route41 } from "@/routes/quasar.sites";
 import type { Route as Route42 } from "@/routes/quesar";
 import type { Route as Route43 } from "@/routes/research";
@@ -110,7 +110,7 @@ declare module "./router" {
     "/projects/$slug": typeof Route37;
     "/quasar/new": typeof Route38;
     "/quasar/settings": typeof Route39;
-    "/quasar/site/$id": typeof Route40;
+    "/quasar/site": typeof Route40;
     "/quasar/sites": typeof Route41;
     "/quesar": typeof Route42;
     "/research": typeof Route43;

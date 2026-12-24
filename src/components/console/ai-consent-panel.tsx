@@ -19,10 +19,10 @@ export function AiConsentPanel({
         configured model provider. We do not automatically add your account email; content you
         submit may contain identifying information. Successful exchanges are sealed with
         AES-256-GCM, bound to your account, and assigned a {status?.policy.retentionDays ?? 365}-day
-        expiry. Automatic deletion requires the configured expiry job. You can inspect, export, and
-        delete your available audits. Allowlisted administrators with a linked Google or Apple
-        account can review and delete available audits with a stated reason; those actions are
-        logged. A model reply is shown only after its sealed audit is stored.
+        expiry. The server deletes expired audits at startup and every 24 hours while it runs. You
+        can inspect, export, and delete your available audits. Allowlisted administrators with a
+        linked Google or Apple account can review and delete available audits with a stated reason;
+        those actions are logged. A model reply is shown only after its sealed audit is stored.
       </p>
       <p className="mt-2 text-xs text-fg-muted">
         Consent is checked when a request is admitted. Withdrawal blocks future admissions; it does

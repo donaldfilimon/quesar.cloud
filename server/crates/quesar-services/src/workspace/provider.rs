@@ -233,18 +233,21 @@ mod tests {
 
     use super::*;
 
-    const TS: &str = include_str!("../../../../../src/lib/workspace-connectors/oauth.server.ts");
-
+    /// Spelled out in full, so a wider scope cannot be added without this test saying so.
     #[test]
-    fn scopes_are_the_read_only_ones_the_typescript_asks_for() {
-        for provider in super::super::PROVIDERS {
-            let quoted: Vec<String> = scopes(provider)
-                .split(' ')
-                .map(|scope| format!("\"{scope}\""))
-                .collect();
-            assert!(TS.contains(&format!("scopes: [{}]", quoted.join(", "))));
-            assert!(TS.contains(&format!("label: \"{}\"", label(provider))));
-        }
+    fn scopes_are_exactly_these_read_only_ones() {
+        let asked = super::super::PROVIDERS.map(|provider| (label(provider), scopes(provider)));
+        let expected = [
+            (
+                "Google Drive",
+                "https://www.googleapis.com/auth/drive.metadata.readonly openid email",
+            ),
+            (
+                "SharePoint / OneDrive",
+                "Files.Read.All User.Read offline_access",
+            ),
+        ];
+        assert_eq!(asked, expected);
     }
 
     #[test]

@@ -238,32 +238,22 @@ fn configured(secret: &str) -> RateLimitSecret {
 }
 
 #[test]
-fn resolves_the_secret_like_the_typescript() {
-    assert_eq!(resolve_secret(Some(" a "), Some("b")), configured("a"));
-    assert_eq!(resolve_secret(Some("  "), Some(" b ")), configured("b"));
-    assert_eq!(resolve_secret(None, Some("b")), configured("b"));
-    assert_eq!(resolve_secret(None, None), RateLimitSecret::Fallback);
-    assert_eq!(
-        resolve_secret(Some(""), Some("")),
-        RateLimitSecret::Fallback
-    );
+fn a_blank_secret_counts_as_unset() {
+    assert_eq!(resolve_secret(Some(" a ")), configured("a"));
+    for unset in [None, Some(""), Some("  ")] {
+        assert_eq!(resolve_secret(unset), RateLimitSecret::Fallback);
+    }
     assert_eq!(RateLimitSecret::Fallback.as_bytes(), b"quesar-rate-limit");
     assert_eq!(configured("a").as_bytes(), b"a");
 }
 
 #[test]
 fn production_refuses_the_public_fallback_secret() {
-    assert_eq!(resolve_secret_for(true, None, None), Err(SecretMissing));
+    assert_eq!(resolve_secret_for(true, None), Err(SecretMissing));
+    assert_eq!(resolve_secret_for(true, Some(" ")), Err(SecretMissing));
+    assert_eq!(resolve_secret_for(true, Some("s")), Ok(configured("s")));
     assert_eq!(
-        resolve_secret_for(true, Some(" "), Some("")),
-        Err(SecretMissing)
-    );
-    assert_eq!(
-        resolve_secret_for(true, None, Some("s")),
-        Ok(configured("s"))
-    );
-    assert_eq!(
-        resolve_secret_for(false, None, None),
+        resolve_secret_for(false, None),
         Ok(RateLimitSecret::Fallback)
     );
 }

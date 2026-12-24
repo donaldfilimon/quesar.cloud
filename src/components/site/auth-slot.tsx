@@ -2,7 +2,7 @@ import { lazy, Suspense } from "react";
 import { staticSite } from "@/lib/static-site";
 import { AuthSlotSkeleton } from "./auth-slot-skeleton";
 
-// Lazy so the Better Auth client (created at module load in `@/lib/auth/client`)
+// Lazy so the auth client (created at module load in `@/lib/auth/client`)
 // stays off the main bundle; in the static build this import is dead code.
 const LiveAuthSlot = lazy(() => import("./auth-slot-live"));
 

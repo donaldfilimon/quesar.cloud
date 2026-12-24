@@ -9,7 +9,7 @@ import {
   type DocumentSummary,
   type StudioDocument,
 } from "@/lib/studio";
-import type { DocumentContent, DocumentKind } from "@/lib/studio/schemas";
+import type { DocumentContent, DocumentKind } from "@/lib/studio/documents";
 import { staticSite } from "@/lib/static-site";
 
 /** Every studio document of the signed-in user, titles only. */

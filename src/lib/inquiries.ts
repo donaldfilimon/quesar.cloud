@@ -1,53 +1,12 @@
 /**
- * Contact inquiries: the public submit server function and the Turnstile
- * config the `/contact` page needs. Listing inquiries is admin-only (WS A).
- *
- * Public, so there is no `authMiddleware`. A signed-in caller is still
- * attributed: `optionalSession` reads the session the same way
- * `authMiddleware` does, but resolves to `null` instead of throwing.
+ * Contact inquiries: the public submit call and the Turnstile config `/contact`
+ * needs. The server attributes an inquiry to the session when there is one.
  */
-import { createMiddleware, createServerFn } from "@/framework/server-fn";
-import { coerceInquiryInput, type InquiryResult } from "@/lib/inquiry-rules";
+import { serverFn } from "@/lib/api/client";
 
-export { INQUIRY_LIMITS, TOPICS, type InquiryResult, type InquiryTopic } from "@/lib/inquiry-rules";
+export { INQUIRY_LIMITS, TOPICS, type InquiryTopic } from "@/lib/inquiry-rules";
+export type { InquiryResult, TurnstileConfig } from "@/lib/api/generated";
 
-/**
- * Like `authMiddleware`, minus the refusal. `getSessionUser` (not
- * `requireUserId`) on purpose: with auth disabled `requireUserId` returns the
- * shared dev user, which would stamp every anonymous inquiry with it.
- */
-const optionalSession = createMiddleware({ type: "function" }).server(async ({ next }) => {
-  const { assertSameSiteRequest } = await import("@/lib/auth/isolation.server");
-  assertSameSiteRequest();
-  let userId: string | null;
-  try {
-    const { getSessionUser } = await import("@/lib/auth/verify.server");
-    userId = (await getSessionUser())?.id ?? null;
-  } catch {
-    userId = null;
-  }
-  return next({ context: { userId } });
-});
-
-export const sendInquiry = createServerFn({ method: "POST" })
-  .middleware([optionalSession])
-  .validator((input: unknown) => coerceInquiryInput(input))
-  .handler(async ({ data, context }): Promise<InquiryResult> => {
-    const { getRequest } = await import("@/framework/server-fn");
-    const { submitInquiry } = await import("@/lib/server/inquiries.server");
-    return submitInquiry(data, { request: getRequest(), userId: context.userId });
-  });
-
-export type TurnstileConfig =
-  { state: "off" } | { state: "misconfigured" } | { state: "ready"; siteKey: string };
-
+export const sendInquiry = serverFn("inquiries.sendInquiry");
 /** The public Turnstile site key, read from the server environment (never bundled). */
-export const getTurnstileConfig = createServerFn({ method: "GET" }).handler(
-  async (): Promise<TurnstileConfig> => {
-    const { turnstileSiteKey, turnstileState } = await import("@/lib/server/turnstile.server");
-    const state = turnstileState();
-    const siteKey = turnstileSiteKey();
-    if (state === "ready" && siteKey) return { state, siteKey };
-    return state === "misconfigured" ? { state } : { state: "off" };
-  },
-);
+export const getTurnstileConfig = serverFn("inquiries.getTurnstileConfig");

@@ -1,25 +1,12 @@
-import { createServerFn } from "@/framework/server-fn";
+import { serverFn } from "@/lib/api/client";
 import { staticSite } from "@/lib/static-site";
 
 /**
- * The deployment's default Quasar service origin (`QUASAR_SERVICE_ORIGIN`), or
- * null when unset or malformed. Not user data and not a secret: it is the same
- * value the browser would be told to call, so no auth middleware. The browser
- * falls back to `http://localhost:4700` when this is null.
+ * The deployment's default Quasar service origin (`QUASAR_SERVICE_ORIGIN`), or null
+ * when unset or malformed. Not user data and not a secret: it is the value the
+ * browser is told to call, and it falls back to `http://localhost:4700` on null.
  */
-const getQuasarDefaultOrigin = createServerFn({ method: "GET" }).handler(
-  async (): Promise<string | null> => {
-    const { env } = await import("@/lib/env.server");
-    const { normalizeOrigin } = await import("./connection");
-    const raw = env("QUASAR_SERVICE_ORIGIN");
-    if (!raw) return null;
-    try {
-      return normalizeOrigin(raw);
-    } catch {
-      return null;
-    }
-  },
-);
+const getQuasarDefaultOrigin = serverFn("quasar.getQuasarDefaultOrigin");
 
 /** What components call: the static preview has no server, so it has no configured default. */
 export function quasarDefaultOrigin(): Promise<string | null> {

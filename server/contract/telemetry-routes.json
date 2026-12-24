@@ -1,5 +1,5 @@
 {
-  "description": "files is the sorted routeFiles() of src/lib/server/telemetry-routes.server.ts; the Rust server derives its path allowlist from it. Each vector's path is normalizeTelemetryPath(input, appRoutePatterns()). Regenerate when a route file is added or renamed: GEN_CONTRACT_VECTORS=1 bunx vitest run src/lib/server/public-contract.test.ts",
+  "description": "files is the sorted list of route modules in src/routes; the Rust server derives its path allowlist from it. Each vector's path is normalizeTelemetryPath(input, the patterns those files give). Regenerate when a route file is added or renamed: GEN_CONTRACT_VECTORS=1 bunx vitest run src/lib/contract/public-contract.test.ts",
   "files": [
     "/src/routes/-auth-entry.test.tsx",
     "/src/routes/-contact.test.tsx",
@@ -45,7 +45,7 @@
     "/src/routes/projects.tsx",
     "/src/routes/quasar.new.tsx",
     "/src/routes/quasar.settings.tsx",
-    "/src/routes/quasar.site.$id.tsx",
+    "/src/routes/quasar.site.tsx",
     "/src/routes/quasar.sites.tsx",
     "/src/routes/quesar.tsx",
     "/src/routes/research.$slug.tsx",
@@ -131,9 +131,14 @@
       "path": "/research/implementations/abi-core"
     },
     {
-      "name": "dynamic route named id",
+      "name": "query-addressed route",
+      "input": "/quasar/site?id=site-42",
+      "path": "/quasar/site"
+    },
+    {
+      "name": "id under a static route",
       "input": "/quasar/site/site-42",
-      "path": "/quasar/site/site-42"
+      "path": ""
     },
     {
       "name": "dynamic route named name",

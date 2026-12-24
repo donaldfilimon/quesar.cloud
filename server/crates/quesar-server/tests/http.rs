@@ -240,7 +240,7 @@ async fn a_configured_production_server_serves_the_site() {
             ("QUESAR_ENV", "production"),
             ("DATABASE_URL", "postgres://quesar@127.0.0.1/quesar"),
             ("PUBLIC_ORIGIN", "https://quesar.cloud"),
-            ("BETTER_AUTH_SECRET", "a-long-enough-test-secret"),
+            ("APP_ENCRYPTION_KEY", "a-long-enough-test-secret"),
         ],
     );
     assert_eq!(get(&config, "/").await.status(), StatusCode::OK);
@@ -308,7 +308,7 @@ async fn development_and_production_pages_get_their_own_policy() {
                 ("QUESAR_ENV", "production"),
                 ("DATABASE_URL", "postgres://quesar@127.0.0.1/quesar"),
                 ("PUBLIC_ORIGIN", "https://quesar.cloud"),
-                ("BETTER_AUTH_SECRET", "a-long-enough-test-secret"),
+                ("APP_ENCRYPTION_KEY", "a-long-enough-test-secret"),
             ],
         ),
         "/",

@@ -27,8 +27,7 @@ pub struct CommerceInputs {
     pub wdbx_config: Option<String>,
     pub wdbx_host_key: Option<String>,
     pub database_url: Option<String>,
-    /// A configured public origin (`PUBLIC_ORIGIN`, or `BETTER_AUTH_URL` until
-    /// that name is retired), already trimmed by the caller.
+    /// A configured public origin (`PUBLIC_ORIGIN`), already trimmed by the caller.
     pub public_origin: Option<String>,
     /// Whether a usable `APP_ENCRYPTION_KEY` is set
     /// ([`SealingKeys::configured`](crate::crypto::SealingKeys::configured)).

@@ -12,8 +12,8 @@ use quesar_services::rate_limit::ProxyTrust;
 /// Where the server listens unless `QUESAR_LISTEN` says otherwise: loopback,
 /// because a reverse proxy terminates TLS in front of it.
 const DEFAULT_LISTEN: &str = "127.0.0.1:8787";
-/// The export `bun run build:static` publishes, relative to the repo root.
-const DEFAULT_SITE_DIR: &str = "docs";
+/// The export `bun run build` writes, relative to the repo root.
+const DEFAULT_SITE_DIR: &str = "server/site";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ConfigError {
@@ -122,7 +122,7 @@ mod tests {
     fn defaults_to_loopback_and_the_published_export() {
         let config = Config::from_env(Environment::default()).unwrap();
         assert_eq!(config.listen, "127.0.0.1:8787".parse().unwrap());
-        assert_eq!(config.site_dir, PathBuf::from("docs"));
+        assert_eq!(config.site_dir, PathBuf::from("server/site"));
         assert!(!config.production);
         assert_eq!(config.proxy_trust, ProxyTrust::None);
     }

@@ -3,7 +3,7 @@ import { downloadText } from "@/components/console/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { ArtifactDocument } from "@/lib/studio/schemas";
+import type { ArtifactDocument } from "@/lib/studio/documents";
 import { Field, StudioFrame, nativeSelect } from "./studio-frame";
 import { useStudioEditor, type StudioIndex } from "./use-studio";
 

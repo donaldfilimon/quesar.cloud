@@ -2,24 +2,16 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { Surface } from "@/components/site";
 import { Button } from "@/components/ui/button";
-import { authClient } from "@/lib/auth/client";
-
-interface PasskeyRow {
-  id: string;
-  name?: string | null;
-  deviceType: string;
-  backedUp: boolean;
-  createdAt?: Date | string | null;
-}
+import { authClient, type PasskeyRow } from "@/lib/auth/client";
 
 type PasskeysState =
   | { kind: "loading" }
   | { kind: "error"; message: string }
   | { kind: "ready"; passkeys: PasskeyRow[] };
 
-function when(value: Date | string | null | undefined): string {
+function when(value: string | null): string {
   if (!value) return "unknown";
-  const date = value instanceof Date ? value : new Date(value);
+  const date = new Date(value);
   return Number.isNaN(date.getTime()) ? "unknown" : date.toLocaleDateString();
 }
 
@@ -38,7 +30,7 @@ export function PasskeysCard() {
             kind: "error",
             message: "Passkeys could not be loaded. Try again in a moment.",
           });
-        else setState({ kind: "ready", passkeys: (data ?? []) as PasskeyRow[] });
+        else setState({ kind: "ready", passkeys: data });
       }),
     [],
   );
@@ -51,7 +43,7 @@ export function PasskeysCard() {
     setBusy(true);
     try {
       const result = await authClient.passkey.addPasskey({ name: "Quesar passkey" });
-      if (result?.error) toast.error(result.error.message ?? "The passkey was not added.");
+      if (result.error) toast.error(result.error.message);
       else toast.success("Passkey added. You can sign in with it next time.");
       await load();
     } finally {
@@ -63,7 +55,7 @@ export function PasskeysCard() {
     setBusy(true);
     try {
       const { error } = await authClient.passkey.deletePasskey({ id });
-      if (error) toast.error(error.message ?? "The passkey was not removed.");
+      if (error) toast.error(error.message);
       await load();
     } finally {
       setBusy(false);

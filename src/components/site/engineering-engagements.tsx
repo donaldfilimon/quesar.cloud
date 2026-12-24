@@ -9,7 +9,7 @@ export function EngineeringEngagements() {
   const { user, isPending } = useCurrentUserState();
   return (
     <EngineeringEngagementsForIdentity
-      key={user && !user.isDevFallback ? `user:${user.id}` : "anonymous"}
+      key={user ? `user:${user.id}` : "anonymous"}
       user={user}
       isPending={isPending}
     />
@@ -31,7 +31,7 @@ function EngineeringEngagementsForIdentity({ user, isPending }: CurrentUserState
   const requestPending = useRef(false);
 
   async function requestInvoice() {
-    if (requestPending.current || staticSite || !user || user.isDevFallback) return;
+    if (requestPending.current || staticSite || !user) return;
     requestPending.current = true;
     setPending(true);
     setError(null);
@@ -101,7 +101,7 @@ function EngineeringEngagementsForIdentity({ user, isPending }: CurrentUserState
             </div>
           ) : (
             <div className="mt-4">
-              {user && !user.isDevFallback ? (
+              {user ? (
                 <button
                   type="button"
                   disabled={pending || !!order}

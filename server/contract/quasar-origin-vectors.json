@@ -1,5 +1,5 @@
 {
-  "description": "Produced by normalizeOrigin() in src/lib/quasar/connection.ts; origin is null where it throws. Regenerate: GEN_CONTRACT_VECTORS=1 bunx vitest run src/lib/server/public-contract.test.ts",
+  "description": "Produced by normalizeOrigin() in src/lib/quasar/connection.ts; origin is null where it throws. Regenerate: GEN_CONTRACT_VECTORS=1 bunx vitest run src/lib/contract/public-contract.test.ts",
   "vectors": [
     {
       "name": "plain https",

@@ -70,7 +70,7 @@ const PROVIDER_TIMEOUT: Duration = Duration::from_secs(10);
 
 #[derive(Debug)]
 pub enum BuildError {
-    /// Production without `APP_ENCRYPTION_KEY` or `BETTER_AUTH_SECRET`.
+    /// Production without `APP_ENCRYPTION_KEY`.
     RateLimitSecret(SecretMissing),
     HttpClient(reqwest::Error),
     Hashing(HashError),
@@ -155,7 +155,6 @@ impl AuthServices {
         let secret = rate_limit::resolve_secret_for(
             server.production,
             environment.read("APP_ENCRYPTION_KEY"),
-            environment.read("BETTER_AUTH_SECRET"),
         )
         .map_err(BuildError::RateLimitSecret)?;
         let limiter = RateLimiter::new(pool.clone(), secret.as_bytes());

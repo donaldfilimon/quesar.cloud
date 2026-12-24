@@ -6,6 +6,7 @@ export const Route = createFileRoute("/signup")({
   head: () => ({
     meta: [
       { title: "Sign up — Quesar" },
+      { name: "robots", content: "noindex" },
       { name: "description", content: "Create a Quesar console account for field notes." },
     ],
   }),

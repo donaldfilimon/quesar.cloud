@@ -1,5 +1,7 @@
 # Persistent Node staging operating checklist
 
+> **History only (2026-12-24).** The Node server this describes was removed; the server is Rust now. For running and deploying it, see [`server/README.md`](../../server/README.md) and [`secrets-checklist.md`](secrets-checklist.md).
+
 Prepared 2026-10-09. **Proposed operating procedure; no host deployment or
 cutover is authorized or recorded here.** Host OS, machine, staging origin and
 resource owners remain unselected. The public site remains GitHub Pages.

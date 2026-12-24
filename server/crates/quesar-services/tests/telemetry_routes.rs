@@ -1,6 +1,6 @@
 //! `normalize_path` against the vectors the TypeScript produced
 //! (`server/contract/telemetry-routes.json`, written by
-//! `src/lib/server/public-contract.test.ts`).
+//! `src/lib/contract/public-contract.test.ts`).
 
 use std::path::Path;
 

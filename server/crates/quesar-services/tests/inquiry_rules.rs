@@ -1,7 +1,7 @@
 //! `quesar_services::inquiries::rules` against the vectors the TypeScript
 //! `coerceInquiryInput` and `validateInquiry` produced
 //! (`server/contract/inquiry-vectors.json`, written by
-//! `src/lib/server/public-contract.test.ts`), plus each boundary by hand.
+//! `src/lib/contract/public-contract.test.ts`), plus each boundary by hand.
 
 use std::path::Path;
 

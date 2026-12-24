@@ -2,7 +2,7 @@
 # Smoke test for the Rust server (server/): start it against a built export and
 # check the behaviour a reverse proxy and a browser depend on.
 #
-#   scripts/smoke.sh [site-dir]     # default: docs
+#   scripts/smoke.sh [site-dir]     # default: server/site
 #
 # Needs a built export (`bun run build:static`) and cargo. Runs every check and
 # exits non-zero if any failed.
@@ -14,11 +14,11 @@
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
-SITE_DIR="${1:-docs}"
+SITE_DIR="${1:-server/site}"
 PORT="${SMOKE_PORT:-8797}"
 BASE="http://127.0.0.1:${PORT}"
 
-[ -f "${SITE_DIR}/index.html" ] || { echo "smoke: ${SITE_DIR}/index.html is missing; run bun run build:static" >&2; exit 2; }
+[ -f "${SITE_DIR}/index.html" ] || { echo "smoke: ${SITE_DIR}/index.html is missing; run bun run build" >&2; exit 2; }
 
 cargo build --manifest-path server/Cargo.toml --locked --quiet
 QUESAR_LISTEN="127.0.0.1:${PORT}" QUESAR_SITE_DIR="${SITE_DIR}" RUST_LOG=warn \

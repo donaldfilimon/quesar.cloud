@@ -15,8 +15,8 @@ mlai never tracked an `ios/` project, so there is none here.
 
 In mlai the shell bundled a static copy of the Next build
 (`webDir: capacitor/www`, staged by `apps/mlai/scripts/stage-capacitor-www.ts`).
-quesar.cloud is a server-rendered TanStack Start app with server functions and
-auth, so a static bundle cannot run it. The shell now points at the deployed
+quesar.cloud's live features need its server (`server/`) for accounts and
+chat, so a bundled copy cannot run them. The shell now points at the deployed
 site instead:
 
 ```json

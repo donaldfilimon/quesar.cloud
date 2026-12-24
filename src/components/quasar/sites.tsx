@@ -92,8 +92,8 @@ export function QuasarSites() {
           {state.sites.map((site) => (
             <li key={site.id}>
               <Link
-                to="/quasar/site/$id"
-                params={{ id: site.id }}
+                to="/quasar/site"
+                search={{ id: site.id }}
                 className="surface surface-hover block p-5 text-fg no-underline"
               >
                 <div className="flex items-start justify-between gap-3">

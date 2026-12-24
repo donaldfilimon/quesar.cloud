@@ -1,5 +1,7 @@
 # Persistent Node server verification — 2026-10-09
 
+> **History only (2026-12-24).** The Node server this describes was removed; the server is Rust now. For running and deploying it, see [`server/README.md`](../../server/README.md) and [`secrets-checklist.md`](../deploy/secrets-checklist.md).
+
 Source and artifact preparation only; no production host or backend cutover.
 
 - Final repository gate: `bun run check`, exit 0; 94 test files, 768 tests, formatting, typecheck, lint and default Vercel build.

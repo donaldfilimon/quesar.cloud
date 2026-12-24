@@ -14,7 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import type { DocumentKind } from "@/lib/studio/schemas";
+import type { DocumentKind } from "@/lib/studio/documents";
 import { cn } from "@/lib/utils";
 import type { StudioEditor, StudioIndex } from "./use-studio";
 

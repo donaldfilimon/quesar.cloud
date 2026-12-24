@@ -8,7 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { draftInterface, readInterfaceData, type InterfaceData } from "@/lib/studio";
 import { ACTIONS, FEED_SOURCES, METRIC_SOURCES } from "@/lib/studio/registry";
-import type { InterfaceDocument, InterfaceNode } from "@/lib/studio/schemas";
+import type { InterfaceDocument, InterfaceNode } from "@/lib/studio/documents";
 import { InterfaceView } from "./interface-view";
 import { STARTER } from "./interface-starter";
 import { Field, StudioFrame } from "./studio-frame";

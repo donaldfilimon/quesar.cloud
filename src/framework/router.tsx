@@ -46,12 +46,6 @@ export interface HeadDescriptor {
   scripts?: Array<{ type?: string; children?: string; src?: string }>;
 }
 
-type Method = "GET" | "POST" | "PUT" | "PATCH" | "DELETE" | "HEAD" | "OPTIONS";
-type ServerHandler<P extends string> = (ctx: {
-  request: Request;
-  params: PathParams<P>;
-}) => Response | Promise<Response>;
-
 export interface RouteOptions<
   P extends string = string,
   TLoader = unknown,
@@ -67,8 +61,6 @@ export interface RouteOptions<
   /** `false` renders the route only after hydration. */
   ssr?: boolean;
   notFoundComponent?: ComponentType;
-  /** Server routes: route handlers by method (generated as `app/**\/route.server.ts`). */
-  server?: { handlers?: Partial<Record<Method, ServerHandler<P>>> };
   /** Accepted for source compatibility; Next splits each page into its own chunk. */
   codeSplitGroupings?: unknown;
 }
