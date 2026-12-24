@@ -1,12 +1,13 @@
 /**
  * Authenticated streaming chat for desk, console, and persona surfaces.
- * Server-only. Uses the AI SDK `streamText` path; audited surfaces seal after
- * the model finishes — seal failure fails the stream so the client drops the reply.
+ * Server-only. The model runs through the AI SDK's `streamText`, but its text is
+ * held here until the sealed audit row is durable, then sent: the audit policy
+ * promises that no unaudited reply is shown, so nothing may be forwarded early.
  */
 import {
-  convertToModelMessages,
   createUIMessageStream,
   createUIMessageStreamResponse,
+  isStepCount,
   streamText,
   tool,
   type UIMessage,
@@ -43,6 +44,12 @@ const bodySchema = z.object({
   desk: z.enum(DESK_IDS).optional(),
   persona: z.enum(PERSONA_IDS).optional(),
 });
+
+const GENERATION_FAILED =
+  "The response could not be generated right now. Try again in a moment.";
+
+/** An error whose message is written for the user; any other error is replaced. */
+class ChatStreamError extends Error {}
 
 function jsonError(status: number, message: string, reason?: string) {
   return Response.json({ error: message, reason }, { status });
@@ -223,40 +230,43 @@ export async function handleChatRequest(request: Request): Promise<Response> {
 
   const result = streamText({
     model: model.languageModel,
-    system,
-    messages: await convertToModelMessages(uiMessages),
+    instructions: system,
+    // The same turns that are sealed below: never send the model anything the
+    // audit would omit (over-long, older or client-sent `system` messages).
+    messages: sanitized,
     maxOutputTokens: maxTokensFor(surface),
     temperature: 0.4,
-    tools: surface === "desk" ? { searchCatalog } : undefined,
-    abortSignal: AbortSignal.timeout(30_000),
+    // The second step is the answer after a catalog search.
+    ...(surface === "desk" ? { tools: { searchCatalog }, stopWhen: isStepCount(3) } : {}),
+    abortSignal: AbortSignal.any([request.signal, AbortSignal.timeout(30_000)]),
+    // Provider errors can carry upstream details; the client gets a fixed message.
+    onError: () => console.error("Chat model request failed."),
   });
 
   const stream = createUIMessageStream({
+    onError: (error) => (error instanceof ChatStreamError ? error.message : GENERATION_FAILED),
     execute: async ({ writer }) => {
-      writer.merge(
-        result.toUIMessageStream({
-          onError: () =>
-            "The response could not be generated right now. Try again in a moment.",
-        }),
-      );
-      const text = await result.text;
+      const text = (await result.text).trim();
+      if (!text) throw new ChatStreamError(GENERATION_FAILED);
+      let audit: Awaited<ReturnType<typeof sealConversationAudit>>;
       try {
-        const audit = await sealConversationAudit(
+        audit = await sealConversationAudit(
           auth.userId,
           { messages: sanitized, reply: text },
           model.provider,
           model.model,
         );
-        writer.write({
-          type: "data-audit",
-          data: audit,
-        });
       } catch {
         console.error("Conversation audit could not be stored.");
-        throw new Error(
+        throw new ChatStreamError(
           "The response was withheld because its audit record could not be stored.",
         );
       }
+      const id = crypto.randomUUID();
+      writer.write({ type: "text-start", id });
+      writer.write({ type: "text-delta", id, delta: text });
+      writer.write({ type: "text-end", id });
+      writer.write({ type: "data-audit", data: audit });
       if (surface === "desk") {
         writer.write({
           type: "data-catalog",

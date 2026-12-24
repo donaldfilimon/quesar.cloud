@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { getStreamModel } from "./model.server";
 
 const KEYS = [
@@ -39,5 +39,29 @@ describe("getStreamModel", () => {
     if (!result.ok) return;
     expect(result.provider).toBe("gemini");
     expect(result.model).toBe("gemini-3.7-flash");
+  });
+
+  it("streams from the configured chat-completions endpoint", async () => {
+    const url = "https://api.cloudflare.com/client/v4/accounts/abc/ai/v1/chat/completions";
+    process.env.CLOUDFLARE_AI_GATEWAY_URL = url;
+    process.env.CLOUDFLARE_AI_GATEWAY_TOKEN = "t";
+    process.env.CLOUDFLARE_AI_GATEWAY_ID = "g";
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL) => new Response("{}", { status: 400 }));
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const result = getStreamModel();
+      if (!result.ok) throw new Error(result.message);
+      const { streamText } = await import("ai");
+      const stream = streamText({
+        model: result.languageModel,
+        prompt: "hi",
+        maxRetries: 0,
+        onError: () => {},
+      });
+      await expect(stream.text).rejects.toThrow();
+      expect(String(fetchMock.mock.calls[0][0])).toBe(url);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });
