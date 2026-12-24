@@ -128,7 +128,8 @@ describe("public renderer claim boundaries", () => {
 
   it("renders companion and plugin concepts without invented source attribution", () => {
     const companion = render(CompanionRoute);
-    expect(companion).toContain("Browser orientation to companion concepts");
+    expect(companion).toContain("A browser illustration of companion concepts");
+    expect(companion).toContain('href="/abbey-app"');
     expect(companion).not.toMatch(/SwiftData|binary runs on your Mac/);
     const plugins = render(PluginsRoute);
     expect(plugins).toContain("Proposed grouping");

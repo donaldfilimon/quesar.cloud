@@ -41,6 +41,14 @@ export function pathForRepo(name: string) {
 
 export const appSurfaces = [
   {
+    id: "abbey-app",
+    name: "Abbey AI",
+    path: "/abbey-app",
+    status: "development" as StatusKind,
+    kicker: "iPhone, iPad and Mac",
+    body: "Native AI chat app in open TestFlight beta: three personas, memories you choose, and things you can use. Answers on your device by default.",
+  },
+  {
     id: "quasar",
     name: "Quasar",
     path: "/quesar",
@@ -86,7 +94,7 @@ export const appSurfaces = [
     path: "/companion",
     status: "partial" as StatusKind,
     kicker: "macOS",
-    body: "Browser orientation of companion concepts. A native build and device qualification require separate source and acceptance evidence.",
+    body: "Browser illustration of companion concepts. The native app is Abbey AI, on its own page.",
   },
   {
     id: "skill-creator",

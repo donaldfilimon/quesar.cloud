@@ -6,7 +6,7 @@ export const Route = createFileRoute("/companion")({
   head: () =>
     pageHead(
       "Abbey Companion — Quesar",
-      "Browser orientation to companion concepts. Native implementation and device acceptance require separate source evidence.",
+      "Browser illustration of companion concepts: threads, claims, and memory. The native app for iPhone, iPad and Mac is Abbey AI, in open TestFlight beta.",
     ),
   component: CompanionPage,
 });
@@ -17,7 +17,7 @@ function CompanionPage() {
       <PageHero
         eyebrow="Companion"
         title="Explore a companion interface."
-        lede="Browser orientation to companion concepts. Native implementation and device acceptance require separate source evidence."
+        lede="A browser illustration of companion concepts. For the native app on iPhone, iPad and Mac, see Abbey AI, in open TestFlight beta."
       >
         <HeroStatus status="partial" />
       </PageHero>
@@ -34,7 +34,7 @@ function CompanionPage() {
             },
             {
               title: "Product boundary",
-              body: "This page presents companion concepts; a native runtime has its own implementation and qualification requirements.",
+              body: "This page only illustrates the ideas. Abbey AI is the native app, with its own page, privacy policy and support.",
             },
           ]}
           columns="md:grid-cols-3"
@@ -52,7 +52,8 @@ function CompanionPage() {
         </div>
       </Section>
       <PageClose
-        primary={{ to: "/abbey-bot", label: "Abbey bot" }}
+        primary={{ to: "/abbey-app", label: "See the Abbey AI app" }}
+        secondary={[{ to: "/abbey-bot", label: "Abbey bot" }]}
         next={[
           { to: "/mobile", label: "Mobile", body: "The handheld vault orientation." },
           { to: "/apps", label: "Apps", body: "Every surface, in this site." },

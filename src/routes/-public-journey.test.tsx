@@ -19,6 +19,7 @@ vi.mock("@/framework/router", () => ({
   ),
 }));
 vi.mock("@/components/site/trailer", () => ({ Trailer: () => <div>Film preview</div> }));
+import { abbeyBeta } from "@/lib/abbey-beta";
 import { Route } from "./index";
 describe("client homepage", () => {
   it("keeps a brand-first hero and a shorter evidence journey", () => {
@@ -27,7 +28,15 @@ describe("client homepage", () => {
     expect(html).toContain("Human imagination.");
     expect(html).toContain("Adaptive intelligence.");
     expect(html).toContain("Private AI operations.");
-    expect(html.indexOf("Discuss your project")).toBeLessThan(html.indexOf("Explore the platform"));
+    const beta = `<a href="${abbeyBeta.href}"`;
+    expect(html.indexOf(beta)).toBeGreaterThan(-1);
+    expect(html.indexOf(beta)).toBeLessThan(html.indexOf("Explore the platform"));
+    expect(html).toContain("View Abbey AI Beta");
+    expect(html).toContain(abbeyBeta.release);
+    // The app is the only thing the home page offers for testing.
+    const testLinks = html.match(/https:\/\/testflight[^"]*/g) ?? [];
+    expect(new Set(testLinks)).toEqual(new Set([abbeyBeta.href]));
+    expect(html).toContain("Discuss your project");
     for (const text of [
       "Assess the system",
       "Build a bounded workflow",

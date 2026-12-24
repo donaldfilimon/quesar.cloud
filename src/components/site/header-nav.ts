@@ -25,6 +25,7 @@ export function navActive(to: string, pathname: string) {
 }
 
 const moreDestinations = [
+  { to: "/abbey-app", label: "Abbey AI app" },
   { to: "/quesar", label: "Quesar" },
   { to: "/company", label: "Company" },
   { to: "/products", label: "Products" },

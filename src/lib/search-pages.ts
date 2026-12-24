@@ -1,5 +1,23 @@
 export const searchIndex = [
   {
+    title: "Abbey AI app",
+    href: "/abbey-app",
+    group: "Product",
+    body: "iPhone iPad Mac TestFlight beta download chat app personas",
+  },
+  {
+    title: "Abbey AI support",
+    href: "/abbey-app/support",
+    group: "Product",
+    body: "App help beta TestFlight sync deleted chats report a problem",
+  },
+  {
+    title: "Abbey AI privacy",
+    href: "/abbey-app/privacy",
+    group: "Product",
+    body: "App privacy policy data collected iCloud messages",
+  },
+  {
     title: "Quesar",
     href: "/quesar",
     group: "Product",

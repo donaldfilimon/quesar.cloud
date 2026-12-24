@@ -11,9 +11,11 @@ import {
   SpecList,
   StatGrid,
 } from "@/components/site";
+import { AbbeyBetaButton } from "@/components/site/abbey-beta";
 import { StatusBadge } from "@/components/site/status-badge";
 import { ProvTag } from "@/components/site/prov-tag";
 import { Button } from "@/components/ui/button";
+import { abbeyBeta } from "@/lib/abbey-beta";
 import { abbeyCommands, abbeyLedger, abbeyWorkflow } from "@/lib/mlai/categories/abbey";
 import { abbeyWorkspaceFacts } from "@/lib/mlai/categories/surfaces";
 import { companionPersonas } from "@/lib/mlai/categories/personas";
@@ -42,6 +44,20 @@ function AbbeyPage() {
           <StatusBadge status="current" />
         </div>
       </PageHero>
+
+      <Section
+        eyebrow="On your devices"
+        title="Abbey AI, the app."
+        lede="A separate native app for iPhone, iPad and Mac, with the same three personas. It answers on your device by default."
+      >
+        <p className="mb-6 text-base text-fg-muted">{abbeyBeta.release}</p>
+        <div className="flex flex-wrap gap-3">
+          <AbbeyBetaButton />
+          <Button asChild variant="secondary">
+            <Link to="/abbey-app">See the app</Link>
+          </Button>
+        </div>
+      </Section>
 
       <Section
         eyebrow="Simple"

@@ -3,10 +3,11 @@ import { expect, test } from "@playwright/test";
 test("home client actions and service inquiry context work by keyboard", async ({ page }) => {
   await page.goto("/");
   const hero = page.locator("main section").first();
-  await expect(hero.getByRole("link", { name: "Discuss your project" })).toHaveAttribute(
+  await expect(hero.getByRole("link", { name: "View Abbey AI Beta" })).toHaveAttribute(
     "href",
-    "/contact",
+    "https://testflight.apple.com/join/Kqa3KXJR",
   );
+  await expect(hero.getByText("Open TestFlight beta", { exact: false })).toBeVisible();
   await expect(hero.getByRole("link", { name: "Explore the platform" })).toHaveAttribute(
     "href",
     "/platform",

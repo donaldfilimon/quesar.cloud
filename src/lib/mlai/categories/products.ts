@@ -1,11 +1,12 @@
 import type { Products } from "../schemas";
+import { abbeyApp } from "./abbey-app";
 import { productJourneys } from "./product-journeys";
 
 // Product deep-dive narratives ported from the MLAI mega-site export.
 // Claims discipline: equations describe the DESIGN of the routing/persona
 // architecture (verifiable against the abi repo), not measured benchmarks.
 // Anything aspirational is framed as design intent, never as a result.
-const narratives: Products = [
+const designNarratives: Products = [
   {
     slug: "abi",
     kicker: "Multi-Persona AI Framework",
@@ -220,13 +221,93 @@ const narratives: Products = [
   },
 ];
 
+/** What an app or tool does, in plain sections. No design equations, so no design caveat. */
+const featureSections: Partial<Record<string, Products[number]["sections"]>> = {
+  "abbey-app": [
+    {
+      eyebrow: "What it does",
+      title: "Talk, remember, make",
+      paragraphs: [],
+      pillars: abbeyApp.features.slice(0, 3).map((item) => ({
+        title: item.title,
+        description: item.body,
+        accent: "abbey" as const,
+      })),
+    },
+    {
+      eyebrow: "Models",
+      title: "You choose what answers",
+      paragraphs: [],
+      chips: abbeyApp.models.map((model) => model.title),
+    },
+  ],
+  darkmind: [
+    {
+      eyebrow: "What it does",
+      title: "Teach, test, use",
+      paragraphs: [],
+      pillars: [
+        {
+          title: "Teach a model your way",
+          description:
+            "Start from an open base model and your own example conversations. DarkMind trains a small add-on that changes how the model answers, and leaves the base model as it was.",
+        },
+        {
+          title: "Test it before you trust it",
+          description:
+            "Compare it with the base model on examples held back from training. Each result is shown beside a simple rule, including when the model does no better.",
+        },
+        {
+          title: "Use it on your own machine",
+          description:
+            "Chat with it, export it, or serve it through an OpenAI-compatible address that your other programs can use.",
+        },
+      ],
+    },
+    {
+      eyebrow: "Ways to use it",
+      title: "One tool, several front doors",
+      paragraphs: [
+        "It has 52 kinds of training task, for text, tables, pictures, sound, video and more. Many train tiny models from nothing and have only been tried on made-up data.",
+      ],
+      chips: [
+        "Command line",
+        "Terminal interface",
+        "Web dashboard on your machine",
+        "Mac desktop app",
+        "Python and JavaScript",
+      ],
+    },
+    {
+      eyebrow: "With this site",
+      title: "Our own models can answer here",
+      paragraphs: [
+        "The server version of this site can send signed-in chats to a DarkMind that MLAI runs, instead of an outside provider. That server isn't public yet, so the site you're reading makes no model calls.",
+      ],
+    },
+  ],
+};
+
 // Preserve the design narratives while keeping implementation scope explicit.
 export const products: Products = productJourneys.map((product) => ({
   slug: product.slug,
   kicker: product.availability,
   name: product.name,
   intro: product.purpose,
-  accent: product.slug === "abbey" ? "abbey" : product.slug === "abi" ? "aviva" : "abi",
+  accent:
+    product.slug === "abbey" || product.slug === "abbey-app"
+      ? "abbey"
+      : product.slug === "abi"
+        ? "aviva"
+        : "abi",
+  ...(product.slug === "abbey-app"
+    ? {
+        applicationCategory: "ProductivityApplication",
+        operatingSystem: "iOS 27, iPadOS 27, macOS 27",
+      }
+    : product.slug === "darkmind"
+      ? { operatingSystem: "macOS on Apple silicon, Linux" }
+      : {}),
   sections: [
     {
       eyebrow: "Availability",
@@ -234,7 +315,8 @@ export const products: Products = productJourneys.map((product) => ({
       paragraphs: [product.availability, product.limitation],
     },
     { eyebrow: "Setup", title: "Prepare your environment", paragraphs: [product.prerequisites] },
-    ...(narratives.find((item) => item.slug === product.slug)
+    ...(featureSections[product.slug] ?? []),
+    ...(designNarratives.find((item) => item.slug === product.slug)
       ? [
           {
             eyebrow: "Design context",
@@ -245,6 +327,6 @@ export const products: Products = productJourneys.map((product) => ({
           },
         ]
       : []),
-    ...(narratives.find((item) => item.slug === product.slug)?.sections ?? []),
+    ...(designNarratives.find((item) => item.slug === product.slug)?.sections ?? []),
   ],
 }));

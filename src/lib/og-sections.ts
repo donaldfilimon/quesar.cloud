@@ -35,6 +35,12 @@ export const OG_SECTIONS = [
     line: "An assistant that will not claim what the ledger cannot prove.",
   },
   {
+    slug: "abbey-app",
+    path: "/abbey-app",
+    title: "Abbey AI",
+    line: "A chat app for iPhone, iPad and Mac. In open TestFlight beta.",
+  },
+  {
     slug: "research",
     path: "/research",
     title: "Research",

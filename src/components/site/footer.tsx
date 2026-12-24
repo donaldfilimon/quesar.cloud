@@ -7,6 +7,7 @@ const groups = [
   {
     title: "Product",
     links: [
+      { to: "/abbey-app", label: "Abbey AI app" },
       { to: "/quesar", label: "Quesar" },
       { to: "/platform", label: "Platform" },
       { to: "/abbey", label: "Abbey" },

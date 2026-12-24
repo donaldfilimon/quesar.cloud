@@ -122,9 +122,9 @@ export function softwareApplicationLd(product: Product) {
     name: product.name,
     description: product.intro,
     url,
-    applicationCategory: "DeveloperApplication",
+    applicationCategory: product.applicationCategory ?? "DeveloperApplication",
     applicationSubCategory: product.kicker,
-    operatingSystem: "Cross-platform",
+    operatingSystem: product.operatingSystem ?? "Cross-platform",
     publisher: ORG_REF,
   };
 }

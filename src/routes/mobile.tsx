@@ -18,7 +18,7 @@ function MobilePage() {
       <PageHero
         eyebrow="Mobile"
         title="A vault you can hold."
-        lede="This browser preview stores notes in localStorage. The separate Capacitor shell and CloudKit availability plugin are source work; native build and signed-device sync acceptance remain unverified."
+        lede="This browser preview stores notes in localStorage. The separate Capacitor shell and CloudKit availability plugin are source work; native build and signed-device sync acceptance remain unverified. The Abbey AI app is separate, and has its own page."
       >
         <HeroStatus status="partial" />
       </PageHero>
@@ -50,6 +50,7 @@ function MobilePage() {
       </Section>
       <PageClose
         primary={{ to: "/apps", label: "All apps" }}
+        secondary={[{ to: "/abbey-app", label: "Abbey AI app" }]}
         next={[
           { to: "/workspace", label: "Workspace", body: "Documents on this machine." },
           { to: "/companion", label: "Companion", body: "The Mac window onto Abbey." },

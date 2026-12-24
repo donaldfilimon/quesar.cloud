@@ -13,6 +13,7 @@ import {
   Surface,
   TruthList,
 } from "@/components/site";
+import { AbbeyBetaButton } from "@/components/site/abbey-beta";
 import { NextUp } from "@/components/site/lab";
 import { productJourneys } from "@/lib/mlai/categories/product-journeys";
 import { products as productPages } from "@/lib/mlai/categories/products";
@@ -49,7 +50,7 @@ function ProductPage(): ReactNode {
   const next = [
     ...(journey
       ? [
-          { to: journey.setupHref, label: "Setup documentation", body: journey.prerequisites },
+          { to: journey.setupHref, label: journey.setupLabel, body: journey.prerequisites },
           ...journey.researchSlugs.map((paperSlug) => ({
             to: `/research/${paperSlug}`,
             label:
@@ -72,7 +73,13 @@ function ProductPage(): ReactNode {
   ];
   return (
     <>
-      <PageHero eyebrow={product.kicker} title={product.name} lede={product.intro} />
+      <PageHero eyebrow={product.kicker} title={product.name} lede={product.intro}>
+        {product.slug === "abbey-app" ? (
+          <div className="mt-8">
+            <AbbeyBetaButton size="lg" />
+          </div>
+        ) : null}
+      </PageHero>
       {product.sections.map((section) => (
         <Section
           key={section.title}

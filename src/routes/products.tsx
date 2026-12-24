@@ -7,9 +7,9 @@ import { products as productPages } from "@/lib/mlai/categories/products";
 import { pageHead } from "@/lib/seo";
 import { collectionPageLd, jsonLdScript } from "@/lib/mlai/structured-data";
 
-const title = "Products — Quesar, ABI, Abbey, WDBX";
+const title = "Products — Abbey AI, DarkMind, ABI, WDBX";
 const description =
-  "Product journeys for ABI, Abbey, WDBX, and Quasar with availability and limits named.";
+  "Abbey AI, DarkMind, ABI, Abbey, WDBX, and Quasar, each with its availability and limits named.";
 
 export const Route = createFileRoute("/products")({
   head: () => ({
@@ -93,7 +93,7 @@ function ProductsPage() {
                       to={journey.setupHref}
                       className="text-accent underline underline-offset-4"
                     >
-                      Setup documentation
+                      {journey.setupLabel}
                     </AppLink>
                   ) : null}
                 </div>

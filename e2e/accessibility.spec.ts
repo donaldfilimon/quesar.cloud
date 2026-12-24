@@ -22,6 +22,10 @@ for (const theme of ["light", "dark"] as const) {
     "/contact",
     "/platform",
     "/products",
+    "/products/darkmind",
+    "/abbey-app",
+    "/abbey-app/privacy",
+    "/abbey-app/support",
     "/apps",
     "/company",
   ]) {

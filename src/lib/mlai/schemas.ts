@@ -298,6 +298,9 @@ export const ProductsSchema = z.array(
     name: z.string(),
     intro: z.string(),
     accent: z.enum(["abbey", "aviva", "abi"]),
+    /** schema.org values; the defaults are in `softwareApplicationLd`. */
+    applicationCategory: z.string().optional(),
+    operatingSystem: z.string().optional(),
     sections: z.array(
       z.object({
         eyebrow: z.string(),

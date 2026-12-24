@@ -1,10 +1,12 @@
 import { createFileRoute, Link } from "@/framework/router";
 import type { ReactNode } from "react";
+import { AbbeyBetaButton, AppShot } from "@/components/site/abbey-beta";
 import { StatusBadge } from "@/components/site/status-badge";
 import { clientExperience } from "@/lib/mlai/categories/client-experience";
 import { CatalogExplorer } from "@/components/site/catalog-explorer";
 import { Trailer } from "@/components/site/trailer";
 import { Button } from "@/components/ui/button";
+import { abbeyBeta, abbeyShots } from "@/lib/abbey-beta";
 import { site } from "@/lib/site-identity";
 import { pageHead } from "@/lib/seo";
 import { cn } from "@/lib/utils";
@@ -24,6 +26,38 @@ function Home() {
   return (
     <>
       <Hero />
+      <Row
+        id="abbey-app"
+        index="01"
+        label="Abbey AI · open beta"
+        title={abbeyBeta.home.title}
+        lede={abbeyBeta.home.lede}
+        wide
+      >
+        <div className="grid items-center gap-8 md:grid-cols-[3fr_1fr]">
+          <AppShot shot={abbeyShots.macToday} className="h-auto w-full rounded-xl" />
+          <AppShot
+            shot={abbeyShots.iphoneToday}
+            className="mx-auto h-auto w-full max-w-56 rounded-3xl shadow-border"
+          />
+        </div>
+        <ul className="mt-8 grid gap-3 text-base text-fg-muted md:grid-cols-3">
+          {abbeyBeta.home.points.map((point) => (
+            <li key={point} className="border-t border-border pt-3">
+              {point}
+            </li>
+          ))}
+        </ul>
+        <div className="mt-8 flex flex-wrap items-center gap-3">
+          <AbbeyBetaButton size="lg" />
+          <Button asChild variant="secondary" size="lg">
+            <Link to="/abbey-app">See what it does</Link>
+          </Button>
+        </div>
+        <p className="mt-4 text-sm text-fg-subtle">
+          {abbeyBeta.release} Screenshots show the app in development.
+        </p>
+      </Row>
       <section className="vision-belief border-b border-border" aria-labelledby="belief-title">
         <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6 sm:py-20">
           <h2
@@ -39,7 +73,7 @@ function Home() {
       </section>
       <Row
         id="ecosystem"
-        index="01"
+        index="02"
         label="The MLAI ecosystem"
         title="Distinct roles. One inspectable architecture."
         wide
@@ -74,7 +108,7 @@ function Home() {
       </Row>
       <Row
         id="catalog"
-        index="02"
+        index="03"
         label="Catalog explorer"
         title="Ask the architecture without inventing a model."
         lede="Lexical search over the on-site nodes, with local persona scoring. Live streaming desks stay on the signed-in server deployment."
@@ -83,7 +117,7 @@ function Home() {
       </Row>
       <Row
         id="film"
-        index="03"
+        index="04"
         label="The film"
         title="See the direction. Inspect the evidence."
         lede={clientExperience.landingIntros.showcase.availability}
@@ -95,7 +129,7 @@ function Home() {
       </Row>
       <Row
         id="builders"
-        index="04"
+        index="05"
         label="For builders"
         title={homeVision.developer.title}
         lede={homeVision.developer.body}
@@ -123,7 +157,7 @@ function Home() {
       </Row>
       <Row
         id="engagements"
-        index="05"
+        index="06"
         label="Services"
         title="Choose the next engineering decision."
         lede="Define a private AI engagement around retrieval, tool permissions, deployment topology, and evaluation."
@@ -144,7 +178,7 @@ function Home() {
       </Row>
       <Row
         id="contact"
-        index="06"
+        index="07"
         label="Next step"
         title="Discuss your project."
         lede={clientExperience.landingIntros.company.availability}
@@ -180,19 +214,21 @@ function Hero() {
           {homeVision.hero.lede}
         </p>
         <div className="vision-rise mt-10 flex flex-wrap items-center gap-3">
-          <Button asChild size="lg">
-            <Link to={clientExperience.hero.primaryCta.href}>
-              {clientExperience.hero.primaryCta.label}
-            </Link>
-          </Button>
+          <AbbeyBetaButton size="lg" />
           <Button asChild variant="secondary" size="lg">
             <Link to={clientExperience.hero.secondaryCta.href}>
               {clientExperience.hero.secondaryCta.label}
             </Link>
           </Button>
         </div>
+        <p className="vision-rise mt-4 text-sm text-fg-muted">
+          {abbeyBeta.name} for {abbeyBeta.platforms}. {abbeyBeta.release}
+        </p>
       </div>
       <div className="relative mx-auto flex max-w-6xl flex-wrap gap-x-8 gap-y-2 border-t border-border px-4 py-4 sm:px-6">
+        <a href="#abbey-app" className="vision-section-link inline-flex min-h-11 items-center">
+          See the app ↓
+        </a>
         <a href="#ecosystem" className="vision-section-link inline-flex min-h-11 items-center">
           Explore the ecosystem ↓
         </a>

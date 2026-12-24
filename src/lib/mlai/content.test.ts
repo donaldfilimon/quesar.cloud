@@ -130,14 +130,23 @@ describe("docs corpus", () => {
 });
 
 describe("product journeys", () => {
-  it("gives four products schema-valid entries with explicit scope and real research links", () => {
-    expect(products.map((product) => product.slug)).toEqual(["abi", "abbey", "wdbx", "quasar"]);
+  it("gives every product a schema-valid entry with explicit scope and real research links", () => {
+    expect(products.map((product) => product.slug)).toEqual([
+      "abbey-app",
+      "abi",
+      "abbey",
+      "wdbx",
+      "quasar",
+      "darkmind",
+    ]);
     expect(ProductsSchema.safeParse(products).success).toBe(true);
     for (const product of productJourneys) {
       expect(product.availability.length).toBeGreaterThan(8);
       expect(product.prerequisites.length).toBeGreaterThan(30);
       expect(product.limitation.length).toBeGreaterThan(30);
-      expect(product.researchSlugs.length).toBeGreaterThan(0);
+      // The app and DarkMind have no research papers behind them yet.
+      if (product.slug !== "abbey-app" && product.slug !== "darkmind")
+        expect(product.researchSlugs.length).toBeGreaterThan(0);
       for (const slug of product.researchSlugs)
         expect(research.publications.some((paper) => paper.slug === slug)).toBe(true);
     }
@@ -156,6 +165,7 @@ describe("product journeys", () => {
   // Adapted: quesar deliberately points setup at its own pages (/workspace, /wdbx, /quesar) instead of GitHub READMEs.
   it("offers intent paths without pretending to launch a hosted session", () => {
     expect(startJourneys.map((journey) => journey.id)).toEqual([
+      "abbey-app",
       "research",
       "abbey",
       "mobile",

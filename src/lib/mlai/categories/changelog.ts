@@ -12,6 +12,26 @@ import type { Changelog } from "../schemas";
  */
 export const changelog: Changelog = [
   {
+    version: "v0.16.0",
+    date: "2026-12-24",
+    era: "rust",
+    title: "Abbey AI opens for testing; DarkMind joins the products",
+    items: [
+      {
+        cat: "added",
+        text: "Abbey AI, a chat app for iPhone, iPad and Mac, has its own page, privacy policy and support page, with a link to its open TestFlight beta.",
+      },
+      {
+        cat: "added",
+        text: "DarkMind, for training and serving models on your own computer, has a product page that names what is untested.",
+      },
+      {
+        cat: "added",
+        text: "The site's server can answer signed-in chats with models MLAI runs on DarkMind. The public site is still static and makes no model calls.",
+      },
+    ],
+  },
+  {
     version: "v0.15.0",
     date: "2026-09-29",
     era: "rust",

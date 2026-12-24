@@ -1,0 +1,184 @@
+import { site } from "@/lib/site-identity";
+
+/**
+ * The Abbey AI app pages (/abbey-app and its privacy and support pages). Sources: the
+ * app repository's README, `PrivacyView.swift`, `ProblemReport.swift`, privacy manifest
+ * and `docs/TESTFLIGHT.md`, and the public TestFlight page, read 2026-12-24. Hosted
+ * plans and points are not in version 1.0.0, so they are not described here.
+ */
+export const ABBEY_APP_UPDATED = "December 24, 2026";
+
+export const abbeyApp = {
+  title: "Abbey AI, for iPhone, iPad and Mac.",
+  lede: "Chat with three personas, keep the memories you choose, and make things you can use. You decide what answers you.",
+  features: [
+    {
+      title: "Three personas",
+      body: "Abbey, Aviva and Abi answer in different ways. Pick one, or name one in your message.",
+    },
+    {
+      title: "Memories you choose",
+      body: "See every saved fact and where it came from. Edit it, let it expire, export it or delete it.",
+    },
+    {
+      title: "Things you can use",
+      body: "Ask for a calculator, chart, table, board or canvas. It's saved, and you can change it by asking.",
+    },
+    {
+      title: "Today",
+      body: "One page for your chats, tasks, projects and calendar. Your calendar is read on the device and never sent to a model.",
+    },
+    {
+      title: "Chats that go away",
+      body: "A Temporary Chat is never saved. A deleted chat can be brought back for 30 days.",
+    },
+    {
+      title: "Built for Apple devices",
+      body: "A native SwiftUI app with widgets, Siri and Shortcuts, and voice.",
+    },
+  ],
+  models: [
+    {
+      title: "Apple Intelligence",
+      body: "The default. It runs on your device and works offline. It needs a device with Apple Intelligence.",
+    },
+    {
+      title: "Abbey's own engine",
+      body: "An open model that runs inside the app, on your device.",
+    },
+    {
+      title: "Your own model server",
+      body: "Any OpenAI-compatible server you set up, such as one on your own network.",
+    },
+    {
+      title: "Claude, with your key",
+      body: "Uses Anthropic's API under your own account and its charges. Your key stays in the Keychain on your device.",
+    },
+  ],
+  join: [
+    {
+      title: "Get TestFlight",
+      body: "Install Apple's free TestFlight app on your iPhone, iPad or Mac.",
+    },
+    {
+      title: "Open the beta link",
+      body: "On that device, open the link and choose View in TestFlight.",
+    },
+    {
+      title: "Install Abbey AI",
+      body: "Accept the invitation and install. TestFlight tells you when there's a new build.",
+    },
+    {
+      title: "Tell us what breaks",
+      body: "Send feedback from TestFlight, or write to us from the support page.",
+    },
+  ],
+  limits: [
+    "This is an early beta. Things will change, and some may not work.",
+    "iCloud sync may not work yet. Export anything you want to keep.",
+    "It needs iOS 27, iPadOS 27 or macOS 27.",
+    "A model can be wrong. Check anything that matters.",
+  ],
+  shots: [
+    {
+      src: "/media/abbey-app/mac-chat.webp",
+      width: 1280,
+      height: 800,
+      alt: "Abbey on a Mac: a short chat answered on the device with three ideas for a relaxed Saturday.",
+    },
+    {
+      src: "/media/abbey-app/mac-board.webp",
+      width: 1280,
+      height: 800,
+      alt: "A planning board made in Abbey, with To Do, Doing and Done columns and a box to ask for changes.",
+    },
+  ],
+  phoneShots: [
+    {
+      src: "/media/abbey-app/iphone-calculator.webp",
+      width: 603,
+      height: 1311,
+      alt: "A calculator made in Abbey on an iPhone, with a box to ask for changes.",
+    },
+    {
+      src: "/media/abbey-app/iphone-privacy.webp",
+      width: 603,
+      height: 1311,
+      alt: "Abbey's Privacy page on an iPhone, showing where messages go and what is stored.",
+    },
+  ],
+} as const;
+
+export const abbeyAppPrivacy = [
+  {
+    title: "What we collect",
+    body: "Nothing, through the app. Abbey has no account server, no ads, no analytics and no tracking. We can't see your chats, memories, files or keys.",
+  },
+  {
+    title: "What stays with you",
+    body: "Chats, memories, projects and the things you make are stored on your device. If you turn on iCloud sync, they are also kept in your own iCloud. Keys and tokens stay in the Keychain on your device and don't sync.",
+  },
+  {
+    title: "Where your messages go",
+    body: "That depends on the model you choose. Apple Intelligence on your device and Abbey's own engine answer without sending your messages anywhere. If you choose Claude, a relay, a model server or another of your devices, your message goes there, with the chat so far, its attachments, your saved facts, and the instructions, files and open tasks of the chat's project. That service's own privacy policy applies to what it receives.",
+  },
+  {
+    title: "Asking first",
+    body: "Abbey asks before the first message to each outside service, and again if its address changes. The app's Privacy page lists each service that may receive your messages, and you can turn each one off there. Turning one off doesn't delete what it already has.",
+  },
+  {
+    title: "Voice, calendar and photos",
+    body: "Your voice is turned into text on your device. Your calendar never leaves it. Abbey asks before it uses the microphone, camera, calendar or photos, and nothing in your files or photos changes until you approve it.",
+  },
+  {
+    title: "Sign in with Apple",
+    body: "It's optional. It stores a display name and an Apple user identifier on your device only, and unlocks nothing.",
+  },
+  {
+    title: "Problem reports and TestFlight",
+    body: "Report a Problem opens an email that you can read and change; nothing is sent until you send it. When you write to us, we receive what you send. If you test the beta, Apple collects crash logs, usage information and feedback through TestFlight and shares them with us, under Apple's terms.",
+  },
+  {
+    title: "Deleting and exporting",
+    body: "You can export your data, delete it by kind, or have older chats deleted automatically, all on the app's Privacy page. Deleted chats stay in Recently Deleted for 30 days unless you remove them sooner. We hold no copy to delete.",
+  },
+  {
+    title: "Which version this describes",
+    body: "Version 1.0.0, build 7 or later. Earlier beta builds may not ask before the first message to an outside service, and may not have Report a Problem.",
+  },
+  {
+    title: "Contact",
+    body: `Questions about privacy in the app: ${site.contact.email}. We'll update this page, and its date, when the app changes what it does with your data.`,
+  },
+] as const;
+
+export const abbeyAppSupport = [
+  {
+    q: "How do I join the beta?",
+    a: "Install Apple's TestFlight app, then open the Abbey AI beta link on your iPhone, iPad or Mac. You need iOS 27, iPadOS 27 or macOS 27.",
+  },
+  {
+    q: "Abbey says no model is available. What can I do?",
+    a: "The default needs Apple Intelligence, on a device that supports it and with it turned on in the system's settings. Otherwise choose another source in Abbey's settings: Abbey's own engine, your own model server, or Claude with your key.",
+  },
+  {
+    q: "My chats aren't on my other device.",
+    a: "iCloud sync may not work yet in the beta. Until it does, use Export Your Data on the Privacy page, then import the file on the other device.",
+  },
+  {
+    q: "How do I get a deleted chat back?",
+    a: "Look in Recently Deleted within 30 days. Temporary Chats are never saved, so they can't be brought back.",
+  },
+  {
+    q: "How do I report a bad answer or picture?",
+    a: "In build 7 or later, use Report a Problem. It opens an email you can read before you send it. In earlier builds, send feedback from TestFlight or write to us.",
+  },
+  {
+    q: "How do I delete my data?",
+    a: "Open Privacy in Abbey's settings. You can delete chats, memory, links, artifacts, connections and keys there. We hold no copy.",
+  },
+  {
+    q: "Does it cost anything?",
+    a: "The beta is free. If you use Claude with your own key, Anthropic charges you for it.",
+  },
+] as const;

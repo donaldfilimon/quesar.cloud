@@ -164,10 +164,10 @@ export const clientExperience = {
     },
     products: {
       eyebrow: "Products",
-      title: "Find the right integration surface.",
-      lede: "Compare ABI, Abbey, WDBX, and Quasar by purpose, setup requirements, and implementation limits.",
+      title: "Find the right product.",
+      lede: "Try Abbey AI on your own devices, or compare DarkMind, ABI, Abbey, WDBX, and Quasar by purpose, setup requirements, and limits.",
       availability:
-        "The catalog describes local developer and document-workspace surfaces. Quasar is experimental and requires a separately running local service and provider configuration.",
+        "Abbey AI is the one product open for public testing, through TestFlight. The others are local developer tools and browser previews. DarkMind has no public download. Quasar is experimental and requires a separately running local service and provider configuration.",
       sources: [source("src/lib/mlai/categories/product-journeys.ts")],
     },
     apps: {
@@ -175,7 +175,7 @@ export const clientExperience = {
       title: "Explore a surface before setting it up.",
       lede: "Use these pages to orient yourself, then follow the setup and availability notes for the app you need.",
       availability:
-        "Browser previews and source-based local apps have different requirements. The public website does not provision an Abbey session or a shared product account.",
+        "Abbey AI is a native app in open TestFlight beta. Browser previews and source-based local apps have different requirements. The public website does not provision an Abbey session or a shared product account.",
       sources: [source("src/lib/mlai/categories/product-journeys.ts")],
     },
     company: {
