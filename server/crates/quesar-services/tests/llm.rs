@@ -120,6 +120,32 @@ async fn the_gateway_keeps_no_payload_log() {
 }
 
 #[tokio::test]
+async fn our_own_models_get_the_catalog_without_calling_a_tool() {
+    const ENV: &[(&str, &str)] = &[
+        ("DARKMIND_URL", "http://127.0.0.1:4242"),
+        ("DARKMIND_KEY", "dh-secret"),
+    ];
+    let (llm, seen) = provider(ENV, |_| says("ok")).await;
+    let mut asked = request(true);
+    asked.turns[0].content = "What is semantic routing?".into();
+    let done = llm.complete(asked).await.unwrap();
+    assert_eq!((done.provider, done.model), ("darkmind", "abbey"));
+    let (headers, body) = seen.lock().unwrap()[0].clone();
+    assert_eq!(headers["authorization"], "Bearer dh-secret");
+    assert_eq!(body["model"], "abbey");
+    assert!(body.get("tools").is_none() && body.get("tool_choice").is_none());
+    let system = body["messages"][0]["content"].as_str().unwrap();
+    assert!(
+        system.starts_with("S\n\nFrom the site's catalog"),
+        "{system}"
+    );
+    assert!(system.contains("/architecture?node="), "{system}");
+    // Without a search nothing is added.
+    llm.complete(request(false)).await.unwrap();
+    assert_eq!(seen.lock().unwrap()[1].1["messages"][0]["content"], "S");
+}
+
+#[tokio::test]
 async fn a_catalog_search_runs_here_and_its_result_goes_back() {
     let (llm, seen) = provider(XAI, |n| match n {
         1 => Json(json!({

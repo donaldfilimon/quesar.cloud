@@ -1,5 +1,6 @@
-//! The single model interface (`src/lib/server/llm/`): xAI, or Cloudflare AI
-//! Gateway to Gemini, chosen by `LLM_PROVIDER` or by whichever is configured.
+//! The single model interface (`src/lib/server/llm/`): xAI, Cloudflare AI
+//! Gateway to Gemini, or our own models on darkmind, chosen by `LLM_PROVIDER`
+//! or by whichever is configured.
 //!
 //! No provider configured is [`LlmError::NotConfigured`]; callers say so and
 //! never invent a reply. Nothing here logs a key, a prompt or a response.
@@ -11,7 +12,7 @@
 use std::time::Duration;
 
 use quesar_auth::deletion::BoxFuture;
-use quesar_contract::console::{ChatTurn, LlmStatus};
+use quesar_contract::console::{ChatRole, ChatTurn, LlmStatus};
 use serde_json::{Value, json};
 use url::Url;
 
@@ -22,8 +23,12 @@ use crate::text::{js_trim, utf16_len};
 const XAI_URL: &str = "https://api.x.ai/v1/chat/completions";
 const XAI_MODEL: &str = "grok-4.5";
 const GEMINI_MODEL: &str = "gemini-3.7-flash";
+/// The name darkmind's `hosted.json` sells its standard model under.
+const DARKMIND_MODEL: &str = "abbey";
 const NOT_CONFIGURED: &str = "No model provider is configured in this environment.";
 pub const TIMEOUT: Duration = Duration::from_secs(30);
+/// Our own machines write more slowly, and may first queue a request for 30 s.
+const DARKMIND_TIMEOUT: Duration = Duration::from_secs(90);
 const RESPONSE_MAX: usize = 256 * 1024;
 /// Requests per call: two rounds of searches, then the answer.
 const MAX_STEPS: usize = 3;
@@ -74,6 +79,7 @@ pub trait LlmClient: Send + Sync {
 enum Kind {
     Xai,
     Gemini { gateway_id: String },
+    Darkmind,
 }
 
 struct Provider {
@@ -87,6 +93,7 @@ impl Provider {
         match self.kind {
             Kind::Xai => "xai",
             Kind::Gemini { .. } => "gemini",
+            Kind::Darkmind => "darkmind",
         }
     }
 
@@ -94,6 +101,7 @@ impl Provider {
         match self.kind {
             Kind::Xai => XAI_MODEL,
             Kind::Gemini { .. } => GEMINI_MODEL,
+            Kind::Darkmind => DARKMIND_MODEL,
         }
     }
 }
@@ -115,6 +123,20 @@ fn gateway_url(raw: &str) -> Option<String> {
         && url.query().is_none()
         && url.fragment().is_none();
     valid.then(|| url.to_string())
+}
+
+/// The origin of darkmind's API. What visitors write crosses a network only
+/// over https; plain http is for the same machine.
+fn darkmind_url(raw: &str) -> Option<String> {
+    let url = Url::parse(raw).ok()?;
+    let local = matches!(url.host_str(), Some("127.0.0.1" | "localhost" | "[::1]"));
+    let valid = (url.scheme() == "https" || (url.scheme() == "http" && local))
+        && url.username().is_empty()
+        && url.password().is_none()
+        && url.path() == "/"
+        && url.query().is_none()
+        && url.fragment().is_none();
+    valid.then(|| format!("{url}v1/chat/completions"))
 }
 
 /// The production client.
@@ -155,16 +177,28 @@ impl HttpLlm {
                 },
             })
         };
+        let darkmind = || {
+            Some(Provider {
+                kind: Kind::Darkmind,
+                url: darkmind_url(lookup("DARKMIND_URL")?)?,
+                key: lookup("DARKMIND_KEY")?.to_owned(),
+            })
+        };
         let pin = lookup("LLM_PROVIDER").map(str::to_lowercase);
         let provider = match pin.as_deref() {
             Some("xai") => xai(),
             Some("gemini") => gemini(),
-            _ => xai().or_else(gemini),
+            Some("darkmind") => darkmind(),
+            _ => xai().or_else(gemini).or_else(darkmind),
+        };
+        let timeout = match &provider {
+            Some(provider) if matches!(provider.kind, Kind::Darkmind) => DARKMIND_TIMEOUT,
+            _ => TIMEOUT,
         };
         Self {
             provider,
             http,
-            timeout: TIMEOUT,
+            timeout,
         }
     }
 
@@ -199,7 +233,7 @@ impl HttpLlm {
         if !response.status().is_success() {
             let status = response.status().as_u16();
             let who = match provider.kind {
-                Kind::Xai => "Model",
+                Kind::Xai | Kind::Darkmind => "Model",
                 Kind::Gemini { .. } => "Gateway",
             };
             return Err(LlmError::Provider(format!("{who} error {status}")));
@@ -219,11 +253,18 @@ impl HttpLlm {
 
     async fn run(&self, request: CompleteRequest) -> Result<Completion, LlmError> {
         let provider = self.provider.as_ref().ok_or(LlmError::NotConfigured)?;
-        let mut messages = vec![json!({ "role": "system", "content": request.system })];
+        // Our own models can't call tools, so the search is done for them.
+        let own = matches!(provider.kind, Kind::Darkmind);
+        let mut system = request.system;
+        if let (true, Some(catalog)) = (own, request.search) {
+            system.push_str(&found_for(catalog, &request.turns));
+        }
+        let mut messages = vec![json!({ "role": "system", "content": system })];
         messages.extend(request.turns.iter().map(|turn| json!(turn)));
         let (model, default_tokens) = match provider.kind {
             Kind::Xai => (XAI_MODEL.to_owned(), 400),
             Kind::Gemini { .. } => (format!("google/{GEMINI_MODEL}"), 900),
+            Kind::Darkmind => (DARKMIND_MODEL.to_owned(), 400),
         };
         let mut usage = (Some(0), Some(0));
         for step in 1..=MAX_STEPS {
@@ -233,7 +274,7 @@ impl HttpLlm {
                 "temperature": 0.4,
                 "messages": messages,
             });
-            if request.search.is_some() {
+            if request.search.is_some() && !own {
                 body["tools"] = json!([search_tool()]);
                 // The last request must answer, not search again.
                 body["tool_choice"] = json!(if step == MAX_STEPS { "none" } else { "auto" });
@@ -298,6 +339,23 @@ fn search_tool() -> Value {
     })
 }
 
+/// Catalog entries about the newest question, for a model that can't search.
+fn found_for(catalog: &'static Catalog, turns: &[ChatTurn]) -> String {
+    let asked = turns.iter().rfind(|turn| turn.role == ChatRole::User);
+    let query: String = asked.map_or(String::new(), |turn| {
+        js_trim(&turn.content).chars().take(MAX_QUERY).collect()
+    });
+    let lines: String = catalog_hits(catalog, &query)
+        .iter()
+        .filter(|hit| hit.score > 0.0)
+        .map(|hit| format!("\n- {} ({}): {}", hit.title, hit.href, hit.excerpt))
+        .collect();
+    if lines.is_empty() {
+        return lines;
+    }
+    format!("\n\nFrom the site's catalog, about the newest question:{lines}")
+}
+
 /// The one registered tool. Arguments come from the model, so they are checked.
 fn run_tool(catalog: &'static Catalog, call: &Value) -> Value {
     if call["function"]["name"] != "searchCatalog" {
@@ -360,6 +418,32 @@ mod tests {
     }
 
     #[test]
+    fn darkmind_is_reached_over_https_or_on_this_machine() {
+        for (raw, url) in [
+            (
+                "http://127.0.0.1:4242",
+                "http://127.0.0.1:4242/v1/chat/completions",
+            ),
+            (
+                "https://api.example.com/",
+                "https://api.example.com/v1/chat/completions",
+            ),
+        ] {
+            assert_eq!(darkmind_url(raw).as_deref(), Some(url));
+        }
+        for bad in [
+            "not a url",
+            "http://10.0.0.5:4242",
+            "http://api.example.com",
+            "https://user:pass@api.example.com",
+            "https://api.example.com/v1",
+            "https://api.example.com/?x=1",
+        ] {
+            assert_eq!(darkmind_url(bad), None, "{bad}");
+        }
+    }
+
+    #[test]
     fn provider_selection_follows_the_pin_then_what_is_configured() {
         let pick = |pairs: &'static [(&'static str, &'static str)]| {
             let look = |name: &str| pairs.iter().find(|(k, _)| *k == name).map(|(_, v)| *v);
@@ -384,5 +468,14 @@ mod tests {
         );
         assert_eq!(pick(&[("LLM_PROVIDER", "gemini"), XAI]), None);
         assert_eq!(pick(&[("LLM_PROVIDER", "other"), XAI]), Some("xai"));
+        const HERE: (&str, &str) = ("DARKMIND_URL", "http://127.0.0.1:4242");
+        const OURS: (&str, &str) = ("DARKMIND_KEY", "dh-1");
+        assert_eq!(pick(&[HERE, OURS]), Some("darkmind"));
+        assert_eq!(pick(&[HERE]), None);
+        assert_eq!(pick(&[HERE, OURS, XAI]), Some("xai"));
+        assert_eq!(
+            pick(&[("LLM_PROVIDER", "darkmind"), HERE, OURS, XAI]),
+            Some("darkmind")
+        );
     }
 }

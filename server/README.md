@@ -53,7 +53,7 @@ is unavailable; `scripts/dev-postgres.sh start` gives you a throwaway database.
 | `APP_ENCRYPTION_KEY` | unset | 32 bytes, base64. Seals data at rest and keys the rate-limit subject hash. In production readiness reports `rate_limit_secret_missing` without it. |
 | `STRIPE_PAYMENT_LINK` | unset | The hosted checkout link `billing.createCheckout` returns for the `pilot` plan, with `client_reference_id` and `prefilled_email` set from the session. Unset, billing reports `unconfigured`; not an `https` URL, `misconfigured`. |
 | `BILLING_PROVIDER` | `manual` | The provider label `billing.getBillingPlans` returns. |
-| `XAI_API_KEY`, `CLOUDFLARE_AI_GATEWAY_URL`/`_TOKEN`/`_ID`, `LLM_PROVIDER` | unset | The model provider (`AGENTS.md`). Unset, the desk answers from the site catalog and says so; every other model call reports `not_configured`. |
+| `XAI_API_KEY`, `CLOUDFLARE_AI_GATEWAY_URL`/`_TOKEN`/`_ID`, `DARKMIND_URL`/`_KEY`, `LLM_PROVIDER` | unset | The model provider (`AGENTS.md`). `DARKMIND_URL` is the origin of darkmind's API (`https`, or `http` on this machine), whose model gets matching catalog entries instead of a search tool. Unset, the desk answers from the site catalog and says so; every other model call reports `not_configured`. |
 | `RUST_LOG`        | `info`           | Log filter. Logs are JSON on stdout.                                                           |
 
 `/api/readiness` reports the shape of the configuration only. It does not claim
