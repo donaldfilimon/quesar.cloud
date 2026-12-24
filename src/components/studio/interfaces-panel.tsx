@@ -140,7 +140,7 @@ export function InterfacesPanel({ index }: { index: StudioIndex }) {
       <div className="grid gap-3 rounded-xl bg-card p-5 shadow-border">
         <Field
           label="Describe a change"
-          hint="A model drafts it from a fixed set of components. The draft is checked and previewed here; nothing is saved until you save it."
+          hint="A model drafts it from a fixed set of components. The draft is checked and previewed here, and is not saved as an interface until you save it. The request and reply are kept in the sealed audit."
         >
           {(ids) => (
             <Textarea
