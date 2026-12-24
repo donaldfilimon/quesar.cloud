@@ -15,6 +15,7 @@
  * removes the audit and writes its access event in a single statement.
  */
 import { randomUUID, timingSafeEqual } from "node:crypto";
+import { CHAT_CONTEXT_MESSAGES, type ChatSurface } from "@/lib/chat-surfaces";
 import { getSql } from "@/lib/db";
 import { env } from "@/lib/env.server";
 import { adminDecisionFor, type AdminDecision } from "@/lib/server/admin.server";
@@ -23,7 +24,7 @@ import { digest, encryptionConfigured, open, seal } from "@/lib/server/crypto.se
 export const CHAT_AUDIT_POLICY_VERSION = "2026-09-22.1";
 export const AUDIT_RETENTION_DAYS = 365;
 /** mlai: the handler keeps only the last 12 turns. */
-export const MAX_TURNS = 12;
+export const MAX_TURNS = CHAT_CONTEXT_MESSAGES;
 /** mlai: 128 KB body cap on `llm/chat`. */
 export const MAX_CHAT_BYTES = 128 * 1024;
 /** mlai: the prompt textarea's `maxLength`. */
@@ -98,7 +99,7 @@ type ActorType = "user" | "admin" | "system";
 type AccessAction = "list" | "read" | "export" | "delete" | "expire";
 type Outcome = "requested" | "succeeded" | "failed";
 
-async function accessEvent(args: {
+export async function accessEvent(args: {
   auditId: string | null;
   actorUserId: string;
   actorType: ActorType;
@@ -282,15 +283,29 @@ export async function runChat(
   }
 }
 
-async function recordAudit(userId: string, content: AuditContent, provider: string, model: string) {
+/** The conversation an audit belongs to; see `conversations.server.ts`. */
+export interface AuditThread {
+  conversationId: string;
+  surface: ChatSurface;
+  variant: string | null;
+}
+
+async function recordAudit(
+  userId: string,
+  content: AuditContent,
+  provider: string,
+  model: string,
+  thread?: AuditThread,
+) {
   const id = randomUUID();
   // One serialization for both the seal and the digest.
   const plaintext = JSON.stringify(content);
   const sealed = seal(plaintext, auditAad(id, userId));
   const sql = await getSql();
   const rows = await sql<{ created_at: unknown; expires_at: unknown }>`
-    insert into conversation_audits (id, user_id, provider, model, policy_version, sealed, content_digest, expires_at)
+    insert into conversation_audits (id, user_id, provider, model, policy_version, sealed, content_digest, conversation_id, surface, variant, expires_at)
     values (${id}, ${userId}, ${provider}, ${model}, ${CHAT_AUDIT_POLICY_VERSION}, ${sealed}, ${digest(plaintext)},
+      ${thread?.conversationId ?? null}, ${thread?.surface ?? null}, ${thread?.variant ?? null},
       now() + make_interval(days => ${AUDIT_RETENTION_DAYS}))
     returning created_at, expires_at`;
   const row = rows[0];
@@ -307,8 +322,9 @@ export async function sealConversationAudit(
   content: AuditContent,
   provider: string,
   model: string,
+  thread?: AuditThread,
 ) {
-  return recordAudit(userId, content, provider, model);
+  return recordAudit(userId, content, provider, model, thread);
 }
 
 // ------------------------------------------------------------ audit reading

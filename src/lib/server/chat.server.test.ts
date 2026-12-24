@@ -217,6 +217,20 @@ describe("handleChatRequest", () => {
     expect(audited).toHaveLength(12);
     expect(sent).toEqual(audited.map((turn) => turn.content));
     expect(JSON.stringify(model.doStreamCalls[0].prompt)).not.toContain("client-system-prompt");
+    expect(model.doStreamCalls[0].providerOptions).toEqual({ xai: { store: false } });
+  });
+
+  it("links the audit to its conversation and refuses a malformed id", async () => {
+    mockModel(textChunks);
+    const conversationId = "00000000-0000-4000-8000-0000000000aa";
+    const body = { surface: "desk", desk: "wdbx", messages: [user("m1", "Hello")] };
+    await (await handleChatRequest(request({ ...body, conversationId }))).text();
+    expect(vi.mocked(sealConversationAudit).mock.calls[0][4]).toEqual({
+      conversationId,
+      surface: "desk",
+      variant: "wdbx",
+    });
+    expect((await handleChatRequest(request({ ...body, conversationId: "x" }))).status).toBe(400);
   });
 
   it("answers in text after the desk searches the catalog", async () => {

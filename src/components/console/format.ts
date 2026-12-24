@@ -12,11 +12,15 @@ export function day(value: string): string {
 
 /** Save a decrypted audit as JSON (mlai's export). The read was logged as `export`. */
 export function downloadAudit(audit: AuditRecord): void {
-  const blob = new Blob([JSON.stringify(audit, null, 2)], { type: "application/json" });
+  downloadText(`quesar-audit-${audit.id}.json`, JSON.stringify(audit, null, 2), "application/json");
+}
+
+export function downloadText(filename: string, content: string, type: string): void {
+  const blob = new Blob([content], { type });
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = `quesar-audit-${audit.id}.json`;
+  anchor.download = filename;
   anchor.click();
   URL.revokeObjectURL(url);
 }

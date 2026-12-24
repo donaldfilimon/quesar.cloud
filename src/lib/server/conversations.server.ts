@@ -1,0 +1,189 @@
+/**
+ * Conversation history, rebuilt from the user's own sealed audits.
+ *
+ * Each streamed exchange already seals one audit (`{ messages, reply }`). Audits that
+ * share a `conversation_id` are one conversation, and each contributes its last user
+ * message and its reply. Nothing is stored twice, so expiry, "delete my audits" and
+ * account deletion cover history with no extra rule. Every query is scoped by the
+ * session's user id; another user's conversation is indistinguishable from none.
+ */
+import { getSql } from "@/lib/db";
+import { accessEvent, auditAad, isAuditId, type AuditContent } from "@/lib/console.server";
+import type { ChatSurface } from "@/lib/chat-surfaces";
+import { encryptionConfigured, open } from "@/lib/server/crypto.server";
+
+const LIST_LIMIT = 50;
+const TITLE_CHARS = 80;
+
+export interface ConversationSummary {
+  id: string;
+  surface: ChatSurface;
+  /** The desk or persona id; null for the console. */
+  variant: string | null;
+  /** From the first question. Null when it cannot be decrypted with the current keys. */
+  title: string | null;
+  exchanges: number;
+  updatedAt: string;
+}
+
+export interface ConversationMessage {
+  id: string;
+  role: "user" | "assistant";
+  text: string;
+}
+
+export interface ConversationRecord {
+  id: string;
+  surface: ChatSurface;
+  variant: string | null;
+  messages: ConversationMessage[];
+}
+
+type Failure = {
+  ok: false;
+  reason: "invalid" | "not_found" | "encryption_not_configured" | "undecryptable";
+  message: string;
+};
+const NOT_FOUND: Failure = {
+  ok: false,
+  reason: "not_found",
+  message: "That conversation no longer exists.",
+};
+const INVALID: Failure = {
+  ok: false,
+  reason: "invalid",
+  message: "That conversation could not be opened.",
+};
+const NO_KEY: Failure = {
+  ok: false,
+  reason: "encryption_not_configured",
+  message: "Audit encryption is not configured, so conversations cannot be opened.",
+};
+
+type SealedRow = { id: string; sealed: string };
+
+function question(content: AuditContent): string {
+  return content.messages.filter((message) => message.role === "user").at(-1)?.content ?? "";
+}
+
+function unseal(row: SealedRow, userId: string): AuditContent {
+  return JSON.parse(open(row.sealed, auditAad(row.id, userId))) as AuditContent;
+}
+
+function titleOf(row: SealedRow, userId: string): string | null {
+  try {
+    const text = question(unseal(row, userId)).replace(/\s+/g, " ").trim();
+    return text.length > TITLE_CHARS ? `${text.slice(0, TITLE_CHARS - 1).trimEnd()}…` : text;
+  } catch {
+    return null;
+  }
+}
+
+export async function listConversations(
+  userId: string,
+  surface: ChatSurface,
+): Promise<{ ok: true; conversations: ConversationSummary[] } | Failure> {
+  if (!encryptionConfigured()) return NO_KEY;
+  const actor = { auditId: null, actorUserId: userId, actorType: "user", action: "list" } as const;
+  await accessEvent({ ...actor, outcome: "requested" });
+  const sql = await getSql();
+  const rows = await sql<{
+    conversation_id: string;
+    variant: string | null;
+    exchanges: number;
+    updated_at: unknown;
+    id: string;
+    sealed: string;
+  }>`
+    with mine as (
+      select id, conversation_id, variant, sealed, created_at from conversation_audits
+      where user_id = ${userId} and surface = ${surface}
+        and conversation_id is not null and expires_at > now()
+    ), threads as (
+      select conversation_id, count(*)::int as exchanges, max(created_at) as updated_at
+      from mine group by conversation_id order by max(created_at) desc limit ${LIST_LIMIT}
+    )
+    select distinct on (threads.updated_at, threads.conversation_id)
+      threads.conversation_id, threads.exchanges, threads.updated_at,
+      mine.id, mine.variant, mine.sealed
+    from threads join mine on mine.conversation_id = threads.conversation_id
+    order by threads.updated_at desc, threads.conversation_id, mine.created_at, mine.id`;
+  await accessEvent({ ...actor, outcome: "succeeded" });
+  return {
+    ok: true,
+    conversations: rows.map((row) => ({
+      id: row.conversation_id,
+      surface,
+      variant: row.variant,
+      title: titleOf(row, userId),
+      exchanges: row.exchanges,
+      updatedAt: new Date(row.updated_at as string).toISOString(),
+    })),
+  };
+}
+
+export async function readConversation(
+  userId: string,
+  id: unknown,
+): Promise<{ ok: true; conversation: ConversationRecord } | Failure> {
+  if (!isAuditId(id)) return INVALID;
+  if (!encryptionConfigured()) return NO_KEY;
+  const sql = await getSql();
+  // One statement logs the read of every audit it opens.
+  const rows = await sql<SealedRow & { surface: ChatSurface; variant: string | null }>`
+    with mine as (
+      select id, sealed, surface, variant, created_at from conversation_audits
+      where user_id = ${userId} and conversation_id = ${id} and expires_at > now()
+    ), logged as (
+      insert into audit_access_events (audit_id, actor_user_id, actor_type, action, outcome)
+      select id, ${userId}, 'user', 'read', 'requested' from mine
+    )
+    select id, sealed, surface, variant from mine order by created_at, id`;
+  if (rows.length === 0) return NOT_FOUND;
+  const outcome = async (value: "succeeded" | "failed") => {
+    await sql`
+      insert into audit_access_events (audit_id, actor_user_id, actor_type, action, outcome)
+      select id, ${userId}, 'user', 'read', ${value} from conversation_audits
+      where user_id = ${userId} and conversation_id = ${id}`;
+  };
+  let messages: ConversationMessage[];
+  try {
+    messages = rows.flatMap((row) => {
+      const content = unseal(row, userId);
+      return [
+        { id: `${row.id}-user`, role: "user" as const, text: question(content) },
+        { id: `${row.id}-assistant`, role: "assistant" as const, text: content.reply },
+      ];
+    });
+  } catch {
+    console.error("A conversation could not be decrypted.");
+    await outcome("failed");
+    return {
+      ok: false,
+      reason: "undecryptable",
+      message: "That conversation could not be decrypted.",
+    };
+  }
+  await outcome("succeeded");
+  const { surface, variant } = rows[0];
+  return { ok: true, conversation: { id, surface, variant, messages } };
+}
+
+/** Delete a conversation, which is its audits, and log each deletion in the same statement. */
+export async function deleteConversation(
+  userId: string,
+  id: unknown,
+): Promise<{ ok: true; deleted: number } | Failure> {
+  if (!isAuditId(id)) return INVALID;
+  const sql = await getSql();
+  const rows = await sql`
+    with gone as (
+      delete from conversation_audits
+      where user_id = ${userId} and conversation_id = ${id}
+      returning id
+    )
+    insert into audit_access_events (audit_id, actor_user_id, actor_type, action, outcome)
+    select id, ${userId}, 'user', 'delete', 'succeeded' from gone
+    returning audit_id`;
+  return rows.length > 0 ? { ok: true, deleted: rows.length } : NOT_FOUND;
+}

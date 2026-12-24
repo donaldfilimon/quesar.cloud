@@ -43,6 +43,7 @@ const bodySchema = z.object({
   surface: z.enum(CHAT_SURFACES).default("console"),
   desk: z.enum(DESK_IDS).optional(),
   persona: z.enum(PERSONA_IDS).optional(),
+  conversationId: z.uuid().optional(),
 });
 
 const GENERATION_FAILED =
@@ -184,7 +185,7 @@ export async function handleChatRequest(request: Request): Promise<Response> {
     return jsonError(400, "The conversation could not be read.", "invalid");
   }
 
-  const surface = parsed.data.surface;
+  const { surface, conversationId } = parsed.data;
   const desk = parsed.data.desk ?? "abbey";
   const persona = parsed.data.persona ?? "abi";
   const uiMessages = parsed.data.messages as UIMessage[];
@@ -234,6 +235,8 @@ export async function handleChatRequest(request: Request): Promise<Response> {
     // The same turns that are sealed below: never send the model anything the
     // audit would omit (over-long, older or client-sent `system` messages).
     messages: sanitized,
+    // xAI otherwise keeps prompts and replies for later retrieval.
+    providerOptions: { xai: { store: false } },
     maxOutputTokens: maxTokensFor(surface),
     temperature: 0.4,
     // The second step is the answer after a catalog search.
@@ -255,6 +258,13 @@ export async function handleChatRequest(request: Request): Promise<Response> {
           { messages: sanitized, reply: text },
           model.provider,
           model.model,
+          conversationId
+            ? {
+                conversationId,
+                surface,
+                variant: surface === "desk" ? desk : surface === "persona" ? persona : null,
+              }
+            : undefined,
         );
       } catch {
         console.error("Conversation audit could not be stored.");

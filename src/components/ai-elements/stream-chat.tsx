@@ -15,7 +15,14 @@ import { Response } from "@/components/ai-elements/response";
 import { Sources } from "@/components/ai-elements/sources";
 import { Button } from "@/components/ui/button";
 import type { CatalogHit } from "@/lib/catalog-search";
-import type { ChatSurface, DeskId, PersonaId } from "@/lib/chat-surfaces";
+import {
+  CHAT_CONTEXT_MESSAGES,
+  type ChatSurface,
+  type DeskId,
+  type PersonaId,
+} from "@/lib/chat-surfaces";
+import { chatErrorText } from "@/lib/chat-client";
+import type { ConversationMessage } from "@/lib/conversations";
 import { day } from "@/components/console/format";
 import { staticSite } from "@/lib/static-site";
 
@@ -69,6 +76,8 @@ export function StreamChat({
   empty,
   onAudited,
   maxLength = 16_000,
+  conversationId,
+  history,
 }: {
   surface: ChatSurface;
   desk?: DeskId;
@@ -80,6 +89,10 @@ export function StreamChat({
   empty?: string;
   onAudited?: (audit: AuditPayload) => void;
   maxLength?: number;
+  /** Saves each audited exchange to this conversation. Give the component a matching `key`. */
+  conversationId?: string;
+  /** A reopened conversation's messages; read once, on mount. */
+  history?: ConversationMessage[];
 }) {
   const [prompt, setPrompt] = useState("");
   const lastAudit = useRef<string | null>(null);
@@ -88,18 +101,29 @@ export function StreamChat({
     () =>
       new DefaultChatTransport({
         api: "/api/chat",
-        body: {
-          surface,
-          ...(desk ? { desk } : {}),
-          ...(persona ? { persona } : {}),
-        },
+        prepareSendMessagesRequest: ({ messages: all }) => ({
+          body: {
+            messages: all.slice(-CHAT_CONTEXT_MESSAGES),
+            surface,
+            ...(desk ? { desk } : {}),
+            ...(persona ? { persona } : {}),
+            ...(conversationId ? { conversationId } : {}),
+          },
+        }),
       }),
-    [surface, desk, persona],
+    [surface, desk, persona, conversationId],
   );
 
-  const { messages, sendMessage, setMessages, status, error, clearError } = useChat({
-    transport,
-  });
+  const { messages, sendMessage, setMessages, status, error, clearError, stop, regenerate } =
+    useChat({
+      transport,
+      ...(conversationId ? { id: conversationId } : {}),
+      messages: history?.map(({ id, role, text }): UIMessage => ({
+        id,
+        role,
+        parts: [{ type: "text", text }],
+      })),
+    });
 
   const busy = status === "submitted" || status === "streaming";
   const hits = catalogFromMessages(messages);
@@ -152,11 +176,32 @@ export function StreamChat({
         )}
       </Conversation>
 
+      {busy ? (
+        <div role="status" className="flex items-center gap-3 text-sm text-fg-muted">
+          Writing and sealing the reply…
+          <Button type="button" variant="secondary" size="sm" onClick={() => void stop()}>
+            Stop
+          </Button>
+        </div>
+      ) : null}
+      {messages.length > CHAT_CONTEXT_MESSAGES ? (
+        <p className="text-xs text-fg-muted">
+          The model sees the latest {CHAT_CONTEXT_MESSAGES} messages of this conversation.
+        </p>
+      ) : null}
       {hits.length > 0 ? <Sources hits={hits} /> : null}
 
       {error ? (
         <p role="alert" className="text-sm text-destructive">
-          {error.message || disabledReason || "The request failed."}
+          {chatErrorText(error.message)}{" "}
+          <button
+            type="button"
+            className="underline disabled:opacity-50"
+            disabled={!ready}
+            onClick={() => void regenerate()}
+          >
+            Try again
+          </button>
         </p>
       ) : null}
       {!ready && disabledReason ? <p className="text-sm text-fg-muted">{disabledReason}</p> : null}
@@ -172,7 +217,7 @@ export function StreamChat({
             placeholder={placeholder}
             onChange={(event) => setPrompt(event.target.value)}
           />
-          {messages.length > 0 ? (
+          {messages.length > 0 && !conversationId ? (
             <Button
               type="button"
               variant="ghost"
