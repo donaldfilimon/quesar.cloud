@@ -43,7 +43,12 @@ export const SYSTEM_PREAMBLE =
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export type ChatTurn = { role: "user" | "assistant"; content: string };
-export type AuditContent = { messages: ChatTurn[]; reply: string };
+export type AuditContent = {
+  messages: ChatTurn[];
+  reply: string;
+  /** An agent's owner-written instructions, as sent. The site's own prompts are not recorded. */
+  instructions?: string;
+};
 
 type Failure<R extends string> = { ok: false; reason: R; message: string };
 

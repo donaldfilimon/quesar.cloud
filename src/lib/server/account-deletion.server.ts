@@ -6,7 +6,7 @@
  * - Workspace grants are revoked at the provider when possible, then the
  *   sealed refresh tokens are deleted (revocation is best effort; deletion is not).
  * - Per-user rows go: consents, audits (and their access log), field notes,
- *   rate-limit counters.
+ *   studio documents with all their versions, rate-limit counters.
  * - Contact inquiries and invoices are business records: kept, but unlinked.
  * - Invoice audit actors are unlinked; settlement actors become deleted-account.
  *
@@ -63,6 +63,8 @@ export async function purgeUserData(
       delete from chat_consents where user_id = ${userId} returning 1
     ), notes as (
       delete from field_notes where user_id = ${userId} returning 1
+    ), studio as (
+      delete from studio_documents where user_id = ${userId} returning 1
     ), limits as (
       delete from rate_limits where subject = ${userId} returning 1
     ), inquiries as (
@@ -73,6 +75,7 @@ export async function purgeUserData(
       (select count(*)::int from audits) as conversation_audits,
       (select count(*)::int from consents) as chat_consents,
       (select count(*)::int from notes) as field_notes,
+      (select count(*)::int from studio) as studio_documents,
       (select count(*)::int from limits) as rate_limits,
       (select count(*)::int from inquiries) as inquiries_unlinked`;
   const { inquiries_unlinked: inquiriesUnlinked, ...deleted } = counts;

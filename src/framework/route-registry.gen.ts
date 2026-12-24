@@ -59,13 +59,14 @@ import type { Route as Route56 } from "@/routes/signup";
 import type { Route as Route57 } from "@/routes/skill-creator";
 import type { Route as Route58 } from "@/routes/source";
 import type { Route as Route59 } from "@/routes/source.$name";
-import type { Route as Route60 } from "@/routes/team";
-import type { Route as Route61 } from "@/routes/team.$slug";
-import type { Route as Route62 } from "@/routes/terms";
-import type { Route as Route63 } from "@/routes/tf-pose-demo";
-import type { Route as Route64 } from "@/routes/unauthorized";
-import type { Route as Route65 } from "@/routes/wdbx";
-import type { Route as Route66 } from "@/routes/workspace";
+import type { Route as Route60 } from "@/routes/studio";
+import type { Route as Route61 } from "@/routes/team";
+import type { Route as Route62 } from "@/routes/team.$slug";
+import type { Route as Route63 } from "@/routes/terms";
+import type { Route as Route64 } from "@/routes/tf-pose-demo";
+import type { Route as Route65 } from "@/routes/unauthorized";
+import type { Route as Route66 } from "@/routes/wdbx";
+import type { Route as Route67 } from "@/routes/workspace";
 
 declare module "./router" {
   interface RouteRegistry {
@@ -129,13 +130,14 @@ declare module "./router" {
     "/skill-creator": typeof Route57;
     "/source": typeof Route58;
     "/source/$name": typeof Route59;
-    "/team": typeof Route60;
-    "/team/$slug": typeof Route61;
-    "/terms": typeof Route62;
-    "/tf-pose-demo": typeof Route63;
-    "/unauthorized": typeof Route64;
-    "/wdbx": typeof Route65;
-    "/workspace": typeof Route66;
+    "/studio": typeof Route60;
+    "/team": typeof Route61;
+    "/team/$slug": typeof Route62;
+    "/terms": typeof Route63;
+    "/tf-pose-demo": typeof Route64;
+    "/unauthorized": typeof Route65;
+    "/wdbx": typeof Route66;
+    "/workspace": typeof Route67;
   }
 }
 

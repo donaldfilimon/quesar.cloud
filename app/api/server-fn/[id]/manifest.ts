@@ -12,8 +12,9 @@ import * as module8 from "@/lib/github";
 import * as module9 from "@/lib/inquiries";
 import * as module10 from "@/lib/profile";
 import * as module11 from "@/lib/quasar/config";
-import * as module12 from "@/lib/systems";
-import * as module13 from "@/lib/workspace";
+import * as module12 from "@/lib/studio";
+import * as module13 from "@/lib/systems";
+import * as module14 from "@/lib/workspace";
 
 export const serverFnModules = [
   module0,
@@ -30,4 +31,5 @@ export const serverFnModules = [
   module11,
   module12,
   module13,
+  module14,
 ];

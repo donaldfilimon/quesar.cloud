@@ -81,7 +81,8 @@ function titleOf(row: SealedRow, userId: string): string | null {
 
 export async function listConversations(
   userId: string,
-  surface: ChatSurface,
+  /** Omit for every surface. */
+  surface?: ChatSurface,
 ): Promise<{ ok: true; conversations: ConversationSummary[] } | Failure> {
   if (!encryptionConfigured()) return NO_KEY;
   const actor = { auditId: null, actorUserId: userId, actorType: "user", action: "list" } as const;
@@ -89,6 +90,7 @@ export async function listConversations(
   const sql = await getSql();
   const rows = await sql<{
     conversation_id: string;
+    surface: ChatSurface;
     variant: string | null;
     exchanges: number;
     updated_at: unknown;
@@ -96,8 +98,9 @@ export async function listConversations(
     sealed: string;
   }>`
     with mine as (
-      select id, conversation_id, variant, sealed, created_at from conversation_audits
-      where user_id = ${userId} and surface = ${surface}
+      select id, conversation_id, surface, variant, sealed, created_at, seq from conversation_audits
+      where user_id = ${userId}
+        and (${surface ?? null}::text is null or surface = ${surface ?? null})
         and conversation_id is not null and expires_at > now()
     ), threads as (
       select conversation_id, count(*)::int as exchanges, max(created_at) as updated_at
@@ -105,15 +108,15 @@ export async function listConversations(
     )
     select distinct on (threads.updated_at, threads.conversation_id)
       threads.conversation_id, threads.exchanges, threads.updated_at,
-      mine.id, mine.variant, mine.sealed
+      mine.id, mine.surface, mine.variant, mine.sealed
     from threads join mine on mine.conversation_id = threads.conversation_id
-    order by threads.updated_at desc, threads.conversation_id, mine.created_at, mine.id`;
+    order by threads.updated_at desc, threads.conversation_id, mine.seq`;
   await accessEvent({ ...actor, outcome: "succeeded" });
   return {
     ok: true,
     conversations: rows.map((row) => ({
       id: row.conversation_id,
-      surface,
+      surface: row.surface,
       variant: row.variant,
       title: titleOf(row, userId),
       exchanges: row.exchanges,
@@ -132,13 +135,13 @@ export async function readConversation(
   // One statement logs the read of every audit it opens.
   const rows = await sql<SealedRow & { surface: ChatSurface; variant: string | null }>`
     with mine as (
-      select id, sealed, surface, variant, created_at from conversation_audits
+      select id, sealed, surface, variant, seq from conversation_audits
       where user_id = ${userId} and conversation_id = ${id} and expires_at > now()
     ), logged as (
       insert into audit_access_events (audit_id, actor_user_id, actor_type, action, outcome)
       select id, ${userId}, 'user', 'read', 'requested' from mine
     )
-    select id, sealed, surface, variant from mine order by created_at, id`;
+    select id, sealed, surface, variant from mine order by seq`;
   if (rows.length === 0) return NOT_FOUND;
   const outcome = async (value: "succeeded" | "failed") => {
     await sql`

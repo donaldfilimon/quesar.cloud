@@ -65,6 +65,7 @@
     "/src/routes/skill-creator.tsx",
     "/src/routes/source.$name.tsx",
     "/src/routes/source.tsx",
+    "/src/routes/studio.tsx",
     "/src/routes/team.$slug.tsx",
     "/src/routes/team.tsx",
     "/src/routes/terms.tsx",

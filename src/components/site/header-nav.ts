@@ -36,6 +36,7 @@ const moreDestinations = [
   { to: "/apps", label: "Apps" },
   { to: "/dashboard", label: "Desk" },
   { to: "/console", label: "Console" },
+  { to: "/studio", label: "Studio" },
   { to: "/workspace", label: "Workspace" },
   { to: "/investors", label: "Investors" },
   { to: "/developers", label: "Developers" },
