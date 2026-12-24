@@ -1,0 +1,91 @@
+# The live site on one machine: Caddy (HTTPS), quesar-server and PostgreSQL.
+# Settings come from deploy/.env; copy env.example. See README.md.
+name: quesar
+
+x-server: &server
+  image: quesar-server:${QUESAR_RELEASE:-local}
+  build:
+    context: ..
+  env_file: .env
+  environment:
+    QUESAR_ENV: production
+    PUBLIC_ORIGIN: https://${QUESAR_HOST:?set QUESAR_HOST in deploy/.env}
+    DATABASE_URL: postgres://quesar:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}@db:5432/quesar
+    TRUSTED_PROXY: x-real-ip
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  depends_on:
+    db:
+      condition: service_healthy
+
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: quesar
+      POSTGRES_DB: quesar
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    volumes:
+      - db:/var/lib/postgresql/data
+    networks: [data]
+    healthcheck:
+      # Over TCP: during first start the image runs a temporary socket-only server.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "quesar", "-d", "quesar"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # The explicit release step: `docker compose run --rm migrate`. `up` never runs it.
+  migrate:
+    <<: *server
+    profiles: [release]
+    command: [migrate]
+    networks: [data]
+
+  server:
+    <<: *server
+    restart: unless-stopped
+    networks: [data, web]
+    healthcheck:
+      # The image has no HTTP client; bash can open the socket itself.
+      test:
+        - CMD
+        - bash
+        - -c
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/8787 &&
+          printf 'GET /api/readiness HTTP/1.0\r\nHost: localhost\r\n\r\n' >&3 &&
+          head -n1 <&3 | grep -q ' 200 '
+      interval: 10s
+      timeout: 3s
+      retries: 6
+
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      QUESAR_HOST: ${QUESAR_HOST}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [web]
+    depends_on:
+      server:
+        condition: service_healthy
+
+networks:
+  # The database has no route in or out except through this network.
+  data:
+  web:
+
+volumes:
+  db:
+  caddy_data:
+  caddy_config:
