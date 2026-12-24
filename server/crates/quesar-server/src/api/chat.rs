@@ -20,8 +20,11 @@ use axum::{Json, Router, middleware};
 use quesar_auth::AuthError;
 use quesar_contract::console::{ChatReason, ChatRole, ChatTurn, DeskId, PersonaId};
 use quesar_contract::conversations::ChatSurface;
+use quesar_contract::studio::{AgentTool, StudioReason};
+use quesar_contract::{Outcome, Refusal};
 use quesar_services::console::{
-    Exchange, ExchangeError, MAX_CHAT_BYTES, Thread, desk_prompt, is_id, persona_prompt, sanitize,
+    AGENT_PROMPT, Exchange, ExchangeError, MAX_CHAT_BYTES, Thread, desk_prompt, is_id,
+    persona_prompt, sanitize,
 };
 use quesar_services::desk::{catalog_hits, local_reply};
 use quesar_services::llm::LlmError;
@@ -51,6 +54,7 @@ struct ChatBody {
     desk: DeskId,
     #[serde(default)]
     persona: PersonaId,
+    agent_id: Option<String>,
     conversation_id: Option<String>,
 }
 
@@ -137,6 +141,15 @@ fn refusal(error: ExchangeError) -> Response {
     refuse(status, &message, Some(name))
 }
 
+/// The response when the agent cannot be used.
+fn no_agent(refusal: &Refusal<StudioReason>) -> Response {
+    let (status, reason) = match refusal.reason {
+        StudioReason::NotFound => (StatusCode::NOT_FOUND, "not_found"),
+        _ => (StatusCode::SERVICE_UNAVAILABLE, "unreadable"),
+    };
+    refuse(status, &refusal.message, Some(reason))
+}
+
 /// Reads the body, or says why not.
 async fn read(request: Request) -> Result<ChatBody, Response> {
     let too_large = || {
@@ -159,7 +172,8 @@ async fn read(request: Request) -> Result<ChatBody, Response> {
         return Err(invalid());
     }
     let body: ChatBody = serde_json::from_value(value).map_err(|_| invalid())?;
-    if body.conversation_id.as_deref().is_some_and(|id| !is_id(id)) {
+    let ids = [&body.conversation_id, &body.agent_id];
+    if ids.into_iter().flatten().any(|id| !is_id(id)) {
         return Err(invalid());
     }
     Ok(body)
@@ -230,24 +244,34 @@ async fn chat(
         };
     }
 
+    // The user's own document, read by their id: a client never sends an
+    // agent's instructions or tools. Checked after consent, before the quota.
+    let mut instructions = None;
+    let mut search = desk.is_some();
     let (prompt, max_tokens, variant) = match body.surface {
         ChatSurface::Desk => (
             desk_prompt(body.desk).to_owned(),
             320,
-            Some(body.desk.name()),
+            Some(body.desk.name().to_owned()),
         ),
         ChatSurface::Persona => (
             persona_prompt(body.persona).to_owned(),
             280,
-            Some(body.persona.name()),
+            Some(body.persona.name().to_owned()),
         ),
         ChatSurface::Console => (String::new(), 900, None),
         ChatSurface::Agent => {
-            return Err(refuse(
-                StatusCode::NOT_FOUND,
-                "That document no longer exists.",
-                Some("not_found"),
-            ));
+            console.check_ready(user_id).await.map_err(refusal)?;
+            let id = body.agent_id.unwrap_or_default();
+            let agent = match console.read_agent(user_id, &id).await {
+                Ok(Outcome::Done(agent)) => agent,
+                Ok(Outcome::Refused(refusal)) => return Err(no_agent(&refusal)),
+                Err(error) => return Err(unavailable(error)),
+            };
+            search = agent.tools.contains(&AgentTool::SearchCatalog);
+            let prompt = format!("{AGENT_PROMPT}\n\n{}", agent.instructions);
+            instructions = Some(agent.instructions);
+            (prompt, 900, Some(id))
         }
     };
     let (completion, audit) = console
@@ -255,14 +279,14 @@ async fn chat(
             user_id,
             Exchange {
                 prompt,
-                turns: turns.clone(),
+                turns,
                 max_tokens: Some(max_tokens),
-                search: desk.is_some(),
-                instructions: None,
+                search,
+                instructions,
                 thread: body.conversation_id.map(|conversation_id| Thread {
                     conversation_id,
                     surface: body.surface,
-                    variant: variant.map(str::to_owned),
+                    variant,
                 }),
             },
         )

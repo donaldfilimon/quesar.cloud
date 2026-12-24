@@ -7,6 +7,7 @@ mod console;
 mod conversations;
 pub mod inquiries;
 mod profile;
+mod studio;
 mod workspace;
 
 use axum::extract::Request;
@@ -102,5 +103,6 @@ pub fn register(router: FnRouter) -> FnRouter {
     let router = billing::register(router);
     let router = console::register(router);
     let router = conversations::register(router);
+    let router = studio::register(router);
     admin::register(router)
 }

@@ -1826,6 +1826,7 @@ dependencies = [
  "axum",
  "base64 0.22.1",
  "ctr",
+ "futures-util",
  "ghash",
  "hmac",
  "http",

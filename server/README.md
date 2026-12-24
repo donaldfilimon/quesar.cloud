@@ -5,14 +5,20 @@ and `/api/*` from a single origin, so the `__Host-` session cookies and the
 same-origin request checks hold without CORS.
 
 **Status: in development.** It is replacing the Next.js server build in stages;
-the plan and its progress log are in
-`notes/superpowers/plans/2026-11-10-rust-server-and-site-improvements.md`.
+the original plan is in git history
+(`git show 34cd289c^:notes/superpowers/plans/2026-11-10-rust-server-and-site-improvements.md`).
 It serves the export, answers `/api/readiness`, and provides the authentication
 API (see [Authentication](#authentication)). It also accepts anonymous
 telemetry and CSP reports. Its `/api/fn/*` routes cover public configuration,
 contact inquiries, and, for a signed-in user, workspace notes, the user's own
 profile (`profile.getProfile`) and billing (`billing.getBillingPlans`,
-`billing.createCheckout`). Their TypeScript types are generated from
+`billing.createCheckout`), the console (consent, chat, audits, usage, admin
+reads), conversation history, and the studio (documents, generated interfaces,
+experiments, API keys). `POST /api/chat` answers the site's chat in the AI SDK
+stream format, and `GET /api/v1/artifacts` serves API keys. Expired audits are
+deleted at startup and every 24 hours by the server itself, so no cron call is
+needed. **Not ported yet:** workspace connections (M5) and commerce (M6); then
+the frontend switch (M7) and the removal of the Node server (M8). Their TypeScript types are generated from
 `quesar-contract` into `src/lib/api/generated/`; the contract's `drift` test
 fails when the two differ. The frontend still uses the
 Next.js server for its live API calls while the Rust migration is in progress.
@@ -37,6 +43,7 @@ bun run server         # http://127.0.0.1:8787
 | `APP_ENCRYPTION_KEY`, `BETTER_AUTH_SECRET` | unset | The first set one keys the rate-limit subject hash (`APP_ENCRYPTION_KEY` also seals data). In production readiness reports `rate_limit_secret_missing` when neither is set. |
 | `STRIPE_PAYMENT_LINK` | unset | The hosted checkout link `billing.createCheckout` returns for the `pilot` plan, with `client_reference_id` and `prefilled_email` set from the session. Unset, billing reports `unconfigured`; not an `https` URL, `misconfigured`. |
 | `BILLING_PROVIDER` | `manual` | The provider label `billing.getBillingPlans` returns. |
+| `XAI_API_KEY`, `CLOUDFLARE_AI_GATEWAY_URL`/`_TOKEN`/`_ID`, `LLM_PROVIDER` | unset | The model provider, with the same names and rules as the Node server (`AGENTS.md`). Unset, the desk answers from the site catalog and says so; every other model call reports `not_configured`. |
 | `RUST_LOG`        | `info`           | Log filter. Logs are JSON on stdout.                                                           |
 
 `/api/readiness` reports the shape of the configuration only. It does not claim

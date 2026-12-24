@@ -16,6 +16,7 @@ pub mod export;
 pub mod inquiries;
 pub mod profile;
 pub mod quasar;
+pub mod studio;
 pub mod workspace;
 
 /// One server function: its wire name and its request and result types.
@@ -67,16 +68,40 @@ impl<R> Refusal<R> {
     }
 }
 
-/// The literal `true`: the `ok` of a success, so TypeScript can narrow on it.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, TS)]
-#[ts(type = "true")]
-pub struct True;
+/// A type whose only value is one JSON boolean, so TypeScript can narrow on it.
+macro_rules! literal {
+    ($(#[$meta:meta])* $name:ident, $value:literal, $ts:literal) => {
+        $(#[$meta])*
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, TS)]
+        #[ts(type = $ts)]
+        pub struct $name;
 
-impl Serialize for True {
-    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
-        serializer.serialize_bool(true)
-    }
+        impl Serialize for $name {
+            fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+                serializer.serialize_bool($value)
+            }
+        }
+
+        impl<'de> Deserialize<'de> for $name {
+            fn deserialize<D: serde::Deserializer<'de>>(deserializer: D) -> Result<Self, D::Error> {
+                if bool::deserialize(deserializer)? == $value {
+                    Ok(Self)
+                } else {
+                    Err(serde::de::Error::custom(concat!("expected ", $ts)))
+                }
+            }
+        }
+    };
 }
+
+literal!(
+    /// The literal `true`: the `ok` of a success.
+    True, true, "true"
+);
+literal!(
+    /// The literal `false`.
+    False, false, "false"
+);
 
 /// A success (which carries its own `ok: true`) or a refusal.
 #[derive(Debug, Serialize, TS)]

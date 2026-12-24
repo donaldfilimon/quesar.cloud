@@ -15,7 +15,8 @@
 //! own types, not wire types.
 //! `llm` is the single model interface and `desk` the lexical catalog search.
 //! `console` holds chat, consent, audits, history, usage and the admin reads;
-//! it returns the `quesar-contract` types directly.
+//! it returns the `quesar-contract` types directly, as does `studio`, the sealed
+//! document store, its generated interfaces and experiments, and API keys.
 
 pub mod billing;
 pub mod catalog;
@@ -28,6 +29,7 @@ pub mod llm;
 pub mod notes;
 pub mod quasar;
 pub mod rate_limit;
+pub mod studio;
 pub mod telemetry;
 pub mod text;
 pub mod turnstile;

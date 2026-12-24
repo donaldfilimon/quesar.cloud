@@ -21,6 +21,7 @@ ghash = { version = "0.5", features = ["zeroize"] }
 polyval = { version = "0.6", features = ["zeroize"] }
 base64 = "0.22"
 hmac = "0.12"
+futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
 http = "1"
 sha2 = "0.10"
 zeroize = "1"

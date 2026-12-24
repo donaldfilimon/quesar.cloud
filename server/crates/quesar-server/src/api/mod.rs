@@ -14,6 +14,7 @@ pub mod error;
 pub mod fn_router;
 pub mod functions;
 pub mod telemetry;
+pub mod v1;
 
 use std::net::IpAddr;
 use std::sync::Arc;
