@@ -1,6 +1,6 @@
 //! The request pipeline: readiness gate, `/api/*`, then the static export.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
 use axum::body::Body;
@@ -17,6 +17,7 @@ use crate::api::{self, ApiError, FnRouter, PublicServices, SignedInServices};
 use crate::auth::{self, AuthServices};
 use crate::config::Config;
 use crate::csp::PageHeaders;
+use crate::forward::Forward;
 use crate::readiness::{Readiness, runtime_readiness};
 use crate::static_site;
 
@@ -134,7 +135,11 @@ async fn static_site(State(state): Shared, request: Request<Body>) -> Response {
     if is_api_path(request.uri().path()) {
         return api_not_found().await.into_response();
     }
-    let mut response = static_site::serve(&state.site_dir, request).await;
+    serve_page(&state.site_dir, &state.page_headers, request).await
+}
+
+async fn serve_page(site_dir: &Path, page_headers: &PageHeaders, request: Request) -> Response {
+    let mut response = static_site::serve(site_dir, request).await;
     // Pages only (including the 404 page): not assets, media or the feed.
     let is_html = response
         .headers()
@@ -142,9 +147,29 @@ async fn static_site(State(state): Shared, request: Request<Body>) -> Response {
         .and_then(|value| value.to_str().ok())
         .is_some_and(|value| value.starts_with("text/html"));
     if is_html {
-        state.page_headers.apply(response.headers_mut());
+        page_headers.apply(response.headers_mut());
     }
     response
+}
+
+/// The router when darkmind answers `/api/*`, the readiness probe included.
+/// Nothing here needs the database or the sealing key.
+pub fn forwarding_router(config: &Config, forward: Forward) -> Router {
+    let site_dir = config.site_dir.clone();
+    let page_headers = PageHeaders::new(config.production);
+    let state = Arc::new((site_dir, page_headers, forward));
+    Router::new()
+        .route("/docs/intro", get(docs_intro))
+        .fallback(
+            async |State(state): State<Arc<(PathBuf, PageHeaders, Forward)>>, request: Request| {
+                let (site_dir, page_headers, forward) = &*state;
+                if is_api_path(request.uri().path()) {
+                    return forward.send(request).await;
+                }
+                serve_page(site_dir, page_headers, request).await
+            },
+        )
+        .with_state(state)
 }
 
 /// The router without authentication: every `/api/auth/*` route answers 503.

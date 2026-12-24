@@ -7,7 +7,9 @@ use std::collections::HashMap;
 use std::net::SocketAddr;
 use std::path::PathBuf;
 
+use quesar_services::llm::darkmind_origin;
 use quesar_services::rate_limit::ProxyTrust;
+use zeroize::Zeroizing;
 
 /// Where the server listens unless `QUESAR_LISTEN` says otherwise: loopback,
 /// because a reverse proxy terminates TLS in front of it.
@@ -18,6 +20,10 @@ const DEFAULT_SITE_DIR: &str = "server/site";
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub enum ConfigError {
     InvalidListen(String),
+    /// `QUESAR_API` is neither unset, `own` nor `darkmind`.
+    UnknownApi(String),
+    /// `QUESAR_API=darkmind` without this variable, or with one that cannot be used.
+    ForwardNeeds(&'static str),
 }
 
 impl std::fmt::Display for ConfigError {
@@ -26,6 +32,16 @@ impl std::fmt::Display for ConfigError {
             Self::InvalidListen(raw) => {
                 write!(f, "QUESAR_LISTEN is not a socket address: {raw}")
             }
+            Self::UnknownApi(raw) => {
+                write!(
+                    f,
+                    "QUESAR_API must be \"own\" or \"darkmind\", not \"{raw}\""
+                )
+            }
+            Self::ForwardNeeds("DARKMIND_URL") => f.write_str(
+                "QUESAR_API=darkmind needs DARKMIND_URL: an https origin, or http on this machine",
+            ),
+            Self::ForwardNeeds(name) => write!(f, "QUESAR_API=darkmind needs a usable {name}"),
         }
     }
 }
@@ -69,6 +85,44 @@ impl Environment {
     }
 }
 
+/// `QUESAR_API=darkmind`: where `/api/*` is answered instead of here.
+#[derive(Clone)]
+pub struct ForwardTo {
+    /// Scheme, host and port, without a trailing slash.
+    pub origin: String,
+    pub key: Zeroizing<String>,
+}
+
+impl std::fmt::Debug for ForwardTo {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("ForwardTo")
+            .field("origin", &self.origin)
+            .finish_non_exhaustive()
+    }
+}
+
+impl ForwardTo {
+    fn from_env(environment: &Environment) -> Result<Option<Self>, ConfigError> {
+        match environment.read("QUESAR_API") {
+            None | Some("own") => return Ok(None),
+            Some("darkmind") => {}
+            Some(other) => return Err(ConfigError::UnknownApi(other.to_owned())),
+        }
+        let origin = environment
+            .read("DARKMIND_URL")
+            .and_then(darkmind_origin)
+            .ok_or(ConfigError::ForwardNeeds("DARKMIND_URL"))?;
+        let key = environment
+            .read("DARKMIND_KEY")
+            .filter(|key| key.bytes().all(|byte| byte.is_ascii_graphic()))
+            .ok_or(ConfigError::ForwardNeeds("DARKMIND_KEY"))?;
+        Ok(Some(Self {
+            origin,
+            key: Zeroizing::new(key.to_owned()),
+        }))
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct Config {
     pub listen: SocketAddr,
@@ -80,6 +134,8 @@ pub struct Config {
     /// `TRUSTED_PROXY`: which proxy header names the client address. Unset
     /// trusts none, so handlers key rate limits on the peer socket address.
     pub proxy_trust: ProxyTrust,
+    /// Set when darkmind answers `/api/*` and this server only hosts the pages.
+    pub forward: Option<ForwardTo>,
     pub environment: Environment,
 }
 
@@ -96,11 +152,13 @@ impl Config {
         );
         let production = environment.read("QUESAR_ENV") == Some("production");
         let proxy_trust = ProxyTrust::from_setting(environment.read("TRUSTED_PROXY"));
+        let forward = ForwardTo::from_env(&environment)?;
         Ok(Self {
             listen,
             site_dir,
             production,
             proxy_trust,
+            forward,
             environment,
         })
     }
@@ -139,6 +197,40 @@ mod tests {
         assert_eq!(read(" cloudflare "), ProxyTrust::Cloudflare);
         assert_eq!(read("Cloudflare"), ProxyTrust::None);
         assert_eq!(read("true"), ProxyTrust::None);
+    }
+
+    #[test]
+    fn forwards_only_when_asked_and_only_with_an_address_and_a_key() {
+        const URL: (&str, &str) = ("DARKMIND_URL", "http://127.0.0.1:4242/");
+        const KEY: (&str, &str) = ("DARKMIND_KEY", "dh-1");
+        const ON: (&str, &str) = ("QUESAR_API", "darkmind");
+        let read = |pairs: &[(&str, &str)]| {
+            Config::from_env(Environment::from_pairs(pairs.iter().copied())).map(|c| c.forward)
+        };
+        // The model provider alone does not hand over the API.
+        assert!(read(&[URL, KEY]).unwrap().is_none());
+        assert!(read(&[URL, KEY, ("QUESAR_API", "own")]).unwrap().is_none());
+        let on = read(&[ON, URL, KEY]).unwrap().unwrap();
+        assert_eq!(on.origin, "http://127.0.0.1:4242");
+        assert!(!format!("{on:?}").contains("dh-1"));
+        for (pairs, error) in [
+            (&[ON, KEY][..], ConfigError::ForwardNeeds("DARKMIND_URL")),
+            (&[ON, URL][..], ConfigError::ForwardNeeds("DARKMIND_KEY")),
+            (
+                &[ON, KEY, ("DARKMIND_URL", "http://10.0.0.5:4242")][..],
+                ConfigError::ForwardNeeds("DARKMIND_URL"),
+            ),
+            (
+                &[ON, URL, ("DARKMIND_KEY", "two words")][..],
+                ConfigError::ForwardNeeds("DARKMIND_KEY"),
+            ),
+            (
+                &[URL, KEY, ("QUESAR_API", "Darkmind")][..],
+                ConfigError::UnknownApi("Darkmind".into()),
+            ),
+        ] {
+            assert_eq!(read(pairs).unwrap_err(), error);
+        }
     }
 
     #[test]

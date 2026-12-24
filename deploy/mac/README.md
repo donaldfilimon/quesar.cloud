@@ -1,19 +1,17 @@
 # Running the live site from a Mac, behind DarkMind
 
-DarkMind's gateway (`darkmind hosted`) starts `quesar-server`, shows it under its own
-name, and answers its model calls. **Nothing here is switched on.** `https://quesar.cloud`
+DarkMind's gateway (`darkmind hosted`) shows the site under its own name and runs everything
+behind it: accounts, their data and the models. `quesar-server` only hosts the pages. **Nothing here is switched on.** `https://quesar.cloud`
 stays the static GitHub Pages site until you move its DNS.
 
-    visitor → Cloudflare tunnel → darkmind (127.0.0.1:4242) → quesar-server (127.0.0.1:8787) → PostgreSQL
-                                        ↑ model calls ↓
-                                   model server (mlx_lm.server)
+    visitor → Cloudflare tunnel → darkmind (127.0.0.1:4242) → quesar-server (127.0.0.1:8787): pages
+                                        ↑ /api/* ───────────────────┘
+                                        ├→ people service → PostgreSQL
+                                        └→ model server (mlx_lm.server)
 
-Tried on 2026-12-24 on one Mac with throwaway data and Qwen3 0.6B: sign-up, consent, chat in
-the console, the desk and a studio agent, sealed audits, usage counts, and the error when the
-model is stopped. **Not tried:** a tunnel, a public name, a restart at login, or many visitors.
-
-> DarkMind is due to take over accounts and the database. When that lands, the database,
-> encryption key and sign-in settings move there and this page changes.
+Tried on 2026-12-24 on one Mac with throwaway data: the older arrangement, where `quesar-server`
+kept the accounts itself. The forwarding above is covered by tests against a stand-in. **Not
+tried:** a tunnel, a public name, a restart at login, or many visitors.
 
 ## Know this first
 
@@ -25,11 +23,10 @@ model is stopped. **Not tried:** a tunnel, a public name, a restart at login, or
 
 ## 1. Prepare
 
-You need PostgreSQL that starts by itself and keeps its data (not `scripts/dev-postgres.sh`,
-which is thrown away), Bun, Rust and `darkmind` built with `hosted`.
+You need PostgreSQL's programs (`brew install postgresql@16`), Bun, Rust and `darkmind` built with
+`hosted`. DarkMind creates and starts the database itself.
 
-Create an empty database, then copy `site.env.example` out of the repository and fill it in.
-**Only you should enter the secrets.**
+Copy `site.env.example` out of the repository. **Only you should enter the secrets.**
 
 ```bash
 bun run build
@@ -39,17 +36,24 @@ bun run build
 cargo build --release --locked --manifest-path server/Cargo.toml -p quesar-server
 ```
 
-Apply the migrations. This reads your settings in a subshell, so they don't stay in your terminal:
-
-```bash
-(set -a; . /ABSOLUTE/PATH/site.env; server/target/release/quesar-server migrate)
-```
-
 ## 2. Connect the two
 
 ```bash
 darkmind hosted init
 ```
+
+In DarkMind's source folder, build the people service and set it up:
+
+```bash
+cargo build --release --locked --manifest-path services/quesar/server/Cargo.toml
+```
+
+```bash
+darkmind hosted people
+```
+
+This writes `people.env`, which holds the key for what is encrypted. DarkMind's backups leave it
+out, so **keep a copy somewhere other than this Mac**. Keys for Google, Apple or X sign-in go in it.
 
 ```bash
 darkmind hosted key website
@@ -66,8 +70,7 @@ darkmind hosted check
 darkmind hosted serve
 ```
 
-To try it on this Mac, set `PUBLIC_ORIGIN=http://site.localhost:4242` and leave out
-`QUESAR_ENV`, then open that address. Create an account, accept the AI policy, send a
+To try it on this Mac, open `http://site.localhost:4242`. Create an account, accept the AI policy, send a
 message, and check the Usage tab.
 
 ## 3. Staging name
@@ -77,8 +80,7 @@ Use `staging.quesar.cloud` before `quesar.cloud`. Passkeys made on one name don'
 1. Move the domain's nameservers to Cloudflare. **Copy every existing DNS record first**, including
    mail, so nothing else stops working.
 2. Install `cloudflared`, create a tunnel, and send the staging name to `http://127.0.0.1:4242`.
-3. Set `PUBLIC_ORIGIN` to the https address and `QUESAR_ENV=production`, and add the `public` part
-   of `hosted.site.example.json`. `address_header` is safe only because the tunnel sets that header
+3. Add the `public` part of `hosted.site.example.json`. `address_header` is safe only because the tunnel sets that header
    and the gateway listens on this Mac alone.
 4. Register the sign-in redirect addresses you use (`notes/deploy/secrets-checklist.md`).
 5. Restart, then check:
@@ -97,29 +99,24 @@ DarkMind can also take HTTPS itself, but its Let's Encrypt support has not been 
 darkmind hosted at-login
 ```
 
-This keeps the Mac awake and prints the command that starts it now. The model server, PostgreSQL
-and `cloudflared` need to start at login too.
+This keeps the Mac awake and prints the command that starts it now. The model server and
+`cloudflared` need to start at login too.
 
-Back up every day, and keep the file away from this Mac and from `APP_ENCRYPTION_KEY`:
-
-```bash
-(set -a; . /ABSOLUTE/PATH/site.env; pg_dump -Fc "$DATABASE_URL" > quesar-$(date +%F).dump)
-```
-
-Restore into a new, empty database first and try the site with it:
+DarkMind saves the database every six hours and puts the last copy back if the database is lost;
+anything newer is gone. Back up as well, and keep the file away from this Mac:
 
 ```bash
-pg_restore --no-owner --single-transaction -d NEW_DATABASE_URL quesar-YYYY-MM-DD.dump
+darkmind backup
 ```
 
-`darkmind backup` covers its accounts and `hosted.json`, but not `site.env`.
+It covers the accounts, the people's data and `hosted.json`, but not `people.env` or `site.env`.
 
 ## 5. Move quesar.cloud
 
 Only after staging has worked for a while, and only you can decide this:
 
 1. Write down the current GitHub Pages DNS records.
-2. Change `names` and `PUBLIC_ORIGIN` to `quesar.cloud`, and register its redirect addresses.
+2. Change `names` to `quesar.cloud`, and register its redirect addresses.
 3. Send `quesar.cloud` to the tunnel.
 
 **To go back,** restore the GitHub Pages records. `docs/` still holds the static site.

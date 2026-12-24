@@ -54,10 +54,27 @@ is unavailable; `scripts/dev-postgres.sh start` gives you a throwaway database.
 | `STRIPE_PAYMENT_LINK` | unset | The hosted checkout link `billing.createCheckout` returns for the `pilot` plan, with `client_reference_id` and `prefilled_email` set from the session. Unset, billing reports `unconfigured`; not an `https` URL, `misconfigured`. |
 | `BILLING_PROVIDER` | `manual` | The provider label `billing.getBillingPlans` returns. |
 | `XAI_API_KEY`, `CLOUDFLARE_AI_GATEWAY_URL`/`_TOKEN`/`_ID`, `DARKMIND_URL`/`_KEY`, `LLM_PROVIDER` | unset | The model provider (`AGENTS.md`). `DARKMIND_URL` is the origin of darkmind's API (`https`, or `http` on this machine), whose model gets matching catalog entries instead of a search tool. Unset, the desk answers from the site catalog and says so; every other model call reports `not_configured`. |
+| `QUESAR_API` | `own` | `darkmind`: this server only hosts the pages, and darkmind answers `/api/*`. See "Pages here, API on darkmind". Any other value refuses to start. |
 | `RUST_LOG`        | `info`           | Log filter. Logs are JSON on stdout.                                                           |
 
 `/api/readiness` reports the shape of the configuration only. It does not claim
 the database answers.
+
+### Pages here, API on darkmind
+
+`QUESAR_API=darkmind` with `DARKMIND_URL` and `DARKMIND_KEY` sends every `/api/*` request to
+darkmind's gateway, which runs accounts, their data and the models; without both the server refuses
+to start. `src/forward.rs` passes the request on as it came, except that it names darkmind as the
+host, adds `x-darkmind-key` and one plain `x-real-ip` (by the rule below), and drops the visitor's
+own versions of those and of every `x-forwarded-*` header. Answers are streamed back unchanged,
+redirects and refusals included. If darkmind can't be reached the answer is 502
+`UPSTREAM_UNAVAILABLE`. A path that would resolve outside `/api` is a 404, so the key never goes
+anywhere else.
+
+In this mode `DATABASE_URL`, `APP_ENCRYPTION_KEY`, `PUBLIC_ORIGIN` and the sign-in and model settings
+are not read here, and `/api/readiness` is darkmind's. The source of this `server/crates` code (all
+but the page host), `server/contract` and `migrations` is then darkmind's `services/quesar`: make
+changes there, and keep the two in step.
 
 ### Client addresses behind a proxy
 

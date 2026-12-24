@@ -7,9 +7,10 @@ use quesar_auth::{Clock, SystemClock};
 use quesar_server::api::PublicServices;
 use quesar_server::auth::{AuthServices, check_schema};
 use quesar_server::config::Environment;
+use quesar_server::forward::Forward;
 use quesar_server::readiness::runtime_readiness;
 use quesar_server::trace::request_span;
-use quesar_server::{Config, router_with_public};
+use quesar_server::{Config, forwarding_router, router_with_public};
 use quesar_services::catalog::Catalog;
 use quesar_services::console::expiry;
 use tokio::net::TcpListener;
@@ -62,32 +63,43 @@ async fn expire_audits(pool: sqlx::PgPool) {
     }
 }
 
-async fn run() -> Result<(), Box<dyn std::error::Error>> {
-    let config = Config::from_env(Environment::from_process())?;
+/// The site with its own `/api/*`: the database, the keys and the models are here.
+async fn own_api(config: &Config) -> Result<axum::Router, Box<dyn std::error::Error>> {
     Catalog::embedded()?;
     let readiness = runtime_readiness(&config.environment, config.production);
     if !readiness.ready {
         tracing::warn!(reasons = ?readiness.reasons, "configuration is not ready; refusing traffic");
-    }
-    if !config.site_dir.join("index.html").is_file() {
-        tracing::warn!(site_dir = %config.site_dir.display(), "site directory has no index.html");
     }
     let auth = match config.environment.read("DATABASE_URL") {
         Some(url) => {
             let pool = quesar_db::connect(url).await?;
             check_schema(&pool).await?;
             tokio::spawn(expire_audits(pool.clone()));
-            Some(AuthServices::build(pool, &config, Arc::new(SystemClock))?)
+            Some(AuthServices::build(pool, config, Arc::new(SystemClock))?)
         }
         None => {
             tracing::warn!("DATABASE_URL is not set; /api/auth/* answers 503");
             None
         }
     };
+    let public = PublicServices::build(config)?;
+    Ok(router_with_public(config, auth, public))
+}
+
+async fn run() -> Result<(), Box<dyn std::error::Error>> {
+    let config = Config::from_env(Environment::from_process())?;
+    if !config.site_dir.join("index.html").is_file() {
+        tracing::warn!(site_dir = %config.site_dir.display(), "site directory has no index.html");
+    }
+    let app = match &config.forward {
+        Some(to) => {
+            tracing::info!(to = %to.origin, "darkmind answers /api/*");
+            forwarding_router(&config, Forward::new(to, config.proxy_trust)?)
+        }
+        None => own_api(&config).await?,
+    };
     // The span records the method and path only, never the query string.
-    let public = PublicServices::build(&config)?;
-    let app = router_with_public(&config, auth, public)
-        .layer(TraceLayer::new_for_http().make_span_with(request_span));
+    let app = app.layer(TraceLayer::new_for_http().make_span_with(request_span));
     let listener = TcpListener::bind(config.listen).await?;
     tracing::info!(
         listen = %listener.local_addr()?,

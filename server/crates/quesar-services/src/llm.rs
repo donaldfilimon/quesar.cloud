@@ -125,9 +125,9 @@ fn gateway_url(raw: &str) -> Option<String> {
     valid.then(|| url.to_string())
 }
 
-/// The origin of darkmind's API. What visitors write crosses a network only
-/// over https; plain http is for the same machine.
-fn darkmind_url(raw: &str) -> Option<String> {
+/// The origin of darkmind's API, without a trailing slash. What visitors write
+/// crosses a network only over https; plain http is for the same machine.
+pub fn darkmind_origin(raw: &str) -> Option<String> {
     let url = Url::parse(raw).ok()?;
     let local = matches!(url.host_str(), Some("127.0.0.1" | "localhost" | "[::1]"));
     let valid = (url.scheme() == "https" || (url.scheme() == "http" && local))
@@ -136,7 +136,11 @@ fn darkmind_url(raw: &str) -> Option<String> {
         && url.path() == "/"
         && url.query().is_none()
         && url.fragment().is_none();
-    valid.then(|| format!("{url}v1/chat/completions"))
+    valid.then(|| url.as_str().trim_end_matches('/').to_owned())
+}
+
+fn darkmind_url(raw: &str) -> Option<String> {
+    darkmind_origin(raw).map(|origin| format!("{origin}/v1/chat/completions"))
 }
 
 /// The production client.
