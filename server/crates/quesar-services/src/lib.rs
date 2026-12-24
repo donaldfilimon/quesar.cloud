@@ -17,6 +17,7 @@
 //! `console` holds chat, consent, audits, history, usage and the admin reads;
 //! it returns the `quesar-contract` types directly, as does `studio`, the sealed
 //! document store, its generated interfaces and experiments, and API keys.
+//! `workspace` holds the Google Drive and SharePoint connections.
 
 pub mod billing;
 pub mod catalog;
@@ -34,3 +35,4 @@ pub mod telemetry;
 pub mod text;
 pub mod turnstile;
 pub mod turnstile_verify;
+pub mod workspace;

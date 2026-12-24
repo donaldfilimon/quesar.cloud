@@ -25,7 +25,7 @@ pub enum HttpError {
     Network,
     /// The provider answered with this non-2xx status (a redirect included).
     Status(u16),
-    /// More than [`RESPONSE_CAP`] bytes.
+    /// More bytes than the cap ([`RESPONSE_CAP`] unless the caller named one).
     TooLarge,
     /// A body that is not the expected JSON.
     Malformed,
@@ -57,16 +57,16 @@ pub fn check_url(url: &str, allow_http: bool) -> Result<Url, HttpError> {
 }
 
 /// The whole body, or `TooLarge` the moment it passes the cap.
-async fn read_capped(mut response: reqwest::Response) -> Result<Vec<u8>, HttpError> {
+async fn read_capped(mut response: reqwest::Response, cap: usize) -> Result<Vec<u8>, HttpError> {
     if response
         .content_length()
-        .is_some_and(|length| length > RESPONSE_CAP as u64)
+        .is_some_and(|length| length > cap as u64)
     {
         return Err(HttpError::TooLarge);
     }
     let mut body = Vec::new();
     while let Some(chunk) = response.chunk().await.map_err(|_| HttpError::Network)? {
-        if body.len() + chunk.len() > RESPONSE_CAP {
+        if body.len() + chunk.len() > cap {
             return Err(HttpError::TooLarge);
         }
         body.extend_from_slice(&chunk);
@@ -74,12 +74,15 @@ async fn read_capped(mut response: reqwest::Response) -> Result<Vec<u8>, HttpErr
     Ok(body)
 }
 
-async fn parse<T: DeserializeOwned>(response: reqwest::Response) -> Result<T, HttpError> {
+async fn parse<T: DeserializeOwned>(
+    response: reqwest::Response,
+    cap: usize,
+) -> Result<T, HttpError> {
     let status = response.status();
     if !status.is_success() {
         return Err(HttpError::Status(status.as_u16()));
     }
-    let body = Zeroizing::new(read_capped(response).await?);
+    let body = Zeroizing::new(read_capped(response, cap).await?);
     serde_json::from_slice(&body).map_err(|_| HttpError::Malformed)
 }
 
@@ -109,13 +112,24 @@ pub async fn get_json_authorized<T: DeserializeOwned>(
     authorization: Option<&str>,
     allow_http: bool,
 ) -> Result<T, HttpError> {
+    get_json_capped(http, url, authorization, allow_http, RESPONSE_CAP).await
+}
+
+/// As [`get_json_authorized`], for an answer of up to `cap` bytes.
+pub async fn get_json_capped<T: DeserializeOwned>(
+    http: &reqwest::Client,
+    url: &str,
+    authorization: Option<&str>,
+    allow_http: bool,
+    cap: usize,
+) -> Result<T, HttpError> {
     let url = check_url(url, allow_http)?;
     let mut request = http.get(url).header("accept", "application/json");
     if let Some(authorization) = authorization {
         request = request.header(reqwest::header::AUTHORIZATION, sensitive(authorization)?);
     }
     let response = request.send().await.map_err(|_| HttpError::Network)?;
-    parse(response).await
+    parse(response, cap).await
 }
 
 /// `POST url` with a form body and parse the JSON answer. The encoded body can
@@ -139,6 +153,34 @@ pub async fn post_form_authorized<T: DeserializeOwned>(
     authorization: Option<&str>,
     allow_http: bool,
 ) -> Result<T, HttpError> {
+    let response = send_form(http, url, fields, authorization, allow_http).await?;
+    parse(response, RESPONSE_CAP).await
+}
+
+/// As [`post_form`] for an endpoint whose answer is only its status.
+pub async fn post_form_status(
+    http: &reqwest::Client,
+    url: &str,
+    fields: &[(&str, &str)],
+    allow_http: bool,
+) -> Result<(), HttpError> {
+    let status = send_form(http, url, fields, None, allow_http)
+        .await?
+        .status();
+    if status.is_success() {
+        Ok(())
+    } else {
+        Err(HttpError::Status(status.as_u16()))
+    }
+}
+
+async fn send_form(
+    http: &reqwest::Client,
+    url: &str,
+    fields: &[(&str, &str)],
+    authorization: Option<&str>,
+    allow_http: bool,
+) -> Result<reqwest::Response, HttpError> {
     let url = check_url(url, allow_http)?;
     let body = Zeroizing::new(
         url::form_urlencoded::Serializer::new(String::new())
@@ -153,6 +195,5 @@ pub async fn post_form_authorized<T: DeserializeOwned>(
     if let Some(authorization) = authorization {
         request = request.header(reqwest::header::AUTHORIZATION, sensitive(authorization)?);
     }
-    let response = request.send().await.map_err(|_| HttpError::Network)?;
-    parse(response).await
+    request.send().await.map_err(|_| HttpError::Network)
 }

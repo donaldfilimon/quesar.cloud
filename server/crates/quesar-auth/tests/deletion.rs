@@ -8,7 +8,8 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 
 use quesar_auth::deletion::{
     BoxFuture, CommerceUnlinkError, CommerceUnlinker, DeletedCounts, DeletionError, DeletionHooks,
-    NoWorkspaceRevoker, WdbxConfigGuard, WorkspaceOutcome, WorkspaceRevoker, purge_and_delete,
+    NoWorkspaceRevoker, PurgeReport, WdbxConfigGuard, WorkspaceOutcome, WorkspaceRevoker,
+    purge_and_delete,
 };
 use quesar_auth::session;
 use quesar_db::test_support::TestDatabase;
@@ -582,4 +583,84 @@ async fn a_real_revoker_is_called_once_per_connection() {
     assert_eq!(report.deleted.workspace_connections, 2);
     assert_eq!(counts(&rows(&db.pool, "victim").await, "user"), 0);
     db.cleanup().await;
+}
+
+/// Replaces the user's connection each time it revokes, up to `times`.
+struct Reconnecting {
+    pool: PgPool,
+    times: usize,
+    calls: AtomicUsize,
+}
+
+impl WorkspaceRevoker for Reconnecting {
+    fn revoke<'a>(&'a self, user_id: &'a str, provider: &'a str) -> BoxFuture<'a, bool> {
+        Box::pin(async move {
+            let call = self.calls.fetch_add(1, Ordering::SeqCst);
+            if call < self.times {
+                sqlx::query(
+                    "insert into workspace_connections (user_id, provider, sealed) values ($1, $2, $3)
+                     on conflict (user_id, provider) do update set sealed = excluded.sealed",
+                )
+                .bind(user_id)
+                .bind(provider)
+                .bind(format!("reconnected-{call}"))
+                .execute(&self.pool)
+                .await
+                .unwrap();
+            }
+            true
+        })
+    }
+}
+
+async fn delete_while_reconnecting(
+    times: usize,
+) -> (Result<PurgeReport, DeletionError>, usize, i64, i64) {
+    let db = migrated().await;
+    sqlx::query(r#"insert into "user" (id, name, email, "emailVerified") values ('u', 'N', 'u@example.com', true)"#)
+        .execute(&db.pool)
+        .await
+        .unwrap();
+    sqlx::query("insert into workspace_connections (user_id, provider, sealed) values ('u', 'google', 'first')")
+        .execute(&db.pool)
+        .await
+        .unwrap();
+    let revoker = Arc::new(Reconnecting {
+        pool: db.pool.clone(),
+        times,
+        calls: AtomicUsize::new(0),
+    });
+    let hooks = DeletionHooks {
+        commerce: Arc::new(WdbxConfigGuard::default()),
+        workspace: revoker.clone(),
+    };
+    let result = purge_and_delete(&db.pool, "u", &hooks).await;
+    let mut left = Vec::new();
+    for sql in [
+        r#"select count(*) from "user""#,
+        "select count(*) from workspace_connections",
+    ] {
+        left.push(sqlx::query_scalar(sql).fetch_one(&db.pool).await.unwrap());
+    }
+    db.cleanup().await;
+    (
+        result,
+        revoker.calls.load(Ordering::SeqCst),
+        left[0],
+        left[1],
+    )
+}
+
+#[tokio::test]
+async fn a_connection_replaced_during_deletion_is_revoked_too() {
+    let (result, calls, users, connections) = delete_while_reconnecting(1).await;
+    assert_eq!(result.unwrap().workspace.len(), 2);
+    assert_eq!((calls, users, connections), (2, 0, 0));
+}
+
+#[tokio::test]
+async fn connections_that_keep_changing_stop_the_deletion_with_nothing_changed() {
+    let (result, calls, users, connections) = delete_while_reconnecting(usize::MAX).await;
+    assert!(matches!(result, Err(DeletionError::WorkspaceChanged)));
+    assert_eq!((calls, users, connections), (3, 1, 1));
 }

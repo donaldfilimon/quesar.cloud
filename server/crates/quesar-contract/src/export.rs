@@ -10,6 +10,10 @@ use crate::{
         CreateCheckoutInput, GetBillingPlans,
     },
     commerce::{CommerceReadiness, CommerceStorage, GetCommerceReadiness, PaymentMode},
+    connections::{
+        ConnectionReason, WorkspaceConnection, WorkspaceConnections, WorkspaceDisconnected,
+        WorkspaceFile, WorkspaceFileKind, WorkspaceFiles, WorkspaceProvider, WorkspaceSource,
+    },
     console::{
         AcceptConsent, AcceptConsentInput, AdminAudits, AdminAuditsInput, AdminDeleteAudit,
         AdminInquiries, AdminReadAudit, AdminReason, AdminStatus, AdminTelemetry, AskDesk,
@@ -235,6 +239,15 @@ pub fn files() -> Vec<(String, String)> {
     one::<FileConversationInput>(&mut out);
     one::<SearchConversationsInput>(&mut out);
     one::<False>(&mut out);
+    one::<WorkspaceProvider>(&mut out);
+    one::<ConnectionReason>(&mut out);
+    one::<WorkspaceConnection>(&mut out);
+    one::<WorkspaceConnections>(&mut out);
+    one::<WorkspaceDisconnected>(&mut out);
+    one::<WorkspaceFileKind>(&mut out);
+    one::<WorkspaceSource>(&mut out);
+    one::<WorkspaceFile>(&mut out);
+    one::<WorkspaceFiles>(&mut out);
     one::<DocumentKind>(&mut out);
     one::<Tone>(&mut out);
     one::<InterfaceNode>(&mut out);

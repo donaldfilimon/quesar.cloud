@@ -159,6 +159,11 @@ if command -v psql >/dev/null 2>&1 && command -v openssl >/dev/null 2>&1 \
   check "an unknown auth path is JSON" "application/json" "$(header content-type "${A}/nope")"
   check "a wrong method is 405" 405 "$(status -X DELETE "${A}/session")"
 
+  check "signed-out workspace connections are 401" 401 \
+    "$(status "${DB_BASE}/api/workspace/connections")"
+  check "a cross-site workspace disconnect is refused" 403 \
+    "$(status -X POST -H 'Origin: https://evil.example' "${DB_BASE}/api/workspace/disconnect/google")"
+
   signup_headers="$(curl -s -D - -o /dev/null -X POST -H "Origin: ${ORIGIN}" -H "${JSON}" \
     -d '{"name":"Smoke Test","email":"smoke@example.com","password":"smoke-test-password-2026"}' \
     "${A}/sign-up" | tr -d '\r')"

@@ -30,6 +30,8 @@ use tower::ServiceExt;
 
 /// A change to the public services before the router is built.
 type PublicEdit = Box<dyn FnOnce(&mut PublicServices)>;
+/// A change to the signed-in services before the router is built.
+type ServicesEdit = Box<dyn FnOnce(&mut AuthServices, &Config)>;
 
 /// A model provider that answers from a script and keeps what it was sent.
 /// With nothing scripted it answers `reply N`.
@@ -303,7 +305,7 @@ impl Harness {
 
     /// With `functions` mounted at `/api/fn` instead of the production set.
     pub async fn with_functions(extra: &[(&str, &str)], functions: FnRouter) -> Self {
-        Self::build_full(extra, true, Some(functions), None, None).await
+        Self::build_full(extra, true, Some(functions), None, None, None).await
     }
 
     /// With `edit` applied to the [`PublicServices`] before the router is built.
@@ -311,12 +313,20 @@ impl Harness {
         extra: &[(&str, &str)],
         edit: impl FnOnce(&mut PublicServices) + 'static,
     ) -> Self {
-        Self::build_full(extra, true, None, Some(Box::new(edit)), None).await
+        Self::build_full(extra, true, None, Some(Box::new(edit)), None, None).await
     }
 
     /// With `llm` as the model provider.
     pub async fn with_llm(extra: &[(&str, &str)], llm: Arc<Scripted>) -> Self {
-        Self::build_full(extra, true, None, None, Some(llm)).await
+        Self::build_full(extra, true, None, None, Some(llm), None).await
+    }
+
+    /// With `edit` applied to the [`AuthServices`] before the router is built.
+    pub async fn with_services(
+        extra: &[(&str, &str)],
+        edit: impl FnOnce(&mut AuthServices, &Config) + 'static,
+    ) -> Self {
+        Self::build_full(extra, true, None, None, None, Some(Box::new(edit))).await
     }
 
     /// Calls a function with a session cookie.
@@ -355,7 +365,7 @@ impl Harness {
     }
 
     async fn build(extra: &[(&str, &str)], fake_hasher: bool) -> Self {
-        Self::build_full(extra, fake_hasher, None, None, None).await
+        Self::build_full(extra, fake_hasher, None, None, None, None).await
     }
 
     async fn build_full(
@@ -364,6 +374,7 @@ impl Harness {
         functions: Option<FnRouter>,
         edit: Option<PublicEdit>,
         llm: Option<Arc<Scripted>>,
+        services_edit: Option<ServicesEdit>,
     ) -> Self {
         let db = migrated().await;
         let config = test_config(extra);
@@ -372,6 +383,9 @@ impl Harness {
         let hasher = Arc::new(Counting::default());
         if fake_hasher {
             services.hashing = Hashing::new(hasher.clone(), 4).unwrap();
+        }
+        if let Some(edit) = services_edit {
+            edit(&mut services, &config);
         }
         hasher.reset();
         let mut public = PublicServices::build(&config).unwrap();

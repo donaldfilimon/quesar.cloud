@@ -23,6 +23,8 @@ base64 = "0.22"
 hmac = "0.12"
 futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
 http = "1"
+percent-encoding = "2"
+subtle = "2"
 sha2 = "0.10"
 zeroize = "1"
 sqlx = { version = "0.8", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki", "derive", "time"] }

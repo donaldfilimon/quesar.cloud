@@ -8,10 +8,12 @@
 //!    changed: the user is never deleted while commerce data still points at
 //!    them.
 //! 2. Workspace grants are revoked at the provider ([`WorkspaceRevoker`]),
-//!    best effort once a real revoker is wired. Until then (the default hook)
-//!    a user with any workspace connection is refused, with nothing changed.
+//!    best effort. With the placeholder hook ([`NoWorkspaceRevoker`]) a user
+//!    with any workspace connection is refused, with nothing changed.
 //!    These are external calls, so they run before and outside the
-//!    transaction and cannot be rolled back.
+//!    transaction and cannot be rolled back. A connection made or replaced
+//!    while they ran is found by the transaction, which then starts over so no
+//!    grant is deleted without an attempt to revoke it.
 //! 3. One transaction. Its first statement locks the user row
 //!    (`select … for update`), so a writer that links rows to the user without
 //!    a foreign key (contact inquiries) and holds `for share` on that row
@@ -73,7 +75,8 @@ pub trait CommerceUnlinker: Send + Sync {
 }
 
 /// Revokes a user's workspace grant at the provider
-/// (`revokeAndDeleteWorkspaceConnection`, the revoke half). M5 implements it.
+/// (`revokeAndDeleteWorkspaceConnection`, the revoke half); implemented by
+/// `quesar_services::workspace`.
 ///
 /// Deleting a connection's sealed refresh token without revoking the grant
 /// would leave the grant live at Google or Microsoft with no way to revoke it
@@ -93,7 +96,7 @@ pub trait WorkspaceRevoker: Send + Sync {
     fn revoke<'a>(&'a self, user_id: &'a str, provider: &'a str) -> BoxFuture<'a, bool>;
 }
 
-/// The M2 workspace hook: nothing can be revoked at a provider, so deletion
+/// The placeholder hook: nothing can be revoked at a provider, so deletion
 /// refuses users who have a workspace connection (see [`WorkspaceRevoker`]).
 #[derive(Debug, Default, Clone, Copy)]
 pub struct NoWorkspaceRevoker;
@@ -212,6 +215,9 @@ pub enum DeletionError {
     /// The user has workspace connections and no real revoker is wired, so
     /// deleting them would strand live provider grants; nothing was changed.
     WorkspaceRevocationUnavailable,
+    /// Connections kept appearing while the deletion revoked them; nothing was
+    /// changed.
+    WorkspaceChanged,
     /// The database failed; if it failed inside the transaction, nothing in it
     /// was changed.
     Database(AuthError),
@@ -224,6 +230,7 @@ impl fmt::Display for DeletionError {
             Self::WorkspaceRevocationUnavailable => {
                 f.write_str("workspace grants cannot be revoked yet")
             }
+            Self::WorkspaceChanged => f.write_str("workspace connections kept changing"),
             Self::Database(error) => write!(f, "account deletion failed: {error}"),
         }
     }
@@ -233,7 +240,7 @@ impl std::error::Error for DeletionError {
     fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
         match self {
             Self::Commerce(error) => Some(error),
-            Self::WorkspaceRevocationUnavailable => None,
+            Self::WorkspaceRevocationUnavailable | Self::WorkspaceChanged => None,
             Self::Database(error) => Some(error),
         }
     }
@@ -274,6 +281,9 @@ pub struct PurgeReport {
     pub inquiries_unlinked: u64,
 }
 
+/// How often a deletion starts over because a connection appeared meanwhile.
+const REVOKE_ROUNDS: usize = 3;
+
 /// Purges everything of `user_id`'s and then deletes the user. See the module
 /// documentation for the order and what is atomic.
 pub async fn purge_and_delete(
@@ -287,32 +297,55 @@ pub async fn purge_and_delete(
         .await
         .map_err(DeletionError::Commerce)?;
 
-    let providers: Vec<String> = sqlx::query_scalar(
-        "select provider from workspace_connections where user_id = $1 order by provider",
-    )
-    .bind(user_id)
-    .fetch_all(pool)
-    .await?;
-    if !providers.is_empty() && !hooks.workspace.available() {
-        return Err(DeletionError::WorkspaceRevocationUnavailable);
+    let mut workspace = Vec::new();
+    // Provider and envelope: a reconnect changes the envelope, so its grant
+    // counts as one not attempted yet.
+    let mut attempted: Vec<(String, String)> = Vec::new();
+    for _ in 0..REVOKE_ROUNDS {
+        let found: Vec<(String, String)> = sqlx::query_as(
+            "select provider, sealed from workspace_connections where user_id = $1 order by provider",
+        )
+        .bind(user_id)
+        .fetch_all(pool)
+        .await?;
+        if !found.is_empty() && !hooks.workspace.available() {
+            return Err(DeletionError::WorkspaceRevocationUnavailable);
+        }
+        for connection in found {
+            if attempted.contains(&connection) {
+                continue;
+            }
+            let provider = connection.0.clone();
+            let revoked = hooks.workspace.revoke(user_id, &provider).await;
+            if !revoked {
+                // Best effort, as in the TypeScript: the connection is deleted
+                // anyway. The provider's name only, never a token.
+                tracing::warn!(
+                    provider,
+                    "workspace grant revocation failed; deleting the connection anyway"
+                );
+            }
+            workspace.push(WorkspaceOutcome { provider, revoked });
+            attempted.push(connection);
+        }
+        if let Some((deleted, inquiries_unlinked)) = purge(pool, user_id, &attempted).await? {
+            return Ok(PurgeReport {
+                workspace,
+                deleted,
+                inquiries_unlinked,
+            });
+        }
     }
-    let mut workspace = Vec::with_capacity(providers.len());
-    for provider in providers {
-        let revoked = hooks.workspace.revoke(user_id, &provider).await;
-        workspace.push(WorkspaceOutcome { provider, revoked });
-    }
+    Err(DeletionError::WorkspaceChanged)
+}
 
-    let failed: Vec<&str> = workspace
-        .iter()
-        .filter(|outcome| !outcome.revoked)
-        .map(|outcome| outcome.provider.as_str())
-        .collect();
-    if !failed.is_empty() {
-        // Best effort, as in the TypeScript: the connection is deleted anyway.
-        // Provider names only, never a token.
-        tracing::warn!(providers = ?failed, "workspace grant revocation failed; deleting the connection anyway");
-    }
-
+/// The transaction. `None`, with nothing changed, when it finds a connection
+/// that is not in `attempted`.
+async fn purge(
+    pool: &PgPool,
+    user_id: &str,
+    attempted: &[(String, String)],
+) -> Result<Option<(DeletedCounts, u64)>, DeletionError> {
     let mut tx = pool.begin().await?;
     // First, before any purge statement: see the module documentation. A
     // missing row (already deleted) changes nothing else.
@@ -320,11 +353,17 @@ pub async fn purge_and_delete(
         .bind(user_id)
         .fetch_optional(&mut *tx)
         .await?;
-    let workspace_connections = sqlx::query("delete from workspace_connections where user_id = $1")
-        .bind(user_id)
-        .execute(&mut *tx)
-        .await?
-        .rows_affected();
+    let connections: Vec<(String, String)> = sqlx::query_as(
+        "delete from workspace_connections where user_id = $1 returning provider, sealed",
+    )
+    .bind(user_id)
+    .fetch_all(&mut *tx)
+    .await?;
+    if connections.iter().any(|found| !attempted.contains(found)) {
+        tx.rollback().await?;
+        return Ok(None);
+    }
+    let workspace_connections = connections.len() as u64;
     // Before the audits themselves: the second condition reads them.
     let audit_access_events = sqlx::query(
         "delete from audit_access_events where actor_user_id = $1
@@ -377,9 +416,8 @@ pub async fn purge_and_delete(
         .await?;
     tx.commit().await?;
 
-    Ok(PurgeReport {
-        workspace,
-        deleted: DeletedCounts {
+    Ok(Some((
+        DeletedCounts {
             workspace_connections,
             audit_access_events,
             conversation_audits,
@@ -390,5 +428,5 @@ pub async fn purge_and_delete(
             rate_limits,
         },
         inquiries_unlinked,
-    })
+    )))
 }

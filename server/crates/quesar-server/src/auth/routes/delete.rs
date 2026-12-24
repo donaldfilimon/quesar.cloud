@@ -98,7 +98,9 @@ pub async fn delete_account(
             );
         }
         Err(
-            error @ (DeletionError::Commerce(_) | DeletionError::WorkspaceRevocationUnavailable),
+            error @ (DeletionError::Commerce(_)
+            | DeletionError::WorkspaceRevocationUnavailable
+            | DeletionError::WorkspaceChanged),
         ) => {
             tracing::warn!(%error, "account deletion refused by an external cleanup");
             return Err(ApiError::auth(

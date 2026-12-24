@@ -10,6 +10,7 @@ use ts_rs::TS;
 
 pub mod billing;
 pub mod commerce;
+pub mod connections;
 pub mod console;
 pub mod conversations;
 pub mod export;

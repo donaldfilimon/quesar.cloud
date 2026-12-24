@@ -28,7 +28,9 @@ use quesar_auth::password::{Argon2Hasher, HashError};
 use quesar_auth::providers::apple::AppleSecrets;
 use quesar_auth::{AppleConfig, AuthConfig, Clock};
 use quesar_db::PgPool;
+use quesar_services::crypto::SealingKeys;
 use quesar_services::rate_limit::{self, Bucket, RateLimiter, SecretMissing};
+use quesar_services::workspace::{WorkspaceConfig, WorkspaceService};
 
 use crate::config::Config;
 use crate::router::AppState;
@@ -128,10 +130,12 @@ pub struct AuthServices {
     /// The WebAuthn relying party. `None` when the configured origin cannot
     /// host passkeys (for example an IP address); passkeys are then off.
     passkeys: Option<Passkeys>,
-    /// The external cleanups an account deletion calls. M2 defaults: the
-    /// WDBX configuration guard and no workspace revocation; M5 and M6 replace
-    /// them.
+    /// The external cleanups an account deletion calls: the WDBX configuration
+    /// guard (M6 replaces it) and `workspace`, which revokes.
     pub deletion: DeletionHooks,
+    /// Google Drive and SharePoint connections. Replace it with
+    /// [`Self::set_workspace`].
+    pub workspace: Arc<WorkspaceService>,
 }
 
 impl std::fmt::Debug for AuthServices {
@@ -174,6 +178,24 @@ impl AuthServices {
             .map_err(BuildError::HttpClient)?;
         let hashing = Hashing::new(Arc::new(Argon2Hasher), MAX_CONCURRENT_HASHES)
             .map_err(BuildError::Hashing)?;
+        let workspace = Arc::new(WorkspaceService::new(
+            pool.clone(),
+            SealingKeys::new(
+                environment.read("APP_ENCRYPTION_KEY"),
+                environment.read("APP_ENCRYPTION_KEY_PREVIOUS"),
+            ),
+            WorkspaceConfig::from_lookup(|name| environment.read(name), server.production),
+            http.clone(),
+            clock.clone(),
+        ));
+        let deletion = DeletionHooks {
+            workspace: workspace.clone(),
+            ..DeletionHooks::defaults(
+                environment
+                    .raw_pairs()
+                    .map(|(name, value)| (name.to_owned(), value.to_owned())),
+            )
+        };
         Ok(Self {
             pool,
             limiter,
@@ -186,12 +208,15 @@ impl AuthServices {
             jwks: JwksCache::new(),
             apple,
             passkeys,
-            deletion: DeletionHooks::defaults(
-                environment
-                    .raw_pairs()
-                    .map(|(name, value)| (name.to_owned(), value.to_owned())),
-            ),
+            deletion,
+            workspace,
         })
+    }
+
+    /// Uses `workspace` for the routes and for account deletion.
+    pub fn set_workspace(&mut self, workspace: Arc<WorkspaceService>) {
+        self.deletion.workspace = workspace.clone();
+        self.workspace = workspace;
     }
 
     /// Apple's configuration with its secrets, only when Apple sign-in is

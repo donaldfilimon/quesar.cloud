@@ -9,6 +9,7 @@
 
 pub mod body;
 pub mod chat;
+pub mod connections;
 pub mod csp_report;
 pub mod error;
 pub mod fn_router;
