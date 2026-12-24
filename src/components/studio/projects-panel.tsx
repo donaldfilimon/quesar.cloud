@@ -41,18 +41,18 @@ export function ProjectsPanel({ index }: { index: StudioIndex }) {
       </Field>
       {saved ? (
         <div className="grid gap-4">
-          <h3 className="text-sm font-medium text-fg">Studio items</h3>
+          <h3 className="text-sm font-medium text-foreground">Studio items</h3>
           {members?.length ? (
             <ul className="grid gap-1">
               {members.map((item) => (
-                <li key={item.id} className="rounded-md bg-bg-subtle px-3 py-2 text-sm text-fg">
+                <li key={item.id} className="rounded-md bg-muted px-3 py-2 text-sm text-foreground">
                   <span>{item.title ?? "Cannot be decrypted"}</span>{" "}
-                  <span className="ml-1 text-xs text-fg-muted">{item.kind}</span>
+                  <span className="ml-1 text-xs text-muted-foreground">{item.kind}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="text-sm text-fg-muted">
+            <p className="text-sm text-muted-foreground">
               Nothing yet. Choose this project in an agent, interface, artifact or experiment.
             </p>
           )}

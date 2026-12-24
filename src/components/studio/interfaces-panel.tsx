@@ -43,8 +43,8 @@ function Blocks({
   return (
     <ol className="grid gap-1" aria-label="Components">
       {root.map((node, index) => (
-        <li key={index} className="flex items-center gap-1 rounded-md bg-bg-subtle pl-3">
-          <span className="min-w-0 flex-1 truncate text-sm text-fg">{summary(node)}</span>
+        <li key={index} className="flex items-center gap-1 rounded-md bg-muted pl-3">
+          <span className="min-w-0 flex-1 truncate text-sm text-foreground">{summary(node)}</span>
           <Button
             type="button"
             variant="ghost"
@@ -137,7 +137,7 @@ export function InterfacesPanel({ index }: { index: StudioIndex }) {
         document={draft}
         data={!dirty && loaded?.key === key && saved ? loaded.data : null}
       />
-      <div className="grid gap-3 rounded-xl bg-card p-5 shadow-border">
+      <div className="grid gap-3 rounded-xl bg-card p-5 ring-1 ring-border">
         <Field
           label="Describe a change"
           hint="A model drafts it from a fixed set of components. The draft is checked and previewed here, and is not saved as an interface until you save it. The request and reply are kept in the sealed audit."
@@ -156,7 +156,7 @@ export function InterfacesPanel({ index }: { index: StudioIndex }) {
         <div>
           <Button
             type="button"
-            variant="secondary"
+            variant="outline"
             size="sm"
             disabled={!consent.ready || drafting || busy || !request.trim()}
             onClick={() => void propose()}

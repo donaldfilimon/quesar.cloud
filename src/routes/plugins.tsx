@@ -32,15 +32,14 @@ function PluginsPage() {
   return (
     <>
       <PageHero
-        eyebrow="Plugins"
         title="Explore plugin and CLI concepts."
         lede="Orientation to plugin and CLI concepts; synchronized installation requires separate source and acceptance evidence."
       >
         <HeroStatus status="partial" />
       </PageHero>
       <Section>
-        <NamedGrid items={packs} nameClass="text-abi" />
-        <p className="mt-10 text-xs text-fg-subtle">CLI names shown in this orientation</p>
+        <NamedGrid items={packs} nameClass="text-persona-abi" />
+        <p className="mt-10 text-xs text-muted-foreground">CLI names shown in this orientation</p>
         <div className="mt-3">
           <ChipRow items={frozenCli} />
         </div>

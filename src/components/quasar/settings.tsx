@@ -2,9 +2,36 @@
 // with the `lib/sidecars.ts` health probe. Like mlai, the first paint shows no
 // origin and the controls stay disabled until this device's setting is read.
 import { useEffect, useState } from "react";
+import { ServerIcon } from "lucide-react";
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Field, FieldDescription, FieldError, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemGroup,
+  ItemMedia,
+  ItemSeparator,
+  ItemTitle,
+} from "@/components/ui/item";
+import { Spinner } from "@/components/ui/spinner";
 import {
   savePairing,
   hasPairing,
@@ -19,11 +46,17 @@ import {
 import { quasarDefaultOrigin } from "@/lib/quasar/config";
 import { DEFAULT_ORIGIN, ORIGIN_KEY } from "@/lib/quasar";
 import { probeSidecar } from "@/lib/quasar/sidecars";
-import { cn } from "@/lib/utils";
 import { Notice, QuasarFrame, SecurityNote, ServiceUnreachable } from "./shared";
 import { errorText, isUnreachable } from "./util";
 
 type Health = "unknown" | "checking" | "available" | "unavailable";
+
+const healthCopy: Record<Health, { label: string; tone: string }> = {
+  unknown: { label: "Not checked", tone: "text-muted-foreground" },
+  checking: { label: "Checking", tone: "text-muted-foreground" },
+  available: { label: "Available", tone: "text-success" },
+  unavailable: { label: "Not reachable", tone: "text-destructive" },
+};
 
 export function QuasarSettings() {
   const [token, setToken] = useState("");
@@ -120,181 +153,240 @@ export function QuasarSettings() {
         ? `${deploymentDefault} (QUASAR_SERVICE_ORIGIN)`
         : `${DEFAULT_ORIGIN} (QUASAR_SERVICE_ORIGIN is not set)`;
 
+  const locked = !ready || pending;
+  const state = healthCopy[health];
+
   return (
     <QuasarFrame
-      eyebrow="Quasar · settings"
-      title="Service origin"
+      title="Quasar settings"
       lede="Where this browser reaches the Quasar service. The setting is stored in this browser only; quesar.cloud keeps no copy."
     >
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
-        <div className="space-y-6">
-          <form
-            className="surface space-y-4 p-6"
-            onSubmit={(event) => {
-              event.preventDefault();
-              void save(true);
-            }}
-          >
-            <div className="space-y-2">
-              <Label htmlFor="quasar-origin">Server base URL</Label>
-              <Input
-                id="quasar-origin"
-                value={url}
-                inputMode="url"
-                spellCheck={false}
-                autoComplete="off"
-                placeholder={ready ? DEFAULT_ORIGIN : ""}
-                disabled={!ready || pending}
-                onChange={(event) => {
-                  setUrl(event.target.value);
-                  setMessage(null);
-                }}
-              />
-              <p className="text-xs text-fg-subtle">
-                An HTTP(S) origin only: scheme, host and port, no path or credentials. Use the
-                machine&apos;s LAN address when the service runs elsewhere.
-              </p>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="quasar-token">Pairing token</Label>
-              <Input
-                id="quasar-token"
-                type="password"
-                autoComplete="off"
-                spellCheck={false}
-                value={token}
-                onChange={(event) => setToken(event.target.value)}
-                disabled={!ready || pending}
-              />
-              <p className="text-xs text-fg-subtle">
-                Saved explicitly in this browser for this exact service origin. Obtain the token
-                from the operator&apos;s protected pairing-token file.{" "}
-                {paired
-                  ? "A credential is saved for the active origin."
-                  : "This origin is not paired."}
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-3">
+      <div className="flex max-w-3xl flex-col gap-6">
+        <Item variant="outline">
+          <ItemMedia variant="icon">
+            {health === "checking" ? <Spinner /> : <ServerIcon aria-hidden="true" />}
+          </ItemMedia>
+          <ItemContent>
+            <ItemTitle>
+              Service
+              <Badge variant="outline" className={state.tone} role="status">
+                {state.label}
+              </Badge>
+            </ItemTitle>
+            <ItemDescription className="font-mono break-all">
+              {ready ? getBaseUrl() : "Reading this browser's setting"}
+            </ItemDescription>
+          </ItemContent>
+          <ItemActions>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={!ready || health === "checking"}
+              onClick={() => void check(getBaseUrl())}
+            >
+              Check again
+            </Button>
+          </ItemActions>
+        </Item>
+
+        <form
+          onSubmit={(event) => {
+            event.preventDefault();
+            void save(true);
+          }}
+        >
+          <Card>
+            <CardHeader>
+              <CardTitle>Connection</CardTitle>
+              <CardDescription>
+                The address of your service and the token that pairs this browser with it.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <FieldGroup>
+                <Field data-disabled={locked || undefined}>
+                  <FieldLabel htmlFor="quasar-origin">Server base URL</FieldLabel>
+                  <Input
+                    id="quasar-origin"
+                    value={url}
+                    inputMode="url"
+                    spellCheck={false}
+                    autoComplete="off"
+                    placeholder={ready ? DEFAULT_ORIGIN : ""}
+                    disabled={locked}
+                    onChange={(event) => {
+                      setUrl(event.target.value);
+                      setMessage(null);
+                    }}
+                  />
+                  <FieldDescription>
+                    An HTTP(S) origin only: scheme, host and port, no path or credentials. Use the
+                    machine&apos;s LAN address when the service runs elsewhere.
+                  </FieldDescription>
+                </Field>
+                <Field data-disabled={locked || undefined}>
+                  <FieldLabel htmlFor="quasar-token">Pairing token</FieldLabel>
+                  <Input
+                    id="quasar-token"
+                    type="password"
+                    autoComplete="off"
+                    spellCheck={false}
+                    value={token}
+                    onChange={(event) => setToken(event.target.value)}
+                    disabled={locked}
+                  />
+                  <FieldDescription>
+                    Saved explicitly in this browser for this exact service origin. Obtain the token
+                    from the operator&apos;s protected pairing-token file.
+                  </FieldDescription>
+                </Field>
+                {message ? (
+                  message.tone === "error" ? (
+                    <FieldError>{message.text}</FieldError>
+                  ) : (
+                    <p role="status" className="text-sm text-success">
+                      {message.text}
+                    </p>
+                  )
+                ) : null}
+              </FieldGroup>
+            </CardContent>
+            <CardFooter className="flex-wrap justify-end gap-2">
               <Button
                 type="button"
-                variant="secondary"
-                disabled={!ready || pending}
+                variant="outline"
+                disabled={locked}
                 onClick={() => void save(false)}
               >
                 Save
               </Button>
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={!ready || pending || !paired}
-                onClick={() => {
-                  setPending(true);
-                  clearPairing()
-                    .then(
-                      () => {
+              <Button type="submit" disabled={locked}>
+                {pending ? <Spinner data-icon="inline-start" /> : null}
+                {pending ? "Connecting…" : "Save and test connection"}
+              </Button>
+            </CardFooter>
+          </Card>
+        </form>
+
+        {testError ? (
+          isUnreachable(testError) ? (
+            <ServiceUnreachable origin={getBaseUrl()} error={testError} />
+          ) : (
+            <Notice tone="error" title="The service refused the request">
+              <p>{errorText(testError)}</p>
+            </Notice>
+          )
+        ) : null}
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Pairing</CardTitle>
+            <CardDescription>
+              {paired
+                ? "A credential is saved for the active origin."
+                : "This origin is not paired."}
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <ItemGroup className="gap-0">
+              <Item className="px-0">
+                <ItemContent>
+                  <ItemTitle>Forget on this browser</ItemTitle>
+                  <ItemDescription>
+                    Removes the credential here. Open previews last until they expire or the service
+                    restarts.
+                  </ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={locked || !paired}
+                    onClick={() => {
+                      void forgetPairingLocally().then(() => {
                         setPaired(false);
                         setMessage({
                           tone: "ok",
-                          text: "Credential cleared and preview sessions revoked.",
+                          text: "Local credential removed. Existing preview sessions remain until expiry or service restart.",
                         });
-                      },
-                      (error) => setMessage({ tone: "error", text: errorText(error) }),
-                    )
-                    .finally(() => setPending(false));
-                }}
-              >
-                Unpair and revoke previews
-              </Button>
-              <Button
-                type="button"
-                variant="ghost"
-                disabled={!ready || pending || !paired}
-                onClick={() => {
-                  void forgetPairingLocally().then(() => {
-                    setPaired(false);
-                    setMessage({
-                      tone: "ok",
-                      text: "Local credential removed. Existing preview sessions remain until expiry or service restart.",
-                    });
-                  });
-                }}
-              >
-                Forget locally
-              </Button>
-              <Button type="submit" disabled={!ready || pending}>
-                {pending ? "Connecting…" : "Save and test connection"}
-              </Button>
-            </div>
-            {message ? (
-              <p
-                role={message.tone === "error" ? "alert" : "status"}
-                className={cn(
-                  "text-sm",
-                  message.tone === "error" ? "text-destructive" : "text-fg-muted",
-                )}
-              >
-                {message.text}
-              </p>
-            ) : null}
-          </form>
+                      });
+                    }}
+                  >
+                    Forget locally
+                  </Button>
+                </ItemActions>
+              </Item>
+              <ItemSeparator />
+              <Item className="px-0">
+                <ItemContent>
+                  <ItemTitle>Unpair</ItemTitle>
+                  <ItemDescription>
+                    Removes the credential and ends every preview session now.
+                  </ItemDescription>
+                </ItemContent>
+                <ItemActions>
+                  <Button
+                    type="button"
+                    variant="destructive"
+                    size="sm"
+                    disabled={locked || !paired}
+                    onClick={() => {
+                      setPending(true);
+                      clearPairing()
+                        .then(
+                          () => {
+                            setPaired(false);
+                            setMessage({
+                              tone: "ok",
+                              text: "Credential cleared and preview sessions revoked.",
+                            });
+                          },
+                          (error) => setMessage({ tone: "error", text: errorText(error) }),
+                        )
+                        .finally(() => setPending(false));
+                    }}
+                  >
+                    Unpair and revoke previews
+                  </Button>
+                </ItemActions>
+              </Item>
+            </ItemGroup>
+          </CardContent>
+        </Card>
 
-          {testError ? (
-            isUnreachable(testError) ? (
-              <ServiceUnreachable origin={getBaseUrl()} error={testError} />
-            ) : (
-              <Notice tone="error" title="The service refused the request">
-                <p>{errorText(testError)}</p>
-              </Notice>
-            )
-          ) : null}
+        <SecurityNote />
 
-          <dl className="surface grid gap-3 p-6 text-sm sm:grid-cols-[auto_minmax(0,1fr)]">
-            <dt className="text-fg-subtle">Health</dt>
-            <dd className="flex flex-wrap items-center gap-3">
-              <span
-                className={cn(
-                  "text-xs",
-                  health === "available" && "text-status-current",
-                  health === "unavailable" && "text-destructive",
-                  (health === "unknown" || health === "checking") && "text-fg-subtle",
-                )}
-              >
-                {health}
-              </span>
-              <Button
-                type="button"
-                variant="ghost"
-                size="sm"
-                disabled={!ready || health === "checking"}
-                onClick={() => void check(getBaseUrl())}
-              >
-                Check again
-              </Button>
-            </dd>
-            <dt className="text-fg-subtle">Saved on this device</dt>
-            <dd className="font-mono text-xs break-all text-fg">
-              {!ready ? "…" : saved ? `${saved} (localStorage ${ORIGIN_KEY})` : "nothing saved"}
-            </dd>
-            <dt className="text-fg-subtle">Used when nothing is saved</dt>
-            <dd className="font-mono text-xs break-all text-fg">{fallbackLabel}</dd>
-          </dl>
-          <p className="text-xs text-fg-subtle">
-            The health check is a 1.5 s read of <span className="font-mono">/health</span>. It only
-            reports whether this browser got an answer; it starts nothing.
-          </p>
-        </div>
-
-        <div className="space-y-6">
-          <SecurityNote />
-          <Notice title="Reaching it from this site">
-            <p>
+        <Accordion type="multiple">
+          <AccordionItem value="reach">
+            <AccordionTrigger>Reaching it from this site</AccordionTrigger>
+            <AccordionContent>
               Requests go from your browser straight to the service. When this page is served over
-              HTTPS, browsers treat <span className="font-mono">http://localhost</span> as
-              trustworthy, but may block plain HTTP to other hosts as mixed content or ask before
-              reaching your local network. Running this site locally avoids both.
-            </p>
-          </Notice>
-        </div>
+              HTTPS, browsers treat <code>http://localhost</code> as trustworthy, but may block
+              plain HTTP to other hosts as mixed content or ask before reaching your local network.
+              Running this site locally avoids both.
+            </AccordionContent>
+          </AccordionItem>
+          <AccordionItem value="source">
+            <AccordionTrigger>Which address is in use</AccordionTrigger>
+            <AccordionContent className="flex flex-col gap-3">
+              <p>
+                Saved on this device:{" "}
+                <code className="break-all">
+                  {!ready ? "…" : saved ? `${saved} (localStorage ${ORIGIN_KEY})` : "nothing saved"}
+                </code>
+              </p>
+              <p>
+                Used when nothing is saved: <code className="break-all">{fallbackLabel}</code>
+              </p>
+              <p>
+                The check is a 1.5 s read of <code>/health</code>. It only reports whether this
+                browser got an answer; it starts nothing.
+              </p>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
       </div>
     </QuasarFrame>
   );

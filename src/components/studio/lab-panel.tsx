@@ -76,14 +76,14 @@ export function LabPanel({ index }: { index: StudioIndex }) {
               )}
             </Field>
             <fieldset className="grid gap-2">
-              <legend className="mb-2 text-sm text-fg-muted">Agents (choose 2 or 3)</legend>
+              <legend className="mb-2 text-sm text-muted-foreground">Agents (choose 2 or 3)</legend>
               {agents.length < 2 ? (
-                <p className="text-sm text-fg-muted">
+                <p className="text-sm text-muted-foreground">
                   Create at least two agents first, in the agents tab.
                 </p>
               ) : null}
               {agents.map((agent) => (
-                <label key={agent.id} className="flex items-center gap-3 text-sm text-fg">
+                <label key={agent.id} className="flex items-center gap-3 text-sm text-foreground">
                   <input
                     type="checkbox"
                     className="size-5 accent-primary"
@@ -100,7 +100,7 @@ export function LabPanel({ index }: { index: StudioIndex }) {
                   {agent.title ?? "Cannot be decrypted"}
                 </label>
               ))}
-              <p className="text-xs text-fg-muted">
+              <p className="text-xs text-muted-foreground">
                 Only the instructions are compared: agents use no tools here.
               </p>
             </fieldset>
@@ -121,26 +121,28 @@ function Replies({
   return (
     <>
       <div className="grid gap-1">
-        <h2 className="text-sm text-fg-muted">Prompt, run {when(draft.ranAt)}</h2>
-        <p className="whitespace-pre-wrap break-words text-fg">{draft.prompt}</p>
+        <h2 className="text-sm text-muted-foreground">Prompt, run {when(draft.ranAt)}</h2>
+        <p className="whitespace-pre-wrap break-words text-foreground">{draft.prompt}</p>
       </div>
       <fieldset className="grid gap-4">
-        <legend className="mb-2 text-sm text-fg-muted">Replies</legend>
+        <legend className="mb-2 text-sm text-muted-foreground">Replies</legend>
         <div className="grid gap-4 xl:grid-cols-2">
           {draft.runs.map((run) => (
             <article
               key={run.agentId}
               className="grid min-w-0 content-start gap-3 rounded-lg border border-border p-4"
             >
-              <h3 className="font-medium text-fg">{run.agentTitle}</h3>
-              <p className="text-xs text-fg-muted">
+              <h3 className="font-medium text-foreground">{run.agentTitle}</h3>
+              <p className="text-xs text-muted-foreground">
                 {run.ok ? `${run.model} · ` : ""}
                 {(run.elapsedMs / 1000).toFixed(1)} s, including the audit
               </p>
               {run.ok ? (
                 <>
-                  <p className="whitespace-pre-wrap break-words text-sm text-fg">{run.reply}</p>
-                  <label className="flex items-center gap-3 text-sm text-fg">
+                  <p className="whitespace-pre-wrap break-words text-sm text-foreground">
+                    {run.reply}
+                  </p>
+                  <label className="flex items-center gap-3 text-sm text-foreground">
                     <input
                       type="radio"
                       name="preferred"
@@ -152,12 +154,12 @@ function Replies({
                   </label>
                 </>
               ) : (
-                <p className="text-sm text-status-partial">No reply: {run.message}</p>
+                <p className="text-sm text-warning">No reply: {run.message}</p>
               )}
             </article>
           ))}
         </div>
-        <label className="flex items-center gap-3 text-sm text-fg">
+        <label className="flex items-center gap-3 text-sm text-foreground">
           <input
             type="radio"
             name="preferred"

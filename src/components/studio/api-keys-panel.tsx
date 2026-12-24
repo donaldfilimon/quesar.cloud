@@ -57,7 +57,7 @@ export function ApiKeysPanel() {
 
   return (
     <div className="grid max-w-3xl gap-8">
-      <p className="text-fg-muted">
+      <p className="text-muted-foreground">
         A key can read your artifacts and nothing else. It cannot read conversations, agents or
         notes, and it cannot change anything.
       </p>
@@ -111,19 +111,16 @@ export function ApiKeysPanel() {
         </p>
       ) : null}
       {fresh ? (
-        <section
-          aria-label="New API key"
-          className="grid gap-3 rounded-lg border border-border-strong p-4"
-        >
-          <p role="status" className="text-sm text-fg">
+        <section aria-label="New API key" className="grid gap-3 rounded-lg border border-input p-4">
+          <p role="status" className="text-sm text-foreground">
             Copy this key now. It is not stored and cannot be shown again.
           </p>
-          <code className="break-all text-sm text-fg">{fresh}</code>
+          <code className="break-all text-sm text-foreground">{fresh}</code>
           <div className="flex flex-wrap gap-2">
             <Button
               type="button"
               size="sm"
-              variant="secondary"
+              variant="outline"
               onClick={() =>
                 void navigator.clipboard.writeText(fresh).then(
                   () => setCopied(true),
@@ -140,20 +137,20 @@ export function ApiKeysPanel() {
         </section>
       ) : null}
       <section aria-label="Your API keys" className="grid gap-3">
-        <h2 className="text-sm font-medium text-fg">Your keys</h2>
-        {keys === null && !error ? <p className="text-sm text-fg-muted">Loading…</p> : null}
-        {keys?.length === 0 ? <p className="text-sm text-fg-muted">None yet.</p> : null}
+        <h2 className="text-sm font-medium text-foreground">Your keys</h2>
+        {keys === null && !error ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
+        {keys?.length === 0 ? <p className="text-sm text-muted-foreground">None yet.</p> : null}
         <ul className="grid gap-2">
           {keys?.map((key) => (
             <li
               key={key.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-bg-subtle px-4 py-3"
+              className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted px-4 py-3"
             >
               <div className="min-w-0">
-                <p className="break-words text-sm text-fg">
-                  {key.name} <span className="font-mono text-fg-muted">…{key.hint}</span>
+                <p className="break-words text-sm text-foreground">
+                  {key.name} <span className="font-mono text-muted-foreground">…{key.hint}</span>
                 </p>
-                <p className="text-xs text-fg-muted">
+                <p className="text-xs text-muted-foreground">
                   Expires {when(key.expiresAt)} ·{" "}
                   {key.lastUsedAt ? `last used ${when(key.lastUsedAt)}` : "never used"}
                 </p>
@@ -162,7 +159,7 @@ export function ApiKeysPanel() {
                 <AlertDialogTrigger asChild>
                   <Button
                     size="sm"
-                    variant="secondary"
+                    variant="outline"
                     disabled={busy}
                     aria-label={`Revoke ${key.name}`}
                   >
@@ -195,9 +192,9 @@ export function ApiKeysPanel() {
           ))}
         </ul>
       </section>
-      <section aria-label="Using a key" className="grid gap-3 text-sm text-fg-muted">
-        <h2 className="font-medium text-fg">Using a key</h2>
-        <pre className="overflow-x-auto rounded-lg bg-bg-subtle p-4 text-fg" tabIndex={0}>
+      <section aria-label="Using a key" className="grid gap-3 text-sm text-muted-foreground">
+        <h2 className="font-medium text-foreground">Using a key</h2>
+        <pre className="overflow-x-auto rounded-lg bg-muted p-4 text-foreground" tabIndex={0}>
           {`GET /api/v1/artifacts\nGET /api/v1/artifacts/{id}\nAuthorization: Bearer qsr_…`}
         </pre>
         <p>

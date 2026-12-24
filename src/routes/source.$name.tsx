@@ -40,8 +40,8 @@ function SourceRepoPage() {
   if (canonical !== `/source/${encodeURIComponent(decoded)}` && repoPaths[decoded]) {
     return (
       <Section>
-        <p className="text-sm text-fg-muted">This repository has a product page.</p>
-        <Link to={canonical as never} className="mt-4 inline-flex text-accent">
+        <p className="text-sm text-muted-foreground">This repository has a product page.</p>
+        <Link to={canonical as never} className="mt-4 inline-flex text-link">
           Open {decoded}
         </Link>
       </Section>
@@ -51,7 +51,6 @@ function SourceRepoPage() {
   return (
     <>
       <PageHero
-        eyebrow="Source"
         title={doc?.title ?? decoded}
         lede={
           live?.description ||
@@ -61,7 +60,7 @@ function SourceRepoPage() {
       >
         <div className="mt-6 flex flex-wrap gap-3">
           {doc ? <StatusBadge status={doc.status} /> : <StatusBadge status="research" />}
-          <span className="font-mono text-sm text-fg-subtle">
+          <span className="font-mono text-sm text-muted-foreground">
             {live?.language ?? doc?.language ?? "public"}
           </span>
         </div>
@@ -69,8 +68,8 @@ function SourceRepoPage() {
       <Section>
         {doc?.sections.map((section) => (
           <Surface key={section.title} className="mb-4">
-            <h3 className="font-display text-xl">{section.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-fg-muted">{section.body}</p>
+            <h3 className="text-xl">{section.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{section.body}</p>
           </Surface>
         ))}
         {decoded === "cell-machine" ? (
@@ -79,7 +78,7 @@ function SourceRepoPage() {
           </div>
         ) : null}
         {live ? (
-          <p className="mt-6 font-mono text-2xs text-fg-subtle">
+          <p className="mt-6 font-mono text-xs text-muted-foreground">
             {live.stars} stars · updated {live.updated.slice(0, 10)}
           </p>
         ) : null}

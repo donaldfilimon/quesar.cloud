@@ -29,22 +29,22 @@ function AbiPage() {
   return (
     <>
       <PageHero
-        eyebrow="ABI"
         title="Orchestration you can inspect on your machine."
         lede="ABI routes requests, assembles context, and coordinates tools. The public GitHub tree is nightly Rust. The Zig tree has been removed. WDBX is a required sibling. Follow the repository README — do not mix toolchains. Local template completion does not establish model quality."
       >
         <div className="mt-6 flex flex-wrap gap-3">
           <StatusBadge status="current" />
-          <span className="text-sm text-fg-muted">Requires the sibling WDBX workspace.</span>
+          <span className="text-sm text-muted-foreground">
+            Requires the sibling WDBX workspace.
+          </span>
         </div>
       </PageHero>
 
-      <Section eyebrow="Responsibilities" title="What ABI actually does.">
+      <Section title="What ABI actually does.">
         <CopyGrid items={abiDuties.map((item) => ({ ...item, accent: "abi" as const }))} />
       </Section>
 
       <Section
-        eyebrow="Public tree"
         title="Nightly Rust. Use the repo wrappers."
         lede="Bare cargo is the wrong entry. ./tools/cargo.sh pins the toolchain the tree actually builds with."
       >
@@ -57,7 +57,7 @@ cd abi
 ./tools/check.sh
 ./tools/cargo.sh build -p abi-cli`}
         />
-        <p className="mt-4 text-sm text-fg-muted">
+        <p className="mt-4 text-sm text-muted-foreground">
           GPU reporting returns <code className="font-mono">accelerated=false</code> when native
           kernels are not linked. Persistence defaults to{" "}
           <code className="font-mono">$HOME/.abi/wdbx</code>. Disable with{" "}
@@ -65,20 +65,18 @@ cd abi
         </p>
       </Section>
 
-      <Section eyebrow="Crates" title="What the workspace actually ships.">
-        <NamedGrid items={abiCrates} accent="abi" nameClass="text-abi" />
+      <Section title="What the workspace actually ships.">
+        <NamedGrid items={abiCrates} nameClass="text-persona-abi" />
       </Section>
 
       <Section
-        eyebrow="MCP"
         title="Contract-covered tools, not a hosted SDK."
         lede="stdio is the default. The optional loopback listener serves MCP 2024-11-05 HTTP+SSE sessions with bearer auth; it is not Streamable HTTP. Tool names are from the ABI README."
       >
-        <NamedGrid items={mcpTools} nameClass="text-abi" />
+        <NamedGrid items={mcpTools} nameClass="text-persona-abi" />
       </Section>
 
       <Section
-        eyebrow="CLI"
         title="Commands the public tree actually documents."
         lede="Copied from donaldfilimon/abi. Local template completion does not establish model quality."
       >
@@ -97,7 +95,6 @@ $ABI help --json`}
       </Section>
 
       <Section
-        eyebrow="External claims"
         title="Do not cite what the ledger does not prove."
         lede="External collateral should cite a repository test, a benchmark artifact, or a documented source file before making a performance or capability claim."
       >

@@ -43,7 +43,6 @@ function LinksPage() {
   return (
     <>
       <PageHero
-        eyebrow="Link hub"
         title="Every important door, one screen."
         lede="Source, reference docs, the founder's profile, and the product surfaces. GitHub repositories open on this site's source pages; the few links that leave the site say so."
       />
@@ -52,8 +51,8 @@ function LinksPage() {
           {linkHub.map((section) => (
             <div key={section.title}>
               <div className="mb-6 flex items-baseline gap-4">
-                <span className="text-xs text-accent">{section.kicker}</span>
-                <h2 className="font-display text-2xl tracking-tight">{section.title}</h2>
+                <span className="text-xs text-link">{section.kicker}</span>
+                <h2 className="text-2xl tracking-tight">{section.title}</h2>
               </div>
               <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {section.items.map((item) => {
@@ -68,14 +67,14 @@ function LinksPage() {
                         to={item.href}
                         className="surface surface-hover flex h-full flex-col p-5 no-underline"
                       >
-                        <span className="text-xs text-fg-subtle">
+                        <span className="text-xs text-muted-foreground">
                           {external ? "External" : "On this site"}
                         </span>
-                        <span className="mt-2 font-display text-lg text-fg">{item.title}</span>
-                        <span className="mt-2 text-sm leading-relaxed text-fg-muted">
+                        <span className="mt-2 text-lg text-foreground">{item.title}</span>
+                        <span className="mt-2 text-sm leading-relaxed text-muted-foreground">
                           {item.body}
                         </span>
-                        <span className="mt-auto pt-4 font-mono text-xs text-accent">
+                        <span className="mt-auto pt-4 font-mono text-xs text-link">
                           {external ? `${href.replace(/^https?:\/\//, "")} ↗` : `${href} →`}
                         </span>
                       </Card>
@@ -87,17 +86,17 @@ function LinksPage() {
           ))}
         </div>
       </Section>
-      <Section eyebrow="Directory" title="The map of this site.">
+      <Section title="The map of this site.">
         <div className="grid gap-10 md:grid-cols-2">
           {[...groups.entries()].map(([group, items]) => (
             <div key={group}>
-              <p className="text-xs text-fg-subtle">{group}</p>
+              <p className="text-xs text-muted-foreground">{group}</p>
               <ul className="mt-3 space-y-2">
                 {items.map((item) => (
                   <li key={item.href}>
                     <AppLink
                       to={item.href}
-                      className="text-sm text-fg-muted no-underline hover:text-fg"
+                      className="text-sm text-muted-foreground no-underline hover:text-foreground"
                     >
                       {item.title}
                     </AppLink>
@@ -107,11 +106,11 @@ function LinksPage() {
             </div>
           ))}
         </div>
-        <p className="mt-10 text-xs text-fg-subtle">Apps</p>
+        <p className="mt-10 text-xs text-muted-foreground">Apps</p>
         <ul className="mt-3 flex flex-wrap gap-3">
           {appSurfaces.map((app) => (
             <li key={app.id}>
-              <AppLink to={app.path} className="text-sm text-accent">
+              <AppLink to={app.path} className="text-sm text-link">
                 {app.name}
               </AppLink>
             </li>

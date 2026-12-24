@@ -1,40 +1,41 @@
 import type { ReactNode } from "react";
+import { Card, CardContent } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
-import { Eyebrow } from "./lab";
+
+/** The page column: every section, the header and the footer share it. */
+export const container = "mx-auto w-full max-w-6xl px-4 sm:px-6";
 
 export function Section({
   id,
-  eyebrow,
   title,
   lede,
+  note,
   children,
   className,
 }: {
   id?: string;
-  eyebrow?: string;
   title?: string;
   lede?: string;
-  children: ReactNode;
+  /** A short qualifier that belongs to the claim, such as "Planning scenario". */
+  note?: ReactNode;
+  children?: ReactNode;
   className?: string;
 }) {
   return (
     <section
       id={id}
-      className={cn(
-        "mx-auto max-w-6xl px-4 py-20 sm:px-6 sm:py-28",
-        id && !className?.includes("scroll-mt") && "scroll-mt-20",
-        className,
-      )}
+      aria-labelledby={id && title ? `${id}-title` : undefined}
+      className={cn(container, "scroll-mt-20 py-14 sm:py-20", className)}
     >
-      {eyebrow || title || lede ? (
-        <header className="mb-12 max-w-3xl">
-          {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
-          {title ? <h2 className="section-title mt-4 text-fg">{title}</h2> : null}
-          {lede ? (
-            <p className="mt-5 max-w-2xl text-base leading-relaxed text-fg-muted sm:text-lg">
-              {lede}
-            </p>
+      {title || lede ? (
+        <header className="mb-8 flex max-w-3xl flex-col items-start gap-4 sm:mb-10">
+          {note}
+          {title ? (
+            <h2 id={id ? `${id}-title` : undefined} className="text-2xl sm:text-3xl">
+              {title}
+            </h2>
           ) : null}
+          {lede ? <p className="max-w-2xl text-lg text-muted-foreground">{lede}</p> : null}
         </header>
       ) : null}
       {children}
@@ -42,80 +43,43 @@ export function Section({
   );
 }
 
-/** Page opener for inner pages: label, title and lede on the plain page ground. */
+/** Page opener for inner pages: title, lede and optional actions. */
 export function PageHero({
-  eyebrow,
   title,
   lede,
   children,
   compact = false,
 }: {
-  eyebrow: string;
   title: string;
   lede: string;
   children?: ReactNode;
   compact?: boolean;
 }) {
   return (
-    <div className="page-hero-shell bp-grid-fade border-b border-border">
-      <div
-        className={
-          compact
-            ? "relative mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14"
-            : "relative mx-auto max-w-6xl px-4 pt-16 pb-14 sm:px-6 sm:pt-24 sm:pb-20"
-        }
+    <header
+      className={cn(container, compact ? "pt-10 pb-6 sm:pt-14" : "pt-16 pb-8 sm:pt-24 sm:pb-12")}
+    >
+      <h1 className={cn("max-w-4xl", compact ? "text-3xl sm:text-4xl" : "text-display")}>
+        {title}
+      </h1>
+      <p
+        className={cn(
+          "max-w-[62ch] text-muted-foreground",
+          compact ? "mt-3 text-base" : "mt-6 text-lg sm:text-xl",
+        )}
       >
-        <p className="font-display text-sm tracking-[0.08em] text-primary uppercase">{eyebrow}</p>
-        <h1
-          className={
-            compact
-              ? "page-hero-rise mt-3 max-w-4xl font-display text-3xl leading-tight tracking-tight text-fg sm:text-4xl"
-              : "page-hero-rise mt-5 max-w-4xl font-display text-4xl leading-[1.02] tracking-tight text-fg sm:text-5xl lg:text-6xl"
-          }
-        >
-          {title}
-        </h1>
-        <p
-          className={
-            compact
-              ? "page-hero-rise mt-4 max-w-[66ch] text-base leading-7 text-fg-muted"
-              : "page-hero-rise mt-6 max-w-[62ch] text-lg leading-8 text-fg-muted"
-          }
-        >
-          {lede}
-        </p>
-        {children}
-      </div>
-    </div>
+        {lede}
+      </p>
+      {children}
+    </header>
   );
 }
 
-export function Surface({
-  className,
-  accent,
-  hover = false,
-  children,
-}: {
-  className?: string;
-  accent?: "accent" | "abi" | "wdbx" | "abbey" | "aviva";
-  hover?: boolean;
-  children: ReactNode;
-}) {
-  const edge =
-    accent === "abi"
-      ? "[--edge:var(--abi)]"
-      : accent === "wdbx"
-        ? "[--edge:var(--wdbx)]"
-        : accent === "abbey"
-          ? "[--edge:var(--abbey)]"
-          : accent === "aviva"
-            ? "[--edge:var(--aviva)]"
-            : "[--edge:var(--accent)]";
+/** One object among peers. Use Card's own header, content and footer when it has more than one part. */
+export function Surface({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <article
-      className={cn("surface accent-edge p-6", hover && "surface-hover", accent && edge, className)}
-    >
-      {children}
-    </article>
+    <Card className={className}>
+      <CardContent>{children}</CardContent>
+    </Card>
   );
 }

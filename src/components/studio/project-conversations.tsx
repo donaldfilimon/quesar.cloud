@@ -59,25 +59,29 @@ export function ProjectConversations({ projectId }: { projectId: string }) {
   const available = recent.filter((item) => item.projectId !== projectId);
   return (
     <section aria-label="Project conversations" className="grid gap-3">
-      <h3 className="text-sm font-medium text-fg">Conversations</h3>
+      <h3 className="text-sm font-medium text-foreground">Conversations</h3>
       {error ? (
         <p role="alert" className="text-sm text-destructive">
           {error}
         </p>
       ) : null}
-      {members === null && !error ? <p className="text-sm text-fg-muted">Loading…</p> : null}
+      {members === null && !error ? (
+        <p className="text-sm text-muted-foreground">Loading…</p>
+      ) : null}
       {members?.length === 0 ? (
-        <p className="text-sm text-fg-muted">None in this project yet.</p>
+        <p className="text-sm text-muted-foreground">None in this project yet.</p>
       ) : null}
       <ul className="grid gap-1">
         {members?.map((item) => (
           <li
             key={item.id}
-            className="flex items-center justify-between gap-3 rounded-md bg-bg-subtle px-3 py-2 text-sm text-fg"
+            className="flex items-center justify-between gap-3 rounded-md bg-muted px-3 py-2 text-sm text-foreground"
           >
             <span className="min-w-0">
               <span className="block truncate">{title(item)}</span>
-              <span className="text-xs text-fg-muted">Open it from the {PLACE[item.surface]}</span>
+              <span className="text-xs text-muted-foreground">
+                Open it from the {PLACE[item.surface]}
+              </span>
             </span>
             <Button
               type="button"
@@ -114,7 +118,7 @@ export function ProjectConversations({ projectId }: { projectId: string }) {
           </Field>
           <Button
             type="button"
-            variant="secondary"
+            variant="outline"
             disabled={busy || !choice}
             onClick={() => void file(choice, projectId)}
           >

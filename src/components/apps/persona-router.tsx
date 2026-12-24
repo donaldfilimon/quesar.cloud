@@ -16,8 +16,8 @@ export function PersonaRouter({ compact = false }: { compact?: boolean }) {
 
   return (
     <div className="surface p-5 sm:p-6">
-      <p className="text-xs text-accent">Persona router</p>
-      <p className="mt-2 text-sm text-fg-muted">
+      <p className="text-xs text-link">Persona router</p>
+      <p className="mt-2 text-sm text-muted-foreground">
         Illustrative keyword-sentiment heuristic. The inspected local router uses deterministic
         rules; this is not evidence of a learned classifier.
       </p>
@@ -27,7 +27,7 @@ export function PersonaRouter({ compact = false }: { compact?: boolean }) {
           value={text}
           onChange={(event) => setText(event.target.value.slice(0, 600))}
           rows={compact ? 3 : 4}
-          className="min-h-24 w-full rounded-md bg-bg px-3 py-3 text-sm text-fg shadow-border outline-none"
+          className="min-h-24 w-full rounded-md bg-background px-3 py-3 text-sm text-foreground ring-1 ring-border outline-none"
         />
       </label>
       <dl className="mt-5 grid gap-3 sm:grid-cols-3">
@@ -35,8 +35,8 @@ export function PersonaRouter({ compact = false }: { compact?: boolean }) {
         <Meter label="Aviva 1−α" value={1 - scores.alpha} tone="bg-persona-aviva" />
         <Meter label="Abi blend" value={0.5} tone="bg-persona-abi" />
       </dl>
-      <p className="mt-4 text-xs text-fg-subtle">{voice}</p>
-      <p className="mt-2 font-display text-xl">α = {scores.alpha.toFixed(2)}</p>
+      <p className="mt-4 text-xs text-muted-foreground">{voice}</p>
+      <p className="mt-2 text-xl">α = {scores.alpha.toFixed(2)}</p>
     </div>
   );
 }
@@ -44,14 +44,14 @@ export function PersonaRouter({ compact = false }: { compact?: boolean }) {
 function Meter({ label, value, tone }: { label: string; value: number; tone: string }) {
   return (
     <div>
-      <p className="text-xs text-fg-subtle">{label}</p>
-      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-bg-subtle">
+      <p className="text-xs text-muted-foreground">{label}</p>
+      <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-muted">
         <div
           className={cn("h-full rounded-full", tone)}
           style={{ width: `${Math.round(value * 100)}%` }}
         />
       </div>
-      <p className="mt-1 font-mono text-xs tabular text-fg">{value.toFixed(2)}</p>
+      <p className="mt-1 font-mono text-xs tabular text-foreground">{value.toFixed(2)}</p>
     </div>
   );
 }

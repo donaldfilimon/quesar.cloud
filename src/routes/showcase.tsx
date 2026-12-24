@@ -64,19 +64,18 @@ function ShowcasePage() {
   return (
     <RouteFrame>
       <PageHero
-        eyebrow={clientExperience.landingIntros.showcase.eyebrow}
         title={clientExperience.landingIntros.showcase.title}
         lede={clientExperience.landingIntros.showcase.lede}
       />
       <Section>
-        <p className="max-w-3xl text-base leading-relaxed text-fg-muted">
+        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
           {clientExperience.landingIntros.showcase.availability}
         </p>
         <a
           href={clientExperience.landingIntros.showcase.sources[0]}
           target="_blank"
           rel="noreferrer"
-          className="mt-4 inline-block text-sm text-accent underline underline-offset-4"
+          className="mt-4 inline-block text-sm text-link underline underline-offset-4"
         >
           Inspect the source behind this page
         </a>

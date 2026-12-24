@@ -26,9 +26,9 @@ function Unauthorized() {
   const { next } = Route.useSearch();
   return (
     <div className="mx-auto flex min-h-[60dvh] max-w-2xl flex-col justify-center px-4 py-24 text-center sm:px-6">
-      <p className="text-xs text-accent">401 — Sign in required</p>
-      <h1 className="mt-3 font-display text-4xl tracking-tight sm:text-5xl">Sign in required.</h1>
-      <p className="mt-5 text-base leading-relaxed text-fg-muted sm:text-lg">
+      <p className="text-xs text-link">401 — Sign in required</p>
+      <h1 className="mt-3 text-4xl tracking-tight sm:text-5xl">Sign in required.</h1>
+      <p className="mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
         That surface belongs to a signed-in account. Sign in with Google, Apple, X, a passkey, or
         email and password, then you will be sent back.
       </p>
@@ -38,7 +38,7 @@ function Unauthorized() {
             Sign in
           </Link>
         </Button>
-        <Button asChild variant="secondary" size="lg">
+        <Button asChild variant="outline" size="lg">
           <Link to="/">Back to home</Link>
         </Button>
       </div>

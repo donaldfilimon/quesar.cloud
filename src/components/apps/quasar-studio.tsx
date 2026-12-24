@@ -37,24 +37,26 @@ export function QuasarStudio() {
   return (
     <div className="grid gap-4 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
       <div className="surface p-5">
-        <p className="text-xs text-accent">Studio</p>
-        <h3 className="mt-2 font-display text-2xl">Prompt to a preview.</h3>
-        <p className="mt-2 text-sm text-fg-muted">
+        <p className="text-xs text-link">Studio</p>
+        <h3 className="mt-2 text-2xl">Prompt to a preview.</h3>
+        <p className="mt-2 text-sm text-muted-foreground">
           Browser scaffold only. Real generation needs the local Bun service and Anthropic
           credentials.
         </p>
         <textarea
           value={prompt}
           onChange={(event) => setPrompt(event.target.value.slice(0, 500))}
-          className="mt-4 min-h-32 w-full rounded-md bg-bg px-3 py-3 text-sm shadow-border outline-none"
+          className="mt-4 min-h-32 w-full rounded-md bg-background px-3 py-3 text-sm ring-1 ring-border outline-none"
         />
         <Button type="button" className="mt-3" onClick={() => setPrompt((p) => p.trim() || p)}>
           Refresh preview
         </Button>
       </div>
-      <div className="overflow-hidden rounded-3xl bg-bg shadow-border">
-        <p className="border-b border-border px-4 py-2 text-xs text-fg-subtle">next dev · local</p>
-        <iframe title="Quasar preview" src={src} className="h-[28rem] w-full bg-bg" />
+      <div className="overflow-hidden rounded-3xl bg-background ring-1 ring-border">
+        <p className="border-b border-border px-4 py-2 text-xs text-muted-foreground">
+          next dev · local
+        </p>
+        <iframe title="Quasar preview" src={src} className="h-[28rem] w-full bg-background" />
       </div>
     </div>
   );

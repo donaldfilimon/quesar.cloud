@@ -51,13 +51,12 @@ ${purpose}
   return (
     <>
       <PageHero
-        eyebrow="skill-creator"
         title="The same rules this site is written under."
         lede="Browser composer for a SKILL.md preview and this site's integrity rules."
       >
         <HeroStatus status="current" />
       </PageHero>
-      <Section eyebrow="Compose" title="A skill file, in the browser.">
+      <Section title="A skill file, in the browser.">
         <div className="grid gap-4 lg:grid-cols-2">
           <Surface>
             <Label htmlFor="skill-name">Name</Label>
@@ -72,7 +71,7 @@ ${purpose}
             </Label>
             <Textarea
               id="skill-purpose"
-              className="mt-1 bg-bg"
+              className="mt-1 bg-background"
               value={purpose}
               onChange={(event) => setPurpose(event.target.value.slice(0, 280))}
             />
@@ -80,7 +79,7 @@ ${purpose}
           <CodeBlock code={skill} label="SKILL.md" />
         </div>
       </Section>
-      <Section eyebrow="Rules" title="Site integrity rules.">
+      <Section title="Site integrity rules.">
         <IntegrityList rules={integrityRules} />
       </Section>
       <PageClose

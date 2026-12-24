@@ -46,7 +46,7 @@ describe("client homepage", () => {
       "AI should amplify human creativity.",
       "Distinct roles. One inspectable architecture.",
       "Ask the architecture without inventing a model.",
-      "Catalog explorer",
+      "Explore the catalog",
     ])
       expect(html).toContain(text);
     expect(html).toContain('href="/contact"');

@@ -64,12 +64,12 @@ export function PasskeysCard() {
 
   return (
     <Surface>
-      <p className="text-xs text-fg-subtle">Passkeys</p>
-      <p className="mt-2 text-sm text-fg-muted">
+      <p className="text-xs text-muted-foreground">Passkeys</p>
+      <p className="mt-2 text-sm text-muted-foreground">
         Sign in with Face ID, Touch ID, Windows Hello or a security key instead of a password.
       </p>
       {state.kind === "loading" ? (
-        <p className="mt-3 text-sm text-fg-muted">Loading passkeys…</p>
+        <p className="mt-3 text-sm text-muted-foreground">Loading passkeys…</p>
       ) : null}
       {state.kind === "error" ? (
         <p className="mt-3 text-sm text-destructive" role="alert">
@@ -78,14 +78,14 @@ export function PasskeysCard() {
       ) : null}
       {state.kind === "ready" ? (
         state.passkeys.length === 0 ? (
-          <p className="mt-3 text-sm text-fg-muted">No passkeys yet.</p>
+          <p className="mt-3 text-sm text-muted-foreground">No passkeys yet.</p>
         ) : (
           <ul className="mt-3 grid gap-2">
             {state.passkeys.map((key) => (
               <li key={key.id} className="flex items-center justify-between gap-3 text-sm">
                 <span>
                   {key.name || "Passkey"}
-                  <span className="text-fg-subtle">
+                  <span className="text-muted-foreground">
                     {" "}
                     · added {when(key.createdAt)}
                     {key.backedUp ? " · synced" : ""}
@@ -108,7 +108,7 @@ export function PasskeysCard() {
       <Button
         type="button"
         className="mt-4"
-        variant="secondary"
+        variant="outline"
         disabled={busy}
         onClick={() => void add()}
       >

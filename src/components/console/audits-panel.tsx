@@ -102,23 +102,23 @@ export function AuditsPanel() {
   return (
     <div className="grid gap-6">
       <div className="max-w-3xl">
-        <h2 className="text-lg text-fg">Your encrypted audits</h2>
-        <p className="mt-2 text-sm text-fg-muted">
+        <h2 className="text-lg text-foreground">Your encrypted audits</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
           Read, export or delete your live conversation records. Each is sealed with AES-256-GCM and
           expires one year after it was written. Listing, reading, exporting and deleting are all
           recorded in the access log.
         </p>
       </div>
       {error ? (
-        <p role="alert" className="text-sm text-status-partial">
+        <p role="alert" className="text-sm text-warning">
           {error}
         </p>
       ) : null}
       {audits === null && !error ? (
-        <p className="text-sm text-fg-muted">Loading your audits…</p>
+        <p className="text-sm text-muted-foreground">Loading your audits…</p>
       ) : null}
       {audits?.length === 0 ? (
-        <p className="text-sm text-fg-muted">
+        <p className="text-sm text-muted-foreground">
           No durable conversations yet. A chat reply creates one.
         </p>
       ) : null}
@@ -127,13 +127,13 @@ export function AuditsPanel() {
           {audits.map((audit) => (
             <li
               key={audit.id}
-              className="grid gap-3 rounded-lg bg-card p-4 shadow-border sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+              className="grid gap-3 rounded-lg bg-card p-4 ring-1 ring-border sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
             >
               <div className="min-w-0">
-                <p className="font-mono text-xs text-fg">
+                <p className="font-mono text-xs text-foreground">
                   {audit.provider} · {audit.model}
                 </p>
-                <p className="mt-1 text-xs text-fg-subtle">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {when(audit.createdAt)} · expires {day(audit.expiresAt)}
                 </p>
               </div>

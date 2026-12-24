@@ -33,30 +33,32 @@ export function UsagePanel() {
 
   if (error)
     return (
-      <p role="alert" className="text-sm text-status-partial">
+      <p role="alert" className="text-sm text-warning">
         {error}{" "}
         <button type="button" className="underline" onClick={() => void refresh()}>
           Retry
         </button>
       </p>
     );
-  if (!usage) return <p className="text-sm text-fg-muted">Loading usage…</p>;
+  if (!usage) return <p className="text-sm text-muted-foreground">Loading usage…</p>;
   if (usage.groups.length === 0)
     return (
-      <p className="text-sm text-fg-muted">
+      <p className="text-sm text-muted-foreground">
         No audited model replies in the last 30 days. Usage appears here after the first one.
       </p>
     );
   return (
     <div className="grid gap-10">
-      <p className="max-w-3xl text-sm text-fg-muted">
+      <p className="max-w-3xl text-sm text-muted-foreground">
         Your audited model replies from the last 30 days. Requests that failed, and audits you
         deleted, are not counted. Token figures are the provider's own, so this is not a bill.
       </p>
       <div className="overflow-x-auto" role="region" aria-label="Usage by model" tabIndex={0}>
         <table className="w-full min-w-[42rem] text-sm">
-          <caption className="mb-3 text-left font-medium text-fg">By model and place</caption>
-          <thead className="border-b border-border text-fg-muted">
+          <caption className="mb-3 text-left font-medium text-foreground">
+            By model and place
+          </caption>
+          <thead className="border-b border-border text-muted-foreground">
             <tr>
               <th scope="col" className={cell}>
                 Model
@@ -87,7 +89,7 @@ export function UsagePanel() {
                   key={`${group.provider}/${group.model}/${group.surface}`}
                   className="border-b border-border"
                 >
-                  <th scope="row" className={`${cell} font-normal text-fg`}>
+                  <th scope="row" className={`${cell} font-normal text-foreground`}>
                     {group.provider} / {group.model}
                   </th>
                   <td className={cell}>
@@ -96,7 +98,7 @@ export function UsagePanel() {
                   <td className={figure}>
                     {group.exchanges.toLocaleString()}
                     {group.measured > 0 && group.measured < group.exchanges ? (
-                      <span className="block text-xs text-fg-muted">
+                      <span className="block text-xs text-muted-foreground">
                         tokens known for {group.measured.toLocaleString()}
                       </span>
                     ) : null}
@@ -115,8 +117,8 @@ export function UsagePanel() {
         </table>
       </div>
       <table className="w-full max-w-sm text-sm">
-        <caption className="mb-3 text-left font-medium text-fg">By day (UTC)</caption>
-        <thead className="border-b border-border text-fg-muted">
+        <caption className="mb-3 text-left font-medium text-foreground">By day (UTC)</caption>
+        <thead className="border-b border-border text-muted-foreground">
           <tr>
             <th scope="col" className={cell}>
               Day
@@ -129,7 +131,7 @@ export function UsagePanel() {
         <tbody>
           {usage.days.map(({ day, exchanges }) => (
             <tr key={day} className="border-b border-border">
-              <th scope="row" className={`${cell} font-normal text-fg`}>
+              <th scope="row" className={`${cell} font-normal text-foreground`}>
                 {day}
               </th>
               <td className={figure}>{exchanges.toLocaleString()}</td>

@@ -1,5 +1,6 @@
 import { Link, useRouterState } from "@/framework/router";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { ArrowLeft } from "lucide-react";
 import { recoveryForPathname, SUGGESTED_DESTINATIONS } from "@/lib/mlai/not-found";
 
 /**
@@ -14,33 +15,26 @@ export function NotFound() {
 
   return (
     <div className="mx-auto flex min-h-[60dvh] max-w-2xl flex-col justify-center px-4 py-24 text-center sm:px-6">
-      <p className="text-xs text-accent">{recovery.eyebrow}</p>
-      <h1 className="mt-3 font-display text-4xl tracking-tight sm:text-5xl">{recovery.title}</h1>
-      <p className="mt-5 text-base leading-relaxed text-fg-muted sm:text-lg">{recovery.body}</p>
+      <h1 className="text-4xl sm:text-5xl">{recovery.title}</h1>
+      <p className="mt-5 text-base leading-relaxed text-muted-foreground sm:text-lg">
+        {recovery.body}
+      </p>
       <div className="mt-8 flex justify-center">
-        <Link
-          to={recovery.backTo as never}
-          className="inline-flex h-11 items-center gap-2 rounded-md bg-fg px-4 text-sm font-medium text-bg no-underline"
-        >
-          <ArrowLeft className="size-3.5" aria-hidden="true" strokeWidth={1.75} />
-          {recovery.backLabel}
-        </Link>
+        <Button asChild size="lg">
+          <Link to={recovery.backTo as never}>
+            <ArrowLeft data-icon="inline-start" aria-hidden="true" />
+            {recovery.backLabel}
+          </Link>
+        </Button>
       </div>
       <div className="mt-12 border-t border-border pt-8">
-        <p className="text-xs text-fg-subtle">Or jump to</p>
+        <p className="text-xs text-muted-foreground">Or jump to</p>
         <ul className="mt-4 flex flex-wrap justify-center gap-3">
           {SUGGESTED_DESTINATIONS.map((item) => (
             <li key={item.to}>
-              <Link
-                to={item.to}
-                className="group inline-flex h-11 items-center gap-1.5 rounded-full bg-bg-elevated px-4 text-sm text-fg-muted no-underline shadow-border hover:text-fg"
-              >
-                {item.label}
-                <ArrowRight
-                  className="size-3 transition-transform group-hover:translate-x-0.5 motion-reduce:transition-none"
-                  aria-hidden="true"
-                />
-              </Link>
+              <Button asChild variant="outline">
+                <Link to={item.to}>{item.label}</Link>
+              </Button>
             </li>
           ))}
         </ul>

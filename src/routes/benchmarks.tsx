@@ -18,15 +18,13 @@ function BenchmarksPage() {
   return (
     <>
       <PageHero
-        eyebrow="Benchmarks"
         title="No borrowed numbers."
         lede="How WDBX retrieval and agent orchestration are built, with interactive models and source-backed properties. Performance figures stay unpublished until a reproducible harness and methodology exist. Nothing on this page is a vendor comparison."
       />
-      <Section eyebrow="Framing" title="Benchmarks with operating context.">
+      <Section title="Benchmarks with operating context.">
         <CopyGrid items={benchmarkFraming} columns="md:grid-cols-3" />
       </Section>
       <Section
-        eyebrow="Architecture, not adjectives"
         title="What the active WDBX substrate implements."
         lede="Properties verified against the active sibling Rust substrate. These are structural facts, not performance figures."
       >
@@ -36,12 +34,12 @@ function BenchmarksPage() {
           columns={[
             {
               header: "Source-backed property",
-              className: "text-fg-muted",
+              className: "text-muted-foreground",
               cell: (row) => row.property,
             },
             {
               header: "WDBX implementation",
-              className: "font-mono text-xs text-fg",
+              className: "font-mono text-xs text-foreground",
               cell: (row) => row.value,
             },
           ]}
@@ -51,19 +49,19 @@ function BenchmarksPage() {
             <MetricCard key={row.k} k={row.k} v={row.v} />
           ))}
         </div>
-        <p className="mt-8 max-w-2xl text-sm text-fg-muted">
+        <p className="mt-8 max-w-2xl text-sm text-muted-foreground">
           Reproduce on your hardware. Record commit, toolchain, and output. A green web check is not
           GPU evidence.
         </p>
       </Section>
-      <Section eyebrow="Interactive" title="Models you can move.">
+      <Section title="Models you can move.">
         <div className="grid gap-8 lg:grid-cols-2">
           <div>
-            <h3 className="mb-4 font-display text-xl">Parallel retrieval model</h3>
+            <h3 className="mb-4 text-xl">Parallel retrieval model</h3>
             <ShardingLatencyDemo />
           </div>
           <div>
-            <h3 className="mb-4 font-display text-xl">Cosine similarity, felt</h3>
+            <h3 className="mb-4 text-xl">Cosine similarity, felt</h3>
             <CosineSimDemo />
           </div>
         </div>

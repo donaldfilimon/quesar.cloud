@@ -20,19 +20,19 @@ export function ShardingLatencyDemo() {
     <div className="surface p-6">
       <div className="mb-1 flex items-end justify-between">
         <div>
-          <div className="text-4xl font-black text-accent">
+          <div className="text-4xl font-black text-link">
             {L.toFixed(0)}
-            <span className="text-lg text-fg-muted"> ms</span>
+            <span className="text-lg text-muted-foreground"> ms</span>
           </div>
-          <div className="text-xs text-fg-muted">
+          <div className="text-xs text-muted-foreground">
             modeled retrieval latency (illustrative parameters)
           </div>
         </div>
-        <span className="rounded-full border border-border px-2.5 py-0.5 text-xs text-fg-muted">
+        <span className="rounded-full border border-border px-2.5 py-0.5 text-xs text-muted-foreground">
           {n} partitions (modeled)
         </span>
       </div>
-      <div className="my-4 rounded-lg bg-bg-subtle px-3 py-2 font-mono text-xs text-accent">
+      <div className="my-4 rounded-lg bg-muted px-3 py-2 font-mono text-xs text-link">
         L(n) = {alpha} + {betaS}/{n} = {L.toFixed(1)} ms
       </div>
       <input
@@ -58,19 +58,21 @@ export function ShardingLatencyDemo() {
               className="group flex flex-1 flex-col items-center gap-1"
             >
               <div
-                className={`w-full rounded-t-md transition-all ${b === n ? "bg-linear-to-t from-accent to-accent/60" : "bg-border group-hover:bg-border-strong"}`}
+                className={`w-full rounded-t-md transition-all ${b === n ? "bg-linear-to-t from-accent to-accent/60" : "bg-border group-hover:bg-input"}`}
                 style={{ height: `${pct}%` }}
               />
-              <span className={`text-2xs ${b === n ? "text-accent" : "text-fg-subtle"}`}>{b}</span>
+              <span className={`text-xs ${b === n ? "text-link" : "text-muted-foreground"}`}>
+                {b}
+              </span>
             </button>
           );
         })}
       </div>
-      <p className="mt-3 text-xs text-fg-muted">
+      <p className="mt-3 text-xs text-muted-foreground">
         Splitting a scan across more partitions drives latency toward the fixed overhead α — the
         shape of that curve is the point, and the constants are illustrative rather than benchmark
         results.{" "}
-        <strong className="text-fg">
+        <strong className="text-foreground">
           This models how partitioned retrieval scales in general, not a WDBX feature; the active
           cluster RPC source explicitly disclaims sharding.
         </strong>

@@ -10,8 +10,8 @@ const layers = [
     kicker: "Application",
     href: "/abbey",
     body: "Human-facing companion. Personas, claims ledger, local workspace.",
-    edge: "[--edge:var(--abbey)]",
-    glow: "shadow-border-hover",
+    edge: "[--edge:var(--persona-abbey)]",
+    glow: "ring-1 ring-foreground/20",
   },
   {
     id: "abi",
@@ -19,8 +19,8 @@ const layers = [
     kicker: "Compute",
     href: "/abi",
     body: "Reasoning, routing, orchestration. Inspectable context.",
-    edge: "[--edge:var(--abi)]",
-    glow: "shadow-border-hover",
+    edge: "[--edge:var(--persona-aviva)]",
+    glow: "ring-1 ring-foreground/20",
   },
   {
     id: "wdbx",
@@ -28,8 +28,8 @@ const layers = [
     kicker: "Storage",
     href: "/wdbx",
     body: "Episodic substrate. Provenance, not a lookup table.",
-    edge: "[--edge:var(--wdbx)]",
-    glow: "shadow-border-hover",
+    edge: "[--edge:var(--persona-abi)]",
+    glow: "ring-1 ring-foreground/20",
   },
 ] as const;
 
@@ -45,7 +45,7 @@ export function ChipCutaway() {
         className="chip-stack relative mx-auto grid w-full max-w-lg gap-0"
         aria-label="Stack layers"
       >
-        <span className="absolute top-3 bottom-3 left-3 w-px bg-accent/40" aria-hidden="true" />
+        <span className="absolute top-3 bottom-3 left-3 w-px bg-primary/40" aria-hidden="true" />
         {layers.map((layer, index) => {
           const isActive = active === layer.id;
           return (
@@ -56,19 +56,19 @@ export function ChipCutaway() {
               className={cn(
                 "chip-slab accent-edge relative block h-auto w-full rounded-3xl px-6 py-5 text-left",
                 layer.edge,
-                isActive ? layer.glow : "shadow-border",
-                isActive ? "bg-bg-elevated" : "bg-bg-elevated/80",
+                isActive ? layer.glow : "ring-1 ring-border",
+                isActive ? "bg-card" : "bg-card/80",
               )}
               style={{ marginTop: index === 0 ? 0 : -8, zIndex: layers.length - index }}
             >
               <span
-                className="absolute top-1/2 left-[-0.55rem] size-2 -translate-y-1/2 rounded-full bg-accent"
+                className="absolute top-1/2 left-[-0.55rem] size-2 -translate-y-1/2 rounded-full bg-primary"
                 aria-hidden="true"
               />
-              <span className="text-xs text-fg-subtle">
+              <span className="text-xs text-muted-foreground">
                 {String(index + 1).padStart(2, "0")} · {layer.kicker}
               </span>
-              <span className="mt-1 block font-display text-2xl tracking-tight text-fg">
+              <span className="mt-1 block text-2xl tracking-tight text-foreground">
                 {layer.name}
               </span>
             </RadioGroupItem>
@@ -76,12 +76,14 @@ export function ChipCutaway() {
         })}
       </RadioGroup>
       <div>
-        <p className="text-xs text-accent">{selected.kicker}</p>
-        <h3 className="mt-2 font-display text-3xl tracking-tight">{selected.name}</h3>
-        <p className="mt-3 max-w-sm text-sm leading-relaxed text-fg-muted">{selected.body}</p>
+        <p className="text-xs text-link">{selected.kicker}</p>
+        <h3 className="mt-2 text-3xl tracking-tight">{selected.name}</h3>
+        <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted-foreground">
+          {selected.body}
+        </p>
         <Link
           to={selected.href}
-          className="mt-5 inline-flex min-h-11 items-center text-sm font-medium text-accent no-underline hover:underline"
+          className="mt-5 inline-flex min-h-11 items-center text-sm font-medium text-link no-underline hover:underline"
         >
           Open {selected.name}
         </Link>

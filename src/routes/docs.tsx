@@ -32,7 +32,6 @@ function DocsPage() {
   return (
     <RouteFrame>
       <PageHero
-        eyebrow="Docs"
         title="Start with the source. Stay on the site."
         lede="Sidebar, search, and articles are the same corpus. Setup commands are copied from READMEs. A successful gate is evidence for that checkout — not for a hosted product."
       />
@@ -43,18 +42,20 @@ function DocsPage() {
             {docs.map((doc) => (
               <div key={doc.slug} id={doc.slug}>
                 <Surface>
-                  <p className="text-xs text-accent">{doc.group}</p>
-                  <h2 className="mt-2 font-display text-2xl">
+                  <p className="text-xs text-link">{doc.group}</p>
+                  <h2 className="mt-2 text-2xl">
                     <Link
                       to="/docs/$slug"
                       params={{ slug: doc.slug }}
-                      className="text-fg no-underline hover:underline"
+                      className="text-foreground no-underline hover:underline"
                     >
                       {doc.title}
                     </Link>
                   </h2>
-                  <p className="mt-3 max-w-[66ch] text-base leading-7 text-fg">{doc.description}</p>
-                  <p className="mt-3 text-xs text-fg-subtle">
+                  <p className="mt-3 max-w-[66ch] text-base leading-7 text-foreground">
+                    {doc.description}
+                  </p>
+                  <p className="mt-3 text-xs text-muted-foreground">
                     {Math.max(
                       1,
                       Math.round(

@@ -11,29 +11,29 @@ export function ArrChart() {
           <CartesianGrid stroke="var(--border)" vertical={false} />
           <XAxis
             dataKey="year"
-            tick={{ fill: "var(--fg-subtle)", fontSize: 11 }}
+            tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
           />
           <YAxis
-            tick={{ fill: "var(--fg-subtle)", fontSize: 11 }}
+            tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v: number) => `$${v}M`}
             width={44}
           />
           <Tooltip
-            cursor={{ fill: "color-mix(in oklab, var(--accent) 10%, transparent)" }}
+            cursor={{ fill: "color-mix(in oklab, var(--link) 10%, transparent)" }}
             contentStyle={{
-              background: "var(--bg-elevated)",
+              background: "var(--card)",
               border: "1px solid var(--border)",
               borderRadius: 8,
-              color: "var(--fg)",
+              color: "var(--foreground)",
               fontSize: 12,
             }}
             formatter={(value) => [`$${value}M`, "ARR target"]}
           />
-          <Bar dataKey="value" fill="var(--accent)" radius={[6, 6, 0, 0]} maxBarSize={48} />
+          <Bar dataKey="value" fill="var(--link)" radius={[6, 6, 0, 0]} maxBarSize={48} />
         </BarChart>
       </ResponsiveContainer>
     </div>

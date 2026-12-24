@@ -1,4 +1,8 @@
+import { InfoIcon } from "lucide-react";
 import { Link } from "@/framework/router";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 
 /**
  * Shown in the static GitHub Pages build wherever a feature needs the server
@@ -16,15 +20,13 @@ export function ServerOnlyNotice({
 }) {
   if (compact) {
     return (
-      <div
-        className={`rounded-lg border border-border bg-bg-elevated p-4 ${className}`}
-        role="note"
-      >
-        <p className="text-xs text-accent">Static preview</p>
-        <p className="mt-2 text-sm leading-relaxed text-fg-muted">
+      <Alert role="note" className={className}>
+        <InfoIcon />
+        <AlertTitle>Static preview</AlertTitle>
+        <AlertDescription>
           {feature} requires the server deployment, which is not live here.
-        </p>
-      </div>
+        </AlertDescription>
+      </Alert>
     );
   }
 
@@ -33,31 +35,29 @@ export function ServerOnlyNotice({
   // reached through links: on the static host it has nothing to index.
   return (
     <div
-      className={`mx-auto max-w-2xl rounded-lg border border-border bg-bg-elevated p-6 ${className}`}
+      className={`mx-auto my-16 max-w-2xl px-4 sm:my-24 sm:px-6 ${className}`}
       role="note"
       data-server-only-page=""
     >
       <meta name="robots" content="noindex" />
-      <p className="text-xs text-accent">Static preview</p>
-      <h1 className="mt-2 font-display text-2xl tracking-tight">
-        {feature} runs on the server deployment.
-      </h1>
-      <p className="mt-3 text-sm leading-relaxed text-fg-muted">
+      <Badge variant="secondary">Static preview</Badge>
+      <h1 className="mt-4 text-3xl sm:text-4xl">{feature} runs on the server deployment.</h1>
+      <p className="mt-4 text-muted-foreground">
         This copy of quesar.cloud is a static site, so there is no sign-in, database, or model call
         behind it. Sign-in, the console, admin review, profile, workspace connectors and chat need
         the server deployment, which is not live yet. Everything public on this site works as-is.
       </p>
-      <p className="mt-5 flex flex-wrap gap-4 text-sm">
-        <Link to="/" className="text-accent">
-          Home
-        </Link>
-        <Link to="/contact" className="text-accent">
-          Contact
-        </Link>
-        <Link to="/docs" className="text-accent">
-          Docs
-        </Link>
-      </p>
+      <div className="mt-8 flex flex-wrap gap-3">
+        <Button asChild>
+          <Link to="/">Home</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link to="/contact">Contact</Link>
+        </Button>
+        <Button asChild variant="outline">
+          <Link to="/docs">Docs</Link>
+        </Button>
+      </div>
     </div>
   );
 }

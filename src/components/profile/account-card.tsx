@@ -10,7 +10,7 @@ import {
   verificationCopy,
 } from "@/lib/profile";
 
-const kicker = "text-xs text-fg-subtle";
+const kicker = "text-xs text-muted-foreground";
 
 export interface AccountView {
   name: string | null;
@@ -34,20 +34,20 @@ export function AccountCard({ account }: { account: AccountView }) {
           </span>
         )}
         <div className="min-w-0">
-          <p className="truncate text-base text-fg">{account.name ?? "No display name"}</p>
-          <p className="truncate text-sm text-fg-muted">{account.email ?? "—"}</p>
+          <p className="truncate text-base text-foreground">{account.name ?? "No display name"}</p>
+          <p className="truncate text-sm text-muted-foreground">{account.email ?? "—"}</p>
         </div>
       </div>
       <dl className="mt-6 grid gap-4 text-sm">
         <div>
           <dt className={kicker}>Email verification</dt>
-          <dd className="mt-1 text-fg-muted">
+          <dd className="mt-1 text-muted-foreground">
             {verificationCopy(account.emailVerified, account.providers)}
           </dd>
         </div>
         <div>
           <dt className={kicker}>Sign-in methods</dt>
-          <dd className="mt-1 text-fg-muted">
+          <dd className="mt-1 text-muted-foreground">
             {account.providers === null
               ? "Unknown"
               : account.providers.length === 0
@@ -107,7 +107,7 @@ export function NameForm({ initialName, onSave }: { initialName: string; onSave:
           autoComplete="name"
           onChange={(event) => setName(event.target.value)}
         />
-        <p className="text-xs text-fg-subtle">
+        <p className="text-xs text-muted-foreground">
           Up to {DISPLAY_NAME_MAX} characters. Shown in the header and on notes.
         </p>
         <div>
@@ -117,11 +117,7 @@ export function NameForm({ initialName, onSave }: { initialName: string; onSave:
         </div>
         {status ? (
           <p
-            className={
-              status.tone === "error"
-                ? "text-sm text-status-partial"
-                : "text-sm text-status-current"
-            }
+            className={status.tone === "error" ? "text-sm text-warning" : "text-sm text-success"}
             role={status.tone === "error" ? "alert" : "status"}
           >
             {status.text}

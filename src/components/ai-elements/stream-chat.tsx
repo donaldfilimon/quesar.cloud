@@ -156,7 +156,7 @@ export function StreamChat({
 
   if (staticSite) {
     return (
-      <p className="text-sm text-fg-muted">
+      <p className="text-sm text-muted-foreground">
         Live streaming chat runs on the server deployment. This static preview keeps the catalog
         explorer and orientation surfaces only.
       </p>
@@ -185,15 +185,15 @@ export function StreamChat({
       </Conversation>
 
       {busy ? (
-        <div role="status" className="flex items-center gap-3 text-sm text-fg-muted">
+        <div role="status" className="flex items-center gap-3 text-sm text-muted-foreground">
           Writing and sealing the reply…
-          <Button type="button" variant="secondary" size="sm" onClick={() => void stop()}>
+          <Button type="button" variant="outline" size="sm" onClick={() => void stop()}>
             Stop
           </Button>
         </div>
       ) : null}
       {messages.length > CHAT_CONTEXT_MESSAGES ? (
-        <p className="text-xs text-fg-muted">
+        <p className="text-xs text-muted-foreground">
           The model sees the latest {CHAT_CONTEXT_MESSAGES} messages of this conversation.
         </p>
       ) : null}
@@ -212,7 +212,9 @@ export function StreamChat({
           </button>
         </p>
       ) : null}
-      {!ready && disabledReason ? <p className="text-sm text-fg-muted">{disabledReason}</p> : null}
+      {!ready && disabledReason ? (
+        <p className="text-sm text-muted-foreground">{disabledReason}</p>
+      ) : null}
 
       <PromptInput onSubmit={onSubmit}>
         <div className="flex items-start justify-between gap-3">

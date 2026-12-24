@@ -37,7 +37,6 @@ function ArchitecturePage() {
   return (
     <>
       <PageHero
-        eyebrow="Architecture"
         title="From request to record, with every layer named."
         lede="Select a component to see what is current in source versus what is not claimed. Motion on the connectors is a reminder that work flows; it is not a performance graph."
       />
@@ -55,14 +54,12 @@ function ArchitecturePage() {
         />
       </Section>
       <Section
-        eyebrow="Catalog explorer"
         title="Ask the diagram without inventing a model."
         lede="Lexical retrieval over the same architecture nodes. Live streaming desks stay on the signed-in server deployment."
       >
         <CatalogExplorer />
       </Section>
       <Section
-        eyebrow="Reading the diagram"
         title="Input, processing, memory, retrieval, execution, tools, output."
         lede="The layers are a map, not a marketing stack. If a name sounds larger than the implementation, the status label is the correction."
       >

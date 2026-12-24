@@ -29,13 +29,12 @@ function QuesarPage() {
   return (
     <>
       <PageHero
-        eyebrow="Quesar / Model vision"
         title="Research toward a shared model layer."
         lede="Quesar is the model vision for Abbey, Aviva, and the assistant ecosystem. Explore the research direction alongside the source and tools available today."
       >
         <div className="mt-6 flex flex-wrap items-center gap-3">
           <StatusBadge status="partial" />
-          <span className="text-sm text-fg-muted">
+          <span className="text-sm text-muted-foreground">
             Public orientation and a signed-in console are current. A trained Quesar foundation
             model, training results, and hosted assistant sessions remain unqualified here.
           </span>
@@ -43,7 +42,6 @@ function QuesarPage() {
       </PageHero>
 
       <Section
-        eyebrow="What it is"
         title="A system you can place, inspect, and bound."
         lede="Quesar exists because intelligence that forgets you at the end of every session is not a foundation you can build on — and intelligence that requires you to surrender memory to a remote cluster is not a foundation you should have to accept."
       >
@@ -51,7 +49,6 @@ function QuesarPage() {
       </Section>
 
       <Section
-        eyebrow="Name"
         title="Quesar names the model vision. Quasar is the local builder."
         lede="They are not interchangeable. This repository keeps the builder service at sidecars/quasar-service and its screens at /quasar/sites; the website is this app."
       >
@@ -71,7 +68,6 @@ function QuesarPage() {
       </Section>
 
       <Section
-        eyebrow="Quasar v1"
         title="Four parts. Preview means next dev on your machine."
         lede="From the integration README. Unit suite is not a live Anthropic generation."
       >
@@ -106,19 +102,19 @@ function QuesarPage() {
         <div className="mt-6 flex flex-wrap gap-3">
           <Link
             to="/quasar/sites"
-            className="inline-flex h-10 items-center rounded-md bg-fg px-4 text-sm font-medium text-bg no-underline"
+            className="inline-flex h-10 items-center rounded-md bg-foreground px-4 text-sm font-medium text-background no-underline"
           >
             Open your sites
           </Link>
           <Link
             to="/quasar/new"
-            className="inline-flex h-10 items-center rounded-md bg-bg-elevated px-4 text-sm font-medium text-fg no-underline shadow-border"
+            className="inline-flex h-10 items-center rounded-md bg-card px-4 text-sm font-medium text-foreground no-underline ring-1 ring-border"
           >
             New site
           </Link>
           <Link
             to="/quasar/settings"
-            className="inline-flex h-10 items-center rounded-md px-4 text-sm text-fg-muted no-underline hover:text-fg"
+            className="inline-flex h-10 items-center rounded-md px-4 text-sm text-muted-foreground no-underline hover:text-foreground"
           >
             Service settings
           </Link>
@@ -128,7 +124,7 @@ function QuesarPage() {
         </div>
       </Section>
 
-      <Section eyebrow="Surfaces" title="What exists in public source today.">
+      <Section title="What exists in public source today.">
         <DataTable
           rows={quesarSurfaces}
           rowKey={(row) => row.surface}
@@ -137,26 +133,26 @@ function QuesarPage() {
               header: "Surface",
               cell: (row) => <span className="font-medium">{row.surface}</span>,
             },
-            { header: "Role", className: "text-fg-muted", cell: (row) => row.role },
+            { header: "Role", className: "text-muted-foreground", cell: (row) => row.role },
             { header: "Status", cell: (row) => <StatusBadge status={row.status} /> },
           ]}
         />
-        <p className="mt-4 text-sm text-fg-subtle">
+        <p className="mt-4 text-sm text-muted-foreground">
           Builder data and generation requests require a pairing token bound to the service origin.
           Remote service origins require HTTPS. In-browser studio above. Setup notes:{" "}
-          <Link to="/docs/$slug" params={{ slug: "getting-started" }} className="text-accent">
+          <Link to="/docs/$slug" params={{ slug: "getting-started" }} className="text-link">
             getting started
           </Link>
           .
         </p>
       </Section>
 
-      <Section eyebrow="Next" title="Inspect the layers.">
+      <Section title="Inspect the layers.">
         <div className="flex flex-wrap gap-3">
           <Button asChild>
             <Link to="/architecture">Architecture</Link>
           </Button>
-          <Button asChild variant="secondary">
+          <Button asChild variant="outline">
             <Link to="/platform">Platform</Link>
           </Button>
         </div>

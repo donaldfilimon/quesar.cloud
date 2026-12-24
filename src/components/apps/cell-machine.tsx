@@ -87,7 +87,7 @@ export function CellMachine() {
         <Button type="button" size="sm" onClick={() => setChoice(!running)}>
           {running ? "Pause" : "Run"}
         </Button>
-        <Button type="button" size="sm" variant="secondary" onClick={() => setGrid(seed())}>
+        <Button type="button" size="sm" variant="outline" onClick={() => setGrid(seed())}>
           Reseed
         </Button>
         <Button type="button" size="sm" variant="ghost" onClick={() => setGrid(empty())}>
@@ -98,7 +98,7 @@ export function CellMachine() {
         ref={ref}
         width={768}
         height={448}
-        className="h-auto w-full rounded-md bg-bg"
+        className="h-auto w-full rounded-md bg-background"
         onClick={(event) => {
           const rect = event.currentTarget.getBoundingClientRect();
           const x = Math.floor(((event.clientX - rect.left) / rect.width) * COLS);
@@ -110,7 +110,7 @@ export function CellMachine() {
           );
         }}
       />
-      <p className="mt-3 text-xs text-fg-subtle">
+      <p className="mt-3 text-xs text-muted-foreground">
         Founder research. Not a Quesar product. Click a cell to toggle.
       </p>
     </div>

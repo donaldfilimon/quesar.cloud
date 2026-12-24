@@ -35,12 +35,12 @@ export const Route = createFileRoute("/team")({
 function TeamPage() {
   return (
     <RouteFrame>
-      <PageHero eyebrow="Team" title={teamIntro.title} lede={teamIntro.lede} />
+      <PageHero title={teamIntro.title} lede={teamIntro.lede} />
       <Section>
         <ul className="stagger-in grid gap-5 md:grid-cols-2 lg:grid-cols-3">
           {team.map((person) => (
             <li key={person.name}>
-              <Surface hover={Boolean(person.slug)} className="flex h-full flex-col">
+              <Surface className="flex h-full flex-col">
                 {person.slug ? (
                   <Link
                     to="/team/$slug"
@@ -60,12 +60,12 @@ function TeamPage() {
                     className="mb-5 aspect-[3/4]"
                   />
                 )}
-                <h2 className="font-display text-xl">
+                <h2 className="text-xl">
                   {person.slug ? (
                     <Link
                       to="/team/$slug"
                       params={{ slug: person.slug }}
-                      className="text-fg no-underline hover:underline"
+                      className="text-foreground no-underline hover:underline"
                     >
                       {person.name}
                     </Link>
@@ -73,13 +73,13 @@ function TeamPage() {
                     person.name
                   )}
                 </h2>
-                <p className="mt-1 text-xs text-accent">{person.role}</p>
-                <p className="mt-3 text-sm leading-relaxed text-fg-muted">{person.bio}</p>
+                <p className="mt-1 text-xs text-link">{person.role}</p>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{person.bio}</p>
                 {person.slug ? (
                   <Link
                     to="/team/$slug"
                     params={{ slug: person.slug }}
-                    className="group mt-auto inline-flex items-center gap-2 pt-4 text-xs text-fg no-underline hover:text-accent"
+                    className="group mt-auto inline-flex items-center gap-2 pt-4 text-xs text-foreground no-underline hover:text-link"
                   >
                     Read profile
                     <ArrowRight
@@ -93,12 +93,12 @@ function TeamPage() {
           ))}
           <li>
             <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-border p-10 text-center">
-              <span className="flex size-14 items-center justify-center rounded-full bg-bg-elevated shadow-border">
-                <Users className="size-6 text-accent" aria-hidden="true" />
+              <span className="flex size-14 items-center justify-center rounded-full bg-card ring-1 ring-border">
+                <Users className="size-6 text-link" aria-hidden="true" />
               </span>
-              <h2 className="mt-5 font-display text-xl">{teamIntro.join.title}</h2>
-              <p className="mt-2 text-sm text-fg-muted">{teamIntro.join.body}</p>
-              <a href={teamIntro.join.href} className="mt-5 text-xs text-accent">
+              <h2 className="mt-5 text-xl">{teamIntro.join.title}</h2>
+              <p className="mt-2 text-sm text-muted-foreground">{teamIntro.join.body}</p>
+              <a href={teamIntro.join.href} className="mt-5 text-xs text-link">
                 {teamIntro.join.label}
               </a>
             </div>

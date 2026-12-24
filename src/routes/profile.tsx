@@ -62,13 +62,12 @@ function ProfileInner({ user }: { user: AppUser }) {
   return (
     <>
       <PageHero
-        eyebrow="Profile"
         title={account.name ?? account.email ?? "Operator"}
         lede="Your account, the devices signed in to it, and billing. Field notes live under this account; workspace documents stay in this browser."
       />
       <Section>
         {profile === "error" ? (
-          <p className="mb-4 text-sm text-status-partial" role="alert">
+          <p className="mb-4 text-sm text-warning" role="alert">
             Account details could not be loaded. Showing what the session knows.
           </p>
         ) : null}
@@ -79,8 +78,8 @@ function ProfileInner({ user }: { user: AppUser }) {
         <div className="mt-4 grid gap-4 md:grid-cols-2">
           <SessionsPanel />
           <Surface>
-            <p className="text-xs text-fg-subtle">This device</p>
-            <p className="mt-2 text-sm text-fg-muted">
+            <p className="text-xs text-muted-foreground">This device</p>
+            <p className="mt-2 text-sm text-muted-foreground">
               Signed in. Notes are queried with your account id, not a client-supplied one.
             </p>
             <SignOutButton />
@@ -88,10 +87,10 @@ function ProfileInner({ user }: { user: AppUser }) {
           <PasskeysCard />
         </div>
       </Section>
-      <Section eyebrow="Billing" title="Plans">
+      <Section title="Plans">
         <BillingPanel />
       </Section>
-      <Section eyebrow="Account" title="Delete account">
+      <Section title="Delete account">
         <DeleteAccountCard
           email={account.email}
           hasPassword={Boolean(account.providers?.includes("credential"))}
@@ -112,7 +111,7 @@ function SignOutButton() {
     <>
       <Button
         type="button"
-        variant="secondary"
+        variant="outline"
         className="mt-4"
         disabled={signingOut}
         onClick={() => {
@@ -218,7 +217,7 @@ function SessionsPanel() {
         onSignOutEverywhere={() => void signOutEverywhere()}
       />
       {notice ? (
-        <p className="text-sm text-fg-muted" role="status">
+        <p className="text-sm text-muted-foreground" role="status">
           {notice}
         </p>
       ) : null}

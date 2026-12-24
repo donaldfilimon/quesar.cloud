@@ -1,10 +1,10 @@
 import { nav } from "@/lib/site-identity";
 
 export const linkClass =
-  "nav-link rounded-sm px-2.5 py-2 text-sm no-underline transition-[color,background-color] duration-150";
+  "inline-flex h-9 items-center rounded-lg px-3 text-sm no-underline transition-colors hover:bg-muted";
 
 export const mobileTriggerClass =
-  "inline-flex size-11 items-center justify-center rounded-md text-fg lg:hidden";
+  "inline-flex size-11 items-center justify-center rounded-lg text-foreground hover:bg-muted lg:hidden";
 
 export function navActive(to: string, pathname: string) {
   if (to === "/research") {

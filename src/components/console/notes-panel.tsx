@@ -125,13 +125,14 @@ export function NotesPanel({ initialNode }: { initialNode?: string }) {
   return (
     <div>
       {initialNode ? (
-        <p className="mb-6 rounded-lg bg-card px-4 py-3 text-sm text-fg-muted shadow-border">
-          From architecture: this form is attached to <span className="text-fg">{node?.name}</span>.
-          Current versus not claimed is listed beside it.
+        <p className="mb-6 rounded-lg bg-card px-4 py-3 text-sm text-muted-foreground ring-1 ring-border">
+          From architecture: this form is attached to{" "}
+          <span className="text-foreground">{node?.name}</span>. Current versus not claimed is
+          listed beside it.
         </p>
       ) : null}
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(16rem,0.7fr)]">
-        <form onSubmit={onSubmit} className="grid gap-3 rounded-xl bg-card p-5 shadow-border">
+        <form onSubmit={onSubmit} className="grid gap-3 rounded-xl bg-card p-5 ring-1 ring-border">
           <div>
             <Label htmlFor="note-node">Architecture node</Label>
             <Select value={nodeId} onValueChange={setNodeId}>
@@ -161,13 +162,13 @@ export function NotesPanel({ initialNode }: { initialNode?: string }) {
               }}
               placeholder={`What is current on ${node?.name}, and what is not claimed?`}
             />
-            <p className="mt-1 font-mono text-2xs text-fg-subtle">{body.length}/2000</p>
+            <p className="mt-1 font-mono text-xs text-muted-foreground">{body.length}/2000</p>
           </div>
           <Button type="submit" disabled={status === "saving" || body.trim().length === 0}>
             {status === "saving" ? "Saving…" : "Save note"}
           </Button>
           {status === "error" ? (
-            <p className="text-sm text-status-partial" role="alert">
+            <p className="text-sm text-warning" role="alert">
               Could not reach your notes.{" "}
               <button type="button" className="underline" onClick={() => void refresh()}>
                 Retry
@@ -179,19 +180,19 @@ export function NotesPanel({ initialNode }: { initialNode?: string }) {
         {node ? (
           <Surface>
             <div className="flex items-center justify-between gap-3">
-              <p className="text-xs text-accent">{node.name}</p>
+              <p className="text-xs text-link">{node.name}</p>
               <StatusBadge status={node.status} />
             </div>
-            <p className="mt-3 text-sm text-fg-muted">{node.detail}</p>
-            <p className="mt-4 text-xs text-status-current">Current</p>
-            <ul className="mt-1 space-y-1 text-sm text-fg-muted">
+            <p className="mt-3 text-sm text-muted-foreground">{node.detail}</p>
+            <p className="mt-4 text-xs text-success">Current</p>
+            <ul className="mt-1 space-y-1 text-sm text-muted-foreground">
               {node.implemented.map((item) => (
                 <li key={item}>{item}</li>
               ))}
             </ul>
             <Separator />
-            <p className="text-xs text-fg-subtle">Not claimed</p>
-            <ul className="mt-1 space-y-1 text-sm text-fg-muted">
+            <p className="text-xs text-muted-foreground">Not claimed</p>
+            <ul className="mt-1 space-y-1 text-sm text-muted-foreground">
               {node.notClaimed.map((item) => (
                 <li key={item}>{item}</li>
               ))}
@@ -199,7 +200,7 @@ export function NotesPanel({ initialNode }: { initialNode?: string }) {
             <Link
               to="/architecture"
               search={{ node: node.id }}
-              className="mt-4 inline-flex min-h-11 items-center text-sm text-accent"
+              className="mt-4 inline-flex min-h-11 items-center text-sm text-link"
             >
               Open in architecture
             </Link>
@@ -241,10 +242,10 @@ export function NotesPanel({ initialNode }: { initialNode?: string }) {
 
       <ul className="mt-6 space-y-3">
         {status === "loading" ? (
-          <li className="text-sm text-fg-muted">Loading your notes…</li>
+          <li className="text-sm text-muted-foreground">Loading your notes…</li>
         ) : null}
         {visible.length === 0 && status !== "loading" ? (
-          <li className="text-sm text-fg-muted">
+          <li className="text-sm text-muted-foreground">
             {notes.length === 0
               ? "No notes yet. Inspect the architecture, then write what you observed on this node."
               : "No notes match that filter."}
@@ -254,16 +255,16 @@ export function NotesPanel({ initialNode }: { initialNode?: string }) {
           const named = architectureNodes.find((item) => item.id === note.node_id);
           const when = noteWhen(note.created_at);
           return (
-            <li key={note.id} className="rounded-lg bg-card p-4 shadow-border">
+            <li key={note.id} className="rounded-lg bg-card p-4 ring-1 ring-border">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-xs text-accent">{named?.name ?? note.node_id}</p>
-                  {when ? <p className="mt-1 text-xs text-fg-subtle">{when}</p> : null}
+                  <p className="text-xs text-link">{named?.name ?? note.node_id}</p>
+                  {when ? <p className="mt-1 text-xs text-muted-foreground">{when}</p> : null}
                 </div>
                 <div className="flex items-center gap-3">
                   <button
                     type="button"
-                    className="text-xs text-fg-subtle hover:text-fg"
+                    className="text-xs text-muted-foreground hover:text-foreground"
                     onClick={() => {
                       void navigator.clipboard.writeText(note.body).then(
                         () => toast.success("Copied."),
@@ -275,7 +276,10 @@ export function NotesPanel({ initialNode }: { initialNode?: string }) {
                   </button>
                   <AlertDialog>
                     <AlertDialogTrigger asChild>
-                      <button type="button" className="text-xs text-fg-subtle hover:text-fg">
+                      <button
+                        type="button"
+                        className="text-xs text-muted-foreground hover:text-foreground"
+                      >
                         Delete
                       </button>
                     </AlertDialogTrigger>
@@ -296,7 +300,7 @@ export function NotesPanel({ initialNode }: { initialNode?: string }) {
                   </AlertDialog>
                 </div>
               </div>
-              <p className="mt-3 whitespace-pre-wrap text-sm text-fg-muted">{note.body}</p>
+              <p className="mt-3 whitespace-pre-wrap text-sm text-muted-foreground">{note.body}</p>
             </li>
           );
         })}

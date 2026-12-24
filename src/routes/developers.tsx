@@ -29,7 +29,6 @@ function DevelopersPage() {
   return (
     <>
       <PageHero
-        eyebrow="Source"
         title="The public tree is the documentation."
         lede="Live GitHub metadata and README excerpts from donaldfilimon when GitHub answers. Architecture diagrams, setup, and verification gates. There is no fabricated SDK. Where an API exists, it is in the source. Where it does not, it is marked planned."
       >
@@ -37,20 +36,20 @@ function DevelopersPage() {
       </PageHero>
       <JourneyRail current="developers" />
 
-      <Section eyebrow="Readmes" title="First paragraphs, pulled from GitHub when it answers.">
+      <Section title="First paragraphs, pulled from GitHub when it answers.">
         <SourcePanel />
       </Section>
 
-      <Section eyebrow="Repositories" title="Catalog, live stars, and recent public activity.">
+      <Section title="Catalog, live stars, and recent public activity.">
         <RepoList />
       </Section>
 
-      <Section eyebrow="Local development" title="Check each source tree on its own terms.">
+      <Section title="Check each source tree on its own terms.">
         <div className="grid gap-4 lg:grid-cols-2">
           {setups.map((item) => (
             <Surface key={item.title}>
-              <h3 className="font-display text-xl">{item.title}</h3>
-              <p className="mt-2 text-sm text-fg-muted">{item.body}</p>
+              <h3 className="text-xl">{item.title}</h3>
+              <p className="mt-2 text-sm text-muted-foreground">{item.body}</p>
               {item.code ? (
                 <div className="mt-4">
                   <CodeBlock code={item.code} label={item.title} />
@@ -58,7 +57,7 @@ function DevelopersPage() {
               ) : null}
               <Link
                 to={item.href as never}
-                className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-accent"
+                className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-link"
               >
                 Read details
               </Link>
@@ -67,10 +66,7 @@ function DevelopersPage() {
         </div>
       </Section>
 
-      <Section
-        eyebrow="API direction"
-        title="What you can call today vs. what is not a product yet."
-      >
+      <Section title="What you can call today vs. what is not a product yet.">
         <CopyGrid
           items={[
             {
@@ -85,8 +81,8 @@ function DevelopersPage() {
         />
       </Section>
 
-      <Section eyebrow="Integrity skill" title="The same rules this site is written under.">
-        <p className="max-w-2xl text-sm leading-relaxed text-fg-muted">
+      <Section title="The same rules this site is written under.">
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           This site uses integrity rules for Apple framing, provenance, named repository licensing,
           and toolchain facts. Figures require a named source artifact and the appropriate measured,
           reported, or target tag. Repository toolchain claims follow the source README. The skill

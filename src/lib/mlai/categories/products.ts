@@ -255,7 +255,7 @@ const featureSections: Partial<Record<string, Products[number]["sections"]>> = {
         {
           title: "Test it before you trust it",
           description:
-            "Compare it with the base model on examples held back from training. Each result is shown beside a simple rule, including when the model does no better.",
+            "Compare it with the base model on examples held back from training. For single-task datasets and small models, a simple rule is scored too, and the result says when the model does no better.",
         },
         {
           title: "Use it on your own machine",

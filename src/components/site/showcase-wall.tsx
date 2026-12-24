@@ -14,8 +14,8 @@ export function ShowcaseWall() {
       <dl className="surface grid grid-cols-3 divide-x divide-border overflow-hidden">
         {showcaseProgram.map((row) => (
           <div key={row.k} className="px-4 py-3">
-            <dt className="text-xs text-fg-subtle">{row.k}</dt>
-            <dd className="mt-1 font-mono text-sm text-fg">{row.v}</dd>
+            <dt className="text-xs text-muted-foreground">{row.k}</dt>
+            <dd className="mt-1 font-mono text-sm text-foreground">{row.v}</dd>
           </div>
         ))}
       </dl>
@@ -29,10 +29,10 @@ export function ShowcaseWall() {
                 className="surface surface-hover group flex h-full flex-col overflow-hidden no-underline"
               >
                 <div className="flex items-center justify-between border-b border-border px-5 py-2.5">
-                  <span className="text-xs text-fg-subtle">Reel {reel.reel}</span>
+                  <span className="text-xs text-muted-foreground">Reel {reel.reel}</span>
                   <span aria-hidden="true" className="flex gap-1.5">
                     {[0, 1, 2, 3].map((d) => (
-                      <span key={d} className="h-1.5 w-2.5 rounded-[2px] bg-fg/12" />
+                      <span key={d} className="h-1.5 w-2.5 rounded-[2px] bg-foreground/12" />
                     ))}
                   </span>
                 </div>
@@ -49,11 +49,11 @@ export function ShowcaseWall() {
                 </div>
                 <div className="flex flex-1 flex-col gap-3 p-5">
                   <div className="flex flex-wrap items-baseline justify-between gap-2">
-                    <h2 className="font-display text-2xl tracking-tight text-fg">{reel.title}</h2>
-                    <span className="text-xs text-fg-subtle">{reel.duration}</span>
+                    <h2 className="text-2xl tracking-tight text-foreground">{reel.title}</h2>
+                    <span className="text-xs text-muted-foreground">{reel.duration}</span>
                   </div>
-                  <p className="text-sm leading-relaxed text-fg-muted">{reel.body}</p>
-                  <span className="mt-auto inline-flex items-center gap-2 pt-3 text-xs text-accent">
+                  <p className="text-sm leading-relaxed text-muted-foreground">{reel.body}</p>
+                  <span className="mt-auto inline-flex items-center gap-2 pt-3 text-xs text-link">
                     Enter room
                     <Play
                       className="size-3 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
@@ -68,15 +68,13 @@ export function ShowcaseWall() {
         <li>
           <div className="surface flex h-full flex-col overflow-hidden">
             <div className="flex items-center justify-between border-b border-border px-5 py-2.5">
-              <span className="text-xs text-accent">Voice system</span>
-              <Mic className="size-3.5 text-accent" aria-hidden="true" />
+              <span className="text-xs text-link">Voice system</span>
+              <Mic className="size-3.5 text-link" aria-hidden="true" />
             </div>
             <div className="flex flex-1 flex-col gap-3 p-5">
-              <h2 className="font-display text-2xl tracking-tight text-fg">
-                {showcaseVoice.title}
-              </h2>
-              <p className="text-sm leading-relaxed text-fg-muted">{showcaseVoice.body}</p>
-              <p className="mt-auto border-t border-border pt-4 font-mono text-2xs leading-relaxed text-fg-subtle">
+              <h2 className="text-2xl tracking-tight text-foreground">{showcaseVoice.title}</h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">{showcaseVoice.body}</p>
+              <p className="mt-auto border-t border-border pt-4 font-mono text-xs leading-relaxed text-muted-foreground">
                 {showcaseVoice.keys}
               </p>
             </div>

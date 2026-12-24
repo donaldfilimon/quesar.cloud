@@ -1,57 +1,29 @@
 import { Link } from "@/framework/router";
 import type { ReactNode } from "react";
-import { Eyebrow } from "@/components/site/lab";
+import { InfoIcon, TriangleAlertIcon } from "lucide-react";
+import { AppFrame } from "@/components/app/app-frame";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
+import { Spinner } from "@/components/ui/spinner";
 import { Button } from "@/components/ui/button";
 import type { SiteStatus } from "@/lib/quasar";
-import { cn } from "@/lib/utils";
-import { START_COMMANDS, errorText, useServiceOrigin } from "./util";
-
-const navItems = [
-  { to: "/quasar/sites", label: "Sites" },
-  { to: "/quasar/new", label: "New site" },
-  { to: "/quasar/settings", label: "Settings" },
-] as const;
+import { START_COMMANDS, errorText } from "./util";
 
 export function QuasarFrame({
-  eyebrow,
   title,
   lede,
+  actions,
   children,
 }: {
-  eyebrow: string;
   title: string;
   lede: string;
+  actions?: ReactNode;
   children: ReactNode;
 }) {
-  const origin = useServiceOrigin();
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6 sm:py-14">
-      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-6">
-        <div className="max-w-3xl">
-          <Eyebrow>{eyebrow}</Eyebrow>
-          <h1 className="mt-3 font-display text-3xl leading-tight tracking-tight text-fg sm:text-4xl">
-            {title}
-          </h1>
-          <p className="mt-3 max-w-[66ch] text-base leading-7 text-fg-muted">{lede}</p>
-        </div>
-        <nav aria-label="Quasar" className="flex flex-wrap gap-1">
-          {navItems.map((item) => (
-            <Link
-              key={item.to}
-              to={item.to}
-              className="rounded-md px-3 py-2 text-sm text-fg-muted no-underline hover:bg-muted hover:text-fg"
-              activeProps={{ className: "bg-muted text-fg", "aria-current": "page" }}
-            >
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-      </div>
-      <p className="mt-3 text-xs text-fg-subtle">
-        Service <span className="normal-case">{origin ?? "…"}</span> · reached from this browser
-      </p>
-      <div className="mt-8">{children}</div>
-    </div>
+    <AppFrame title={title} lede={lede} actions={actions}>
+      {children}
+    </AppFrame>
   );
 }
 
@@ -66,28 +38,23 @@ export function Notice({
   children: ReactNode;
   className?: string;
 }) {
-  const edge =
-    tone === "error"
-      ? "[--edge:var(--destructive)]"
-      : tone === "warn"
-        ? "[--edge:var(--warn)]"
-        : "[--edge:var(--accent)]";
-  const label =
-    tone === "error" ? "text-destructive" : tone === "warn" ? "text-warn" : "text-accent";
+  const Icon = tone === "neutral" ? InfoIcon : TriangleAlertIcon;
   return (
-    <aside
-      role={tone === "error" ? "alert" : undefined}
-      className={cn("surface accent-edge p-5", edge, className)}
+    <Alert
+      role={tone === "error" ? "alert" : "note"}
+      variant={tone === "error" ? "destructive" : "default"}
+      className={className}
     >
-      <p className={cn("text-xs", label)}>{title}</p>
-      <div className="mt-2 space-y-2 text-sm leading-relaxed text-fg-muted">{children}</div>
-    </aside>
+      <Icon className={tone === "warn" ? "text-warning" : undefined} />
+      <AlertTitle>{title}</AlertTitle>
+      <AlertDescription className="flex flex-col items-start gap-3">{children}</AlertDescription>
+    </Alert>
   );
 }
 
 function Command({ children }: { children: string }) {
   return (
-    <code className="block overflow-x-auto rounded-md bg-bg-subtle px-3 py-2 font-mono text-xs text-fg shadow-border">
+    <code className="block max-w-full overflow-x-auto rounded-lg bg-muted px-3 py-2 font-mono text-sm text-foreground">
       {children}
     </code>
   );
@@ -107,7 +74,7 @@ export function ServiceUnreachable({
     <Notice tone="warn" title="Service not reachable">
       <p>
         This browser could not reach the Quasar service at{" "}
-        <span className="font-mono text-fg">{origin ?? "the configured origin"}</span> (
+        <span className="font-mono text-foreground">{origin ?? "the configured origin"}</span> (
         {errorText(error)}). Nothing below is cached or simulated: with no service there are no
         sites to show.
       </p>
@@ -122,13 +89,13 @@ export function ServiceUnreachable({
       <p>
         If it runs on another machine, configure its HTTPS endpoint and allowed browser origins,
         then save its origin and pairing token in{" "}
-        <Link to="/quasar/settings" className="text-accent">
+        <Link to="/quasar/settings" className="text-link">
           Settings
         </Link>
         .
       </p>
       {onRetry ? (
-        <Button type="button" variant="secondary" size="sm" onClick={onRetry}>
+        <Button type="button" variant="outline" size="sm" onClick={onRetry}>
           Try again
         </Button>
       ) : null}
@@ -156,24 +123,16 @@ export function SecurityNote() {
 }
 
 const statusTone: Record<SiteStatus, string> = {
-  idle: "text-status-current",
-  generating: "text-status-partial",
+  idle: "text-success",
+  generating: "text-warning",
   error: "text-destructive",
 };
 
 export function SiteStatusBadge({ status }: { status: SiteStatus }) {
   return (
-    <span
-      className={cn("inline-flex items-center gap-1.5 text-xs font-medium", statusTone[status])}
-    >
-      <span
-        aria-hidden="true"
-        className={cn(
-          "size-1.5 rounded-full bg-current",
-          status === "generating" && "motion-safe:animate-pulse",
-        )}
-      />
+    <Badge variant="outline" className={statusTone[status]}>
+      {status === "generating" ? <Spinner /> : null}
       {status}
-    </span>
+    </Badge>
   );
 }

@@ -184,7 +184,6 @@ function ContactPage() {
   return (
     <>
       <PageHero
-        eyebrow="Contact"
         title="Discuss your project."
         lede={
           staticSite
@@ -207,7 +206,7 @@ function ContactPage() {
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   autoComplete="name"
-                  className="mt-1 bg-bg"
+                  className="mt-1 bg-background"
                 />
               </div>
               <div>
@@ -221,7 +220,7 @@ function ContactPage() {
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                   autoComplete="email"
-                  className="mt-1 bg-bg"
+                  className="mt-1 bg-background"
                 />
               </div>
             </div>
@@ -233,9 +232,9 @@ function ContactPage() {
                 value={selectedService}
                 maxLength={120}
                 onChange={(event) => setSelectedService(event.target.value)}
-                className="mt-1 bg-bg"
+                className="mt-1 bg-background"
               />
-              <p className="mt-2 text-sm text-fg-muted">
+              <p className="mt-2 text-sm text-muted-foreground">
                 Edit this context to describe the scope you need. It is included with your message.
               </p>
             </div>
@@ -268,7 +267,7 @@ function ContactPage() {
                   setMessage(event.target.value.slice(0, INQUIRY_LIMITS.messageMax))
                 }
                 rows={7}
-                className="mt-1 bg-bg"
+                className="mt-1 bg-background"
               />
             </div>
             {needsToken ? (
@@ -281,7 +280,7 @@ function ContactPage() {
                   onLoadError={onTurnstileError}
                 />
                 {turnstileFailed ? (
-                  <p role="alert" className="mt-2 text-sm text-fg-muted">
+                  <p role="alert" className="mt-2 text-sm text-muted-foreground">
                     The bot check could not load. Allow challenges.cloudflare.com, then reload the
                     page.
                   </p>
@@ -289,13 +288,13 @@ function ContactPage() {
               </div>
             ) : null}
             {typeof turnstile === "object" && turnstile.state === "misconfigured" ? (
-              <p role="alert" className="mt-4 text-sm text-fg-muted">
+              <p role="alert" className="mt-4 text-sm text-muted-foreground">
                 Bot verification is misconfigured on this site, so inquiries cannot be sent right
                 now.
               </p>
             ) : null}
             {turnstile === "unreachable" ? (
-              <p role="alert" className="mt-4 text-sm text-fg-muted">
+              <p role="alert" className="mt-4 text-sm text-muted-foreground">
                 The server is unreachable, so inquiries cannot be sent right now. Reload to retry.
               </p>
             ) : null}
@@ -312,12 +311,12 @@ function ContactPage() {
                     : "Send inquiry"}
               </Button>
               {status === "done" ? (
-                <p role="status" className="text-sm text-fg-muted">
+                <p role="status" className="text-sm text-muted-foreground">
                   {contactOutcomeMessage(staticSite ? "draft" : "accepted", receiptPersisted)}
                 </p>
               ) : null}
               {status === "error" && error ? (
-                <p role="alert" className="text-sm text-fg-muted">
+                <p role="alert" className="text-sm text-muted-foreground">
                   {error}
                 </p>
               ) : null}
@@ -325,37 +324,39 @@ function ContactPage() {
           </form>
           <div>
             <Surface>
-              <h2 className="font-display text-2xl">Direct paths</h2>
+              <h2 className="text-2xl">Direct paths</h2>
               <ul className="mt-4 space-y-3 text-sm">
                 <li>
-                  <a href={`mailto:${site.contact.email}`} className="break-words text-accent">
+                  <a href={`mailto:${site.contact.email}`} className="break-words text-link">
                     {site.contact.email}
                   </a>
                 </li>
                 <li>
-                  <a href={`tel:${site.contact.phoneInternational}`} className="text-accent">
+                  <a href={`tel:${site.contact.phoneInternational}`} className="text-link">
                     {site.contact.phone}
                   </a>
                 </li>
                 <li>
-                  <Link to="/services" className="text-accent">
+                  <Link to="/services" className="text-link">
                     Services
                   </Link>
-                  <p className="text-fg-muted">Audit, design, build, harden — engagement first.</p>
+                  <p className="text-muted-foreground">
+                    Audit, design, build, harden — engagement first.
+                  </p>
                 </li>
                 <li>
-                  <Link to="/source" className="text-accent">
+                  <Link to="/source" className="text-link">
                     Source catalog
                   </Link>
-                  <p className="text-fg-muted">
+                  <p className="text-muted-foreground">
                     Selected repositories and source references, described on this site.
                   </p>
                 </li>
                 <li>
-                  <Link to="/apps" className="text-accent">
+                  <Link to="/apps" className="text-link">
                     Apps
                   </Link>
-                  <p className="text-fg-muted">
+                  <p className="text-muted-foreground">
                     Preview app surfaces and inspect their setup requirements.
                   </p>
                 </li>
@@ -365,11 +366,13 @@ function ContactPage() {
               <ul className="mt-4 space-y-3">
                 {saved.slice(0, 5).map((item) => (
                   <li key={item.id} className="surface p-4">
-                    <p className="font-mono text-2xs text-fg-subtle">
+                    <p className="font-mono text-xs text-muted-foreground">
                       {receiptLabel(item.delivery)} · {item.topic} ·{" "}
                       {new Date(item.created).toISOString().slice(0, 10)}
                     </p>
-                    <p className="mt-2 line-clamp-3 text-sm text-fg-muted">{item.message}</p>
+                    <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">
+                      {item.message}
+                    </p>
                   </li>
                 ))}
               </ul>

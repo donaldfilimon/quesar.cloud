@@ -28,7 +28,7 @@ export const Route = createFileRoute("/abbey-app")({
 function AbbeyAppPage() {
   return (
     <RouteFrame>
-      <PageHero eyebrow={abbeyBeta.name} title={abbeyApp.title} lede={abbeyApp.lede}>
+      <PageHero title={abbeyApp.title} lede={abbeyApp.lede}>
         <HeroStatus status="development" note={abbeyBeta.release} />
         <div className="mt-8">
           <AbbeyBetaButton size="lg" />
@@ -41,15 +41,15 @@ function AbbeyAppPage() {
             <AppShot
               shot={abbeyShots.iphoneToday}
               eager
-              className="mx-auto h-auto w-full max-w-56 rounded-3xl shadow-border"
+              className="mx-auto h-auto w-full max-w-56 rounded-3xl ring-1 ring-border"
             />
           </div>
-          <figcaption className="mt-4 text-sm text-fg-subtle">
+          <figcaption className="mt-4 text-sm text-muted-foreground">
             Screenshots of the app in development, December 24, 2026. The beta may look different.
           </figcaption>
         </figure>
       </Section>
-      <Section eyebrow="What it does" title="Talk, remember, make.">
+      <Section title="Talk, remember, make.">
         <CopyGrid items={abbeyApp.features} columns="sm:grid-cols-2 lg:grid-cols-3" />
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           {abbeyApp.shots.map((shot) => (
@@ -58,34 +58,32 @@ function AbbeyAppPage() {
         </div>
       </Section>
       <Section
-        eyebrow="What answers you"
         title="You choose the model."
-        lede="Each chat shows which one is answering. Only the on-device choices keep your messages on your device."
+        lede="Each chat shows which one is answering. Only the on-device choices keep your messages on your device. If you ask for a web search, the search words are sent out."
       >
         <CopyGrid items={abbeyApp.models} />
       </Section>
       <Section
-        eyebrow="Privacy"
         title="No Abbey account."
-        lede="We collect nothing through the app. Your chats stay on your device, in your own iCloud if you turn sync on, and with whichever model service you choose."
+        lede="We collect nothing through the app. Your chats stay on your device, in your own iCloud unless you turn sync off, and with whichever model service you choose."
       >
         <div className="grid max-w-xl grid-cols-2 gap-6">
           {abbeyApp.phoneShots.map((shot) => (
             <AppShot
               key={shot.src}
               shot={shot}
-              className="h-auto w-full rounded-3xl shadow-border"
+              className="h-auto w-full rounded-3xl ring-1 ring-border"
             />
           ))}
         </div>
       </Section>
-      <Section id="join" eyebrow="Join the beta" title="Four steps to try it.">
+      <Section id="join" title="Four steps to try it.">
         <StepList steps={abbeyApp.join} />
         <div className="mt-8">
           <AbbeyBetaButton size="lg" />
         </div>
       </Section>
-      <Section eyebrow="Before you install" title="What to know first.">
+      <Section title="What to know first.">
         <BulletSurface items={abbeyApp.limits} />
       </Section>
       <PageClose

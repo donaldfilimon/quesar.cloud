@@ -18,7 +18,6 @@ function GetStartedPage() {
   return (
     <>
       <PageHero
-        eyebrow="Get started"
         title="What would you like to do?"
         lede="Read first, try a browser preview, or run the software from source. Choose a path to see what is available and what you need. The linked pages explain each surface; repository READMEs are the setup authority."
       />
@@ -31,13 +30,15 @@ function GetStartedPage() {
               className="grid scroll-mt-32 gap-6 border-t border-border pt-8 lg:grid-cols-[1fr_2fr]"
             >
               <div>
-                <h2 className="font-display text-3xl tracking-tight">{journey.title}</h2>
-                <p className="mt-3 text-sm text-accent">{journey.availability}</p>
+                <h2 className="text-3xl tracking-tight">{journey.title}</h2>
+                <p className="mt-3 text-sm text-link">{journey.availability}</p>
               </div>
               <div className="max-w-2xl">
-                <p className="text-lg leading-relaxed text-fg">{journey.description}</p>
-                <h3 className="mt-5 font-medium text-fg">Before you start</h3>
-                <p className="mt-2 leading-relaxed text-fg-muted">{journey.prerequisites}</p>
+                <p className="text-lg leading-relaxed text-foreground">{journey.description}</p>
+                <h3 className="mt-5 font-medium text-foreground">Before you start</h3>
+                <p className="mt-2 leading-relaxed text-muted-foreground">
+                  {journey.prerequisites}
+                </p>
                 <Button asChild className="mt-6">
                   <AppLink to={journey.href}>{journey.label}</AppLink>
                 </Button>
@@ -45,9 +46,9 @@ function GetStartedPage() {
             </article>
           ))}
         </div>
-        <p className="mt-14 text-sm text-fg-muted">
+        <p className="mt-14 text-sm text-muted-foreground">
           Looking for the whole product family?{" "}
-          <Link to="/products" className="text-accent">
+          <Link to="/products" className="text-link">
             Compare products
           </Link>
           .

@@ -84,9 +84,9 @@ export function AgentsPanel({ index }: { index: StudioIndex }) {
           )}
         </Field>
         <fieldset className="grid gap-2">
-          <legend className="mb-2 text-sm text-fg-muted">Tools</legend>
+          <legend className="mb-2 text-sm text-muted-foreground">Tools</legend>
           {AGENT_TOOL_IDS.map((tool) => (
-            <label key={tool} className="flex items-center gap-3 text-sm text-fg">
+            <label key={tool} className="flex items-center gap-3 text-sm text-foreground">
               <input
                 type="checkbox"
                 className="size-5 accent-primary"
@@ -103,14 +103,14 @@ export function AgentsPanel({ index }: { index: StudioIndex }) {
               {AGENT_TOOLS[tool]}
             </label>
           ))}
-          <p className="text-xs text-fg-muted">
+          <p className="text-xs text-muted-foreground">
             An agent cannot read your conversations, notes, artifacts or connected accounts.
           </p>
         </fieldset>
       </StudioFrame>
       {saved ? (
         <section aria-label={`Chat with ${saved.content.title}`} className="grid gap-4">
-          <h2 className="text-lg text-fg">Chat with {saved.content.title}</h2>
+          <h2 className="text-lg text-foreground">Chat with {saved.content.title}</h2>
           <AiConsentPanel consent={consent} busy={false} />
           <StreamChat
             key={chatKey}

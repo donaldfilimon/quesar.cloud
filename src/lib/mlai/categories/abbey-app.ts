@@ -124,15 +124,15 @@ export const abbeyAppPrivacy = [
   },
   {
     title: "Web search and downloads",
-    body: "When you ask Abbey to look something up, or turn on Web Search, the search words go to a search service, even if the model runs on your device. That is Wikipedia unless you choose another. Sites that Abbey opens see your device's internet address. If you download a model or a voice, it comes from Hugging Face.",
+    body: "When you ask Abbey to look something up, or turn on Web Search, the search words go to a search service, even if the model runs on your device. That is Wikipedia unless you choose another. Claude does its own searching. Deep Search asks several services at once, at first Wikipedia and OpenAlex, and you can choose which. Sites that Abbey opens see your device's internet address. If you download a model or a voice into the app, it comes from Hugging Face.",
   },
   {
     title: "Asking first",
-    body: "Abbey asks before the first message to each outside model service, and again if its address changes. It doesn't ask this for a model server on your own network, or for another of your devices, which you pair first. The app's Privacy page lists each service that may receive your messages, and you can turn each one off there. Turning one off doesn't delete what it already has.",
+    body: "Abbey asks before the first message to each outside model service, and again if its address changes. It doesn't ask this for a model server on your own network, or for another of your devices, which you pair or allow first. A relay passes your message on to Anthropic, and another device may pass it to a server it uses. A connector you turn on in a chat receives what the model asks of it. The app's Privacy page lists each service that may receive your messages, and you can turn each one off there. Turning one off doesn't delete what it already has.",
   },
   {
     title: "Voice, calendar and photos",
-    body: "Your voice is turned into text on your device. Your calendar never leaves it. Abbey asks before it uses the microphone, camera, calendar or photos, and nothing in your files or photos changes until you approve it.",
+    body: "Your voice is turned into text on your device. Your calendar never leaves it. Abbey asks before it uses the microphone, camera, calendar or photos. Nothing in Photos, or in the folders you add in Files & Photos, changes until you approve it. On a Mac, the Code page can change a project's files without asking each time if you choose Accept Edits.",
   },
   {
     title: "Sign in with Apple",
@@ -140,7 +140,7 @@ export const abbeyAppPrivacy = [
   },
   {
     title: "Problem reports and TestFlight",
-    body: "Report a Problem opens an email that you can read and change; nothing is sent until you send it. When you write to us, we receive what you send. If you test the beta, Apple collects crash logs, usage information and feedback through TestFlight and shares them with us, under Apple's terms.",
+    body: "Report a Problem opens an email that you can read and change; nothing is sent until you send it. When you write to us, we receive what you send. If you test the beta, Apple collects crash logs, usage information, feedback, and personal information such as your name and email address through TestFlight, and shares them with us under Apple's terms. If you join by the public link, we don't see your name or email address unless you give them to us.",
   },
   {
     title: "Deleting and exporting",

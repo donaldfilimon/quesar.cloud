@@ -19,14 +19,14 @@ export function ProfilePhoto({
     .join("");
 
   return (
-    <div className={cn("relative overflow-hidden rounded-2xl shadow-border", className)}>
+    <div className={cn("relative overflow-hidden rounded-2xl ring-1 ring-border", className)}>
       {failed ? (
         <div
-          className="flex h-full w-full items-center justify-center bg-bg-elevated"
+          className="flex h-full w-full items-center justify-center bg-card"
           role="img"
           aria-label={name}
         >
-          <span className="font-display text-4xl text-fg-muted">{initials}</span>
+          <span className="text-4xl text-muted-foreground">{initials}</span>
         </div>
       ) : (
         <img

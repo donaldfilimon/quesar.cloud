@@ -15,7 +15,6 @@ function CompanionPage() {
   return (
     <>
       <PageHero
-        eyebrow="Companion"
         title="Explore a companion interface."
         lede="A browser illustration of companion concepts. For the native app on iPhone, iPad and Mac, see Abbey AI, in open TestFlight beta."
       >
@@ -39,13 +38,13 @@ function CompanionPage() {
           ]}
           columns="md:grid-cols-3"
         />
-        <div className="mt-8 overflow-hidden rounded-[24px] bg-bg-elevated p-6 shadow-border">
-          <p className="text-xs text-accent">Window</p>
+        <div className="mt-8 overflow-hidden rounded-[24px] bg-card p-6 ring-1 ring-border">
+          <p className="text-xs text-link">Window</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-[8rem_1fr]">
-            <div className="rounded-lg bg-bg p-3 font-mono text-2xs text-fg-subtle">
+            <div className="rounded-lg bg-background p-3 font-mono text-xs text-muted-foreground">
               Threads · Claims · Memory
             </div>
-            <div className="rounded-lg bg-bg p-4 text-sm text-fg-muted">
+            <div className="rounded-lg bg-background p-4 text-sm text-muted-foreground">
               Browser illustration of companion chrome: threads, claims, and memory.
             </div>
           </div>

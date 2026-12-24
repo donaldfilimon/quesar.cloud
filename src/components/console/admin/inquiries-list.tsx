@@ -43,46 +43,52 @@ export function InquiriesList() {
   return (
     <div className="grid gap-4">
       {error ? (
-        <p role="alert" className="text-sm text-status-partial">
+        <p role="alert" className="text-sm text-warning">
           {error}
         </p>
       ) : null}
-      {rows === null && !error ? <p className="text-sm text-fg-muted">Loading inquiries…</p> : null}
+      {rows === null && !error ? (
+        <p className="text-sm text-muted-foreground">Loading inquiries…</p>
+      ) : null}
       {rows?.length === 0 ? (
-        <p className="text-sm text-fg-muted">No inquiries on this page.</p>
+        <p className="text-sm text-muted-foreground">No inquiries on this page.</p>
       ) : null}
       {rows && rows.length > 0 ? (
         <ul className="grid gap-3">
           {rows.map((row) => (
-            <li key={row.id} className="rounded-lg bg-card p-4 shadow-border">
+            <li key={row.id} className="rounded-lg bg-card p-4 ring-1 ring-border">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <p className="text-sm text-fg">
+                <p className="text-sm text-foreground">
                   {row.name}{" "}
-                  <a className="text-accent" href={`mailto:${row.email}`}>
+                  <a className="text-link" href={`mailto:${row.email}`}>
                     {row.email}
                   </a>
                 </p>
-                <p className="text-xs text-fg-subtle">{when(row.createdAt)}</p>
+                <p className="text-xs text-muted-foreground">{when(row.createdAt)}</p>
               </div>
               {row.company || row.projectType ? (
-                <p className="mt-1 text-xs text-fg-subtle">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {[row.company, row.projectType].filter(Boolean).join(" · ")}
                 </p>
               ) : null}
-              <p className="mt-3 whitespace-pre-wrap text-sm text-fg-muted">{row.message}</p>
+              <p className="mt-3 whitespace-pre-wrap text-sm text-muted-foreground">
+                {row.message}
+              </p>
               {row.userId ? (
-                <p className="mt-2 font-mono text-2xs text-fg-subtle">signed in as {row.userId}</p>
+                <p className="mt-2 font-mono text-xs text-muted-foreground">
+                  signed in as {row.userId}
+                </p>
               ) : null}
             </li>
           ))}
         </ul>
       ) : null}
       <div className="flex items-center gap-3">
-        <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => load(page - 1)}>
+        <Button variant="outline" size="sm" disabled={page <= 1} onClick={() => load(page - 1)}>
           Newer
         </Button>
-        <span className="font-mono text-xs text-fg-subtle">page {page}</span>
-        <Button variant="secondary" size="sm" disabled={!hasMore} onClick={() => load(page + 1)}>
+        <span className="font-mono text-xs text-muted-foreground">page {page}</span>
+        <Button variant="outline" size="sm" disabled={!hasMore} onClick={() => load(page + 1)}>
           Older
         </Button>
       </div>

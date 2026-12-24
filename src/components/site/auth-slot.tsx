@@ -10,7 +10,7 @@ export function AuthSlot() {
   if (staticSite) {
     return (
       <span
-        className="hidden h-11 items-center px-3 text-xs whitespace-nowrap text-fg-subtle sm:inline-flex"
+        className="hidden h-11 items-center px-3 text-xs whitespace-nowrap text-muted-foreground sm:inline-flex"
         title="Static preview: sign-in runs on the server deployment"
       >
         Static preview

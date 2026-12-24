@@ -236,7 +236,7 @@ export function Trailer({
           </span>
         </button>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center gap-2 bg-gradient-to-t from-black/80 to-transparent px-2 py-2 text-white sm:gap-3 sm:px-3 sm:py-3 [&>button]:pointer-events-auto [&>input]:pointer-events-auto">
-          <span className="font-mono text-2xs tabular-nums">
+          <span className="font-mono text-xs tabular-nums">
             {clock(time)} / {clock(duration)}
           </span>
           <input
@@ -288,7 +288,7 @@ export function Trailer({
       <figcaption className="flex flex-col gap-4 px-4 py-4 sm:px-5">
         {error ? (
           <div>
-            <p role="alert" className="text-sm text-fg">
+            <p role="alert" className="text-sm text-foreground">
               {error}
             </p>
             <button
@@ -308,7 +308,7 @@ export function Trailer({
         ) : null}
         <div>
           <p className="text-xs text-primary">{cut.title}</p>
-          <p className="mt-2 max-w-[66ch] text-base leading-7 text-fg">{cut.caption}</p>
+          <p className="mt-2 max-w-[66ch] text-base leading-7 text-foreground">{cut.caption}</p>
         </div>
         {cuts.length > 1 ? (
           <div className="flex flex-wrap gap-2" role="group" aria-label="Trailer chapters">
@@ -321,8 +321,8 @@ export function Trailer({
                 className={cn(
                   "rounded-md px-3 py-2 text-sm",
                   itemIndex === index
-                    ? "bg-primary/15 text-fg"
-                    : "text-fg-muted hover:bg-muted hover:text-fg",
+                    ? "bg-primary/15 text-foreground"
+                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
                 {itemIndex + 1}. {item.title}

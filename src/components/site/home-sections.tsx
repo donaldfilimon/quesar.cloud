@@ -24,16 +24,15 @@ export function HomeControlPlane() {
       <Section
         id="control-plane"
         className="scroll-mt-32"
-        eyebrow="Trust boundary"
         title="Configured console Chat: three boundaries."
         lede="The server-side console Chat path checks identity, provider configuration, and audit storage within one request. Broader runtime control-plane work has separate status and acceptance requirements."
       >
         <div className="grid gap-4 lg:grid-cols-3">
           {homeBoundaries.map((item) => (
-            <Surface key={item.title} accent={item.accent} className="h-full">
+            <Surface key={item.title} className="h-full">
               <StatusBadge status={item.status} />
-              <h3 className="mt-3 font-display text-xl">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-fg-muted">{item.body}</p>
+              <h3 className="mt-3 text-xl">{item.title}</h3>
+              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
             </Surface>
           ))}
         </div>
@@ -49,13 +48,13 @@ export function HomeControlPlane() {
             <h2 id="request-path-heading" className="section-title mt-4">
               Five checks for console Chat.
             </h2>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-fg-muted sm:text-lg">
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
               In the configured server console Chat path, authenticate, consent, generate, encrypt,
               and store the audit before returning the reply. These checks are implemented in
               source. The static preview has no server chat, and live deployment acceptance requires
               separate evidence.
             </p>
-            <Button asChild variant="secondary" className="mt-7">
+            <Button asChild variant="outline" className="mt-7">
               <Link to="/security">
                 Inspect the security model <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
@@ -64,13 +63,13 @@ export function HomeControlPlane() {
           <ol className="grid min-w-0 gap-3">
             {homeRequestPath.map((step) => (
               <li key={step.n} className="surface grid gap-3 p-5 sm:grid-cols-[3rem_minmax(0,1fr)]">
-                <span className="font-mono text-sm text-accent">{step.n}</span>
+                <span className="font-mono text-sm text-link">{step.n}</span>
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="font-display text-xl">{step.title}</h3>
+                    <h3 className="text-xl">{step.title}</h3>
                     <StatusBadge status={step.status} />
                   </div>
-                  <p className="mt-2 text-sm leading-relaxed text-fg-muted">{step.body}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
                 </div>
               </li>
             ))}
@@ -85,30 +84,27 @@ export function HomeProductBoundary() {
   return (
     <Section
       id="product-boundary"
-      eyebrow="Product boundary"
       title="An experimental local builder."
       lede="The Quasar browser client pairs with an operator-owned service that scaffolds Next.js projects and uses a configured provider for generation. Live provider generation remains unverified. ABI, WDBX, and Abbey have separate source and integration boundaries."
     >
       <div className="grid gap-4 md:grid-cols-2">
         {homeProductBoundary.map((item) => (
           <Surface key={item.title}>
-            <h3 className="font-display text-xl">{item.title}</h3>
-            <p className="mt-3 text-sm leading-relaxed text-fg-muted">{item.body}</p>
+            <h3 className="text-xl">{item.title}</h3>
+            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
           </Surface>
         ))}
       </div>
       <div className="mt-12">
         <p className="eyebrow">Docs</p>
-        <h3 className="mt-3 font-display text-2xl tracking-tight">
-          Start with the trust boundary.
-        </h3>
+        <h3 className="mt-3 text-2xl tracking-tight">Start with the trust boundary.</h3>
         <div className="mt-6 grid gap-4 lg:grid-cols-3">
           {homeDocsDoors.map((door) => (
             <AppLink key={door.href} to={door.href} className="no-underline">
-              <Surface hover className="flex h-full min-h-44 flex-col">
-                <h4 className="font-display text-xl text-fg">{door.title}</h4>
-                <p className="mt-3 text-sm leading-relaxed text-fg-muted">{door.body}</p>
-                <span className="mt-auto pt-5 text-sm text-accent">Open →</span>
+              <Surface className="flex h-full min-h-44 flex-col">
+                <h4 className="text-xl text-foreground">{door.title}</h4>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{door.body}</p>
+                <span className="mt-auto pt-5 text-sm text-link">Open →</span>
               </Surface>
             </AppLink>
           ))}

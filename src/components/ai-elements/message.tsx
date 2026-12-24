@@ -12,12 +12,14 @@ export function Message({
       data-role={from}
       className={cn(
         "grid gap-2 rounded-lg px-4 py-3 text-sm leading-relaxed",
-        from === "user" ? "bg-primary/10 text-fg" : "bg-card text-fg shadow-border",
+        from === "user"
+          ? "bg-primary/10 text-foreground"
+          : "bg-card text-foreground ring-1 ring-border",
         className,
       )}
       {...props}
     >
-      <p className="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-fg-subtle">
+      <p className="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-muted-foreground">
         {from === "user" ? "You" : from === "assistant" ? "Assistant" : "System"}
       </p>
       {children}

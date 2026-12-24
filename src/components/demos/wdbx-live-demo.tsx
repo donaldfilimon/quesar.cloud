@@ -61,9 +61,9 @@ export function WdbxLiveDemo() {
       {/* window chrome */}
       <div className="flex items-center gap-2 border-b border-border px-4 py-3">
         <span className="h-2.5 w-2.5 rounded-full bg-destructive/70" aria-hidden="true" />
-        <span className="h-2.5 w-2.5 rounded-full bg-warn/70" aria-hidden="true" />
-        <span className="h-2.5 w-2.5 rounded-full bg-accent/70" aria-hidden="true" />
-        <span className="ml-2 font-mono text-2xs text-fg-muted">
+        <span className="h-2.5 w-2.5 rounded-full bg-warning/70" aria-hidden="true" />
+        <span className="h-2.5 w-2.5 rounded-full bg-primary/70" aria-hidden="true" />
+        <span className="ml-2 font-mono text-xs text-muted-foreground">
           wdbx · live query — simulated in-browser · {engine.size} vectors · ℝ^{stats?.dim ?? 256}
         </span>
       </div>
@@ -72,7 +72,7 @@ export function WdbxLiveDemo() {
         {/* input row */}
         <div className="flex gap-2">
           <input
-            className="min-w-0 flex-1 rounded-lg border border-border bg-bg px-4 py-2.5 font-mono text-sm text-fg placeholder:text-fg-subtle outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-ring/40"
+            className="min-w-0 flex-1 rounded-lg border border-border bg-background px-4 py-2.5 font-mono text-sm text-foreground placeholder:text-muted-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/40"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && run(query)}
@@ -95,7 +95,7 @@ export function WdbxLiveDemo() {
                 setQuery(p);
                 run(p);
               }}
-              className="rounded-full border border-border px-3 py-1 font-mono text-2xs text-fg-muted transition-colors hover:border-accent/50 hover:text-accent"
+              className="rounded-full border border-border px-3 py-1 font-mono text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-link"
             >
               {p}
             </button>
@@ -106,19 +106,19 @@ export function WdbxLiveDemo() {
         <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_180px]">
           <div className="space-y-3" aria-live="polite">
             {hits.map((h) => (
-              <div key={h.doc.id} className="rounded-xl border border-border bg-bg-subtle p-4">
+              <div key={h.doc.id} className="rounded-xl border border-border bg-muted p-4">
                 <div className="flex items-baseline justify-between gap-3">
-                  <div className="text-sm font-semibold text-fg">{h.doc.title}</div>
-                  <div className="font-mono text-xs text-accent tabular">{h.score.toFixed(4)}</div>
+                  <div className="text-sm font-semibold text-foreground">{h.doc.title}</div>
+                  <div className="font-mono text-xs text-link tabular">{h.score.toFixed(4)}</div>
                 </div>
-                <p className="mt-1.5 text-sm leading-relaxed text-fg-muted">{h.doc.text}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{h.doc.text}</p>
                 <div className="mt-3 h-1 overflow-hidden rounded-full bg-border">
                   <div
-                    className="h-full rounded-full bg-accent"
+                    className="h-full rounded-full bg-primary"
                     style={{ width: `${Math.max(4, (h.score / topScore) * 100)}%` }}
                   />
                 </div>
-                <div className="mt-2 flex gap-4 text-xs text-fg-subtle">
+                <div className="mt-2 flex gap-4 text-xs text-muted-foreground">
                   <span>modeled partition {h.partition}</span>
                   <span>{h.doc.tag}</span>
                   <span>cosine</span>
@@ -137,9 +137,9 @@ export function WdbxLiveDemo() {
               { v: `${stats?.partitionsHit ?? "—"}/4`, k: "modeled partitions" },
               { v: `#${stats?.snapshot ?? "—"}`, k: "mvcc snapshot" },
             ].map((s) => (
-              <div key={s.k} className="rounded-xl border border-border bg-bg-subtle p-3.5">
-                <div className="font-mono text-lg font-semibold text-fg tabular">{s.v}</div>
-                <div className="mt-1 text-xs text-fg-subtle">{s.k}</div>
+              <div key={s.k} className="rounded-xl border border-border bg-muted p-3.5">
+                <div className="font-mono text-lg font-semibold text-foreground tabular">{s.v}</div>
+                <div className="mt-1 text-xs text-muted-foreground">{s.k}</div>
               </div>
             ))}
           </div>
@@ -147,22 +147,22 @@ export function WdbxLiveDemo() {
 
         {/* block chain */}
         <div className="mt-6 border-t border-border pt-5">
-          <div className="mb-3 text-xs text-fg-subtle">
+          <div className="mb-3 text-xs text-muted-foreground">
             query block chain — each block hashes its parent
           </div>
           <div className="flex flex-wrap items-center gap-2">
             {blocks.map((b, i) => (
               <span key={b.height} className="contents">
                 {i > 0 && (
-                  <span className="font-mono text-2xs text-accent/60" aria-hidden="true">
+                  <span className="font-mono text-xs text-link/60" aria-hidden="true">
                     ─⛓─
                   </span>
                 )}
-                <span className="rounded-lg border border-accent/25 bg-accent/5 px-2.5 py-1.5">
-                  <span className="block font-mono text-2xs text-accent">
+                <span className="rounded-lg border border-primary/25 bg-primary/5 px-2.5 py-1.5">
+                  <span className="block font-mono text-xs text-link">
                     #{b.height} · 0x{b.hash}
                   </span>
-                  <span className="block max-w-40 truncate font-mono text-2xs text-fg-subtle">
+                  <span className="block max-w-40 truncate font-mono text-xs text-muted-foreground">
                     {b.query}
                   </span>
                 </span>

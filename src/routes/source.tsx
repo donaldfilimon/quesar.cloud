@@ -16,7 +16,6 @@ function SourceIndex() {
   return (
     <RouteFrame>
       <PageHero
-        eyebrow="Source"
         title="The catalog stays here."
         lede="Public repositories, mapped to pages on this site. Live stars when GitHub answers. You do not need to leave to read what they are."
       />

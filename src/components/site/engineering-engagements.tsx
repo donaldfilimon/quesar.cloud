@@ -62,24 +62,24 @@ function EngineeringEngagementsForIdentity({ user, isPending }: CurrentUserState
   return (
     <div id="engagements" className="scroll-mt-28">
       <p className="eyebrow">Work with MLAI</p>
-      <h2 className="mt-4 max-w-3xl font-display text-3xl tracking-tight sm:text-5xl">
+      <h2 className="mt-4 max-w-3xl text-3xl tracking-tight sm:text-5xl">
         Turn your next system into something inspectable.
       </h2>
-      <p className="mt-5 max-w-2xl text-base leading-relaxed text-fg-muted">
+      <p className="mt-5 max-w-2xl text-base leading-relaxed text-muted-foreground">
         Start with a defined engineering scope. Agree deliverables, access, and acceptance criteria
         before work begins.
       </p>
       <div className="mt-10 grid gap-6 md:grid-cols-2">
-        <article className="rounded-xl border border-accent/40 bg-bg-elevated p-6 sm:p-8">
+        <article className="rounded-xl border border-primary/40 bg-card p-6 sm:p-8">
           <p className="eyebrow">Pilot engagement</p>
-          <h3 className="mt-4 font-display text-4xl tracking-tight">
-            $2,500 <span className="text-base text-fg-muted">USD / one month</span>
+          <h3 className="mt-4 text-4xl tracking-tight">
+            $2,500 <span className="text-base text-muted-foreground">USD / one month</span>
           </h3>
-          <p className="mt-5 text-base leading-relaxed text-fg-muted">
+          <p className="mt-5 text-base leading-relaxed text-muted-foreground">
             A scoped engineering engagement for an AI workflow, retrieval path, or private
             deployment. Scope and delivery dates are agreed with you.
           </p>
-          <ul className="mt-5 space-y-3 text-sm text-fg-muted">
+          <ul className="mt-5 space-y-3 text-sm text-muted-foreground">
             <li>Agreed deliverables and acceptance criteria</li>
             <li>One month, with no automatic renewal</li>
             <li>Invoiced engagement; hosted model access is not included</li>
@@ -87,14 +87,14 @@ function EngineeringEngagementsForIdentity({ user, isPending }: CurrentUserState
           <Link
             to="/contact"
             search={{ service: "Pilot engineering engagement" }}
-            className="mt-7 inline-flex min-h-11 items-center rounded-full bg-accent px-6 text-sm font-medium text-bg"
+            className="mt-7 inline-flex min-h-11 items-center rounded-full bg-primary px-6 text-sm font-medium text-background"
           >
             Discuss the Pilot →
           </Link>
           {staticSite ? (
             <div className="mt-4">
               <ServerOnlyNotice feature="Online invoice requests" compact />
-              <p className="mt-4 text-sm leading-relaxed text-fg-muted">
+              <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
                 Contact us to agree the scope and arrange an invoice. Online payment collection is
                 not available on this site.
               </p>
@@ -106,7 +106,7 @@ function EngineeringEngagementsForIdentity({ user, isPending }: CurrentUserState
                   type="button"
                   disabled={pending || !!order}
                   onClick={() => void requestInvoice()}
-                  className="min-h-11 text-sm text-accent underline underline-offset-4 disabled:opacity-60"
+                  className="min-h-11 text-sm text-link underline underline-offset-4 disabled:opacity-60"
                 >
                   {pending
                     ? "Requesting invoice…"
@@ -115,13 +115,13 @@ function EngineeringEngagementsForIdentity({ user, isPending }: CurrentUserState
                       : "Request a Pilot invoice"}
                 </button>
               ) : (
-                <p className="text-sm text-fg-muted">
+                <p className="text-sm text-muted-foreground">
                   {isPending
                     ? "Checking your account…"
                     : "Sign in to request an invoice, or contact us to agree your scope."}
                 </p>
               )}
-              <p className="mt-2 text-sm text-fg-subtle">
+              <p className="mt-2 text-sm text-muted-foreground">
                 Invoice requests require the configured server. Payment is arranged manually after
                 scope agreement.
               </p>
@@ -145,7 +145,7 @@ function EngineeringEngagementsForIdentity({ user, isPending }: CurrentUserState
               <Link
                 to="/contact"
                 search={{ service: `Pilot invoice ${order.invoiceNumber}` }}
-                className="mt-3 inline-block text-accent underline"
+                className="mt-3 inline-block text-link underline"
               >
                 Arrange scope and payment
               </Link>
@@ -154,12 +154,12 @@ function EngineeringEngagementsForIdentity({ user, isPending }: CurrentUserState
         </article>
         <article className="rounded-xl border border-border bg-card p-6 sm:p-8">
           <p className="eyebrow">Platform engagement</p>
-          <h3 className="mt-4 font-display text-4xl tracking-tight">Built around your scope.</h3>
-          <p className="mt-5 text-base leading-relaxed text-fg-muted">
+          <h3 className="mt-4 text-4xl tracking-tight">Built around your scope.</h3>
+          <p className="mt-5 text-base leading-relaxed text-muted-foreground">
             For larger integration, hardening, and deployment work, define the architecture and
             delivery milestones together. Pricing follows the agreed scope.
           </p>
-          <ul className="mt-5 space-y-3 text-sm text-fg-muted">
+          <ul className="mt-5 space-y-3 text-sm text-muted-foreground">
             <li>Architecture and integration planning</li>
             <li>Operational and security acceptance criteria</li>
             <li>Custom pricing and invoicing</li>
@@ -167,7 +167,7 @@ function EngineeringEngagementsForIdentity({ user, isPending }: CurrentUserState
           <Link
             to="/contact"
             search={{ service: "Platform engineering engagement" }}
-            className="mt-7 inline-flex min-h-11 items-center text-sm font-medium text-accent"
+            className="mt-7 inline-flex min-h-11 items-center text-sm font-medium text-link"
           >
             Discuss a Platform engagement →
           </Link>

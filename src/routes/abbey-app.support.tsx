@@ -19,7 +19,6 @@ function AbbeyAppSupportPage() {
   return (
     <>
       <PageHero
-        eyebrow="Abbey AI"
         title="Help with the app."
         lede={`Write to ${site.contact.email}. Say which device you use, its system version, and what happened. Leave out anything private.`}
         compact
@@ -34,8 +33,8 @@ function AbbeyAppSupportPage() {
         <div className="grid max-w-3xl gap-4">
           {abbeyAppSupport.map((item) => (
             <Surface key={item.q}>
-              <h3 className="font-display text-xl">{item.q}</h3>
-              <p className="mt-3 text-base leading-relaxed text-fg-muted">{item.a}</p>
+              <h3 className="text-xl">{item.q}</h3>
+              <p className="mt-3 text-base leading-relaxed text-muted-foreground">{item.a}</p>
             </Surface>
           ))}
         </div>

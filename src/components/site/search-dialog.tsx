@@ -54,12 +54,9 @@ class SearchBoundary extends Component<
 /** Same footprint as the panel's input row, shown while the panel loads. */
 function PanelFallback() {
   return (
-    <div
-      className="flex items-center gap-3 border-b border-border bg-bg-elevated px-4"
-      aria-busy="true"
-    >
-      <SearchIcon className="size-4 text-fg-subtle" strokeWidth={1.75} />
-      <span className="flex h-14 items-center text-sm text-fg-subtle">
+    <div className="flex items-center gap-3 border-b border-border bg-card px-4" aria-busy="true">
+      <SearchIcon className="size-4 text-muted-foreground" strokeWidth={1.75} />
+      <span className="flex h-14 items-center text-sm text-muted-foreground">
         Search pages, products, and public repositories
       </span>
     </div>
@@ -101,7 +98,11 @@ export function SearchDialog({
           {children}
         </button>
       </DialogTrigger>
-      <DialogContent showClose={false} aria-describedby={undefined} className="p-0">
+      <DialogContent
+        showCloseButton={false}
+        aria-describedby={undefined}
+        className="top-24 translate-y-0 gap-0 overflow-hidden p-0 sm:max-w-xl"
+      >
         <DialogTitle className="sr-only">Search Quesar and MLAI</DialogTitle>
         <DialogDescription className="sr-only">
           Jump to architecture nodes, products, docs, and public repositories.

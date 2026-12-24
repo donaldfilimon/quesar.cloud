@@ -20,5 +20,5 @@ export function Conversation({
 }
 
 export function ConversationEmpty({ children }: { children: ReactNode }) {
-  return <p className="text-sm text-fg-muted">{children}</p>;
+  return <p className="text-sm text-muted-foreground">{children}</p>;
 }

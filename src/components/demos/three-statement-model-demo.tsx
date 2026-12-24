@@ -42,16 +42,16 @@ function fmt(v: number, kind: RowKind): string {
 function DataRow({ label, periods, get, kind = "money", style = "normal", indent }: RowProps) {
   const labelCls =
     style === "subtotal"
-      ? "font-semibold text-fg"
+      ? "font-semibold text-foreground"
       : style === "muted"
-        ? "text-fg-subtle"
-        : "text-fg-muted";
-  const valCls = style === "subtotal" ? "font-semibold text-fg" : "text-fg";
+        ? "text-muted-foreground"
+        : "text-muted-foreground";
+  const valCls = style === "subtotal" ? "font-semibold text-foreground" : "text-foreground";
   return (
     <tr className={style === "subtotal" ? "border-t border-border" : undefined}>
       <th
         scope="row"
-        className={`sticky left-0 z-10 bg-bg py-1.5 pr-4 text-left text-xs font-normal ${labelCls} ${indent ? "pl-6" : "pl-2"}`}
+        className={`sticky left-0 z-10 bg-background py-1.5 pr-4 text-left text-xs font-normal ${labelCls} ${indent ? "pl-6" : "pl-2"}`}
       >
         {label}
       </th>
@@ -60,9 +60,9 @@ function DataRow({ label, periods, get, kind = "money", style = "normal", indent
         return (
           <td
             key={p.label}
-            className={`whitespace-nowrap px-3 py-1.5 text-right font-mono text-xs tabular-nums ${valCls} ${p.isActual ? "bg-accent/5" : ""}`}
+            className={`whitespace-nowrap px-3 py-1.5 text-right font-mono text-xs tabular-nums ${valCls} ${p.isActual ? "bg-primary/5" : ""}`}
           >
-            {v === null ? <span className="text-fg-subtle">—</span> : fmt(v, kind)}
+            {v === null ? <span className="text-muted-foreground">—</span> : fmt(v, kind)}
           </td>
         );
       })}
@@ -75,7 +75,7 @@ function SectionRow({ title, span }: { title: string; span: number }) {
     <tr>
       <td
         colSpan={span}
-        className="sticky left-0 bg-accent/10 px-2 py-1.5 text-left text-xs font-bold text-accent"
+        className="sticky left-0 bg-primary/10 px-2 py-1.5 text-left text-xs font-bold text-link"
       >
         {title}
       </td>
@@ -134,14 +134,14 @@ export function ThreeStatementModelDemo() {
       <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold text-fg">
+            <span className="text-sm font-semibold text-foreground">
               Integrated 3-statement model — live recalc
             </span>
-            <span className="rounded-full border border-warn/40 bg-warn/10 px-2 py-0.5 text-xs font-semibold text-warn">
+            <span className="rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-xs font-semibold text-warning">
               Illustrative
             </span>
           </div>
-          <p className="mt-1 max-w-xl text-xs text-fg-muted">
+          <p className="mt-1 max-w-xl text-xs text-muted-foreground">
             Sample figures for a fictional company (Meridian Analytics), $ in millions — not MLAI
             financials. Every projected line is derived from the scenario drivers; cash is the
             cash-flow plug, so the balance sheet ties out by construction.
@@ -151,7 +151,7 @@ export function ThreeStatementModelDemo() {
         <div
           role="radiogroup"
           aria-label="Scenario"
-          className="inline-flex shrink-0 rounded-xl border border-border bg-bg-subtle p-1"
+          className="inline-flex shrink-0 rounded-xl border border-border bg-muted p-1"
         >
           {SCENARIOS.map((s) => (
             <button
@@ -161,7 +161,9 @@ export function ThreeStatementModelDemo() {
               aria-checked={scenario === s.id}
               onClick={() => setScenario(s.id)}
               className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                scenario === s.id ? "bg-accent/15 text-accent" : "text-fg-muted hover:text-fg"
+                scenario === s.id
+                  ? "bg-primary/15 text-link"
+                  : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {s.label}
@@ -190,15 +192,16 @@ export function ThreeStatementModelDemo() {
       </div>
 
       {/* Scenario assumptions — the inputs everything below is derived from */}
-      <div className="mb-5 rounded-xl border border-border bg-bg-subtle p-3">
-        <div className="mb-2 text-xs font-semibold text-accent">
-          Scenario drivers — inputs <span className="text-fg-subtle">(ramps shown Y1→Y5)</span>
+      <div className="mb-5 rounded-xl border border-border bg-muted p-3">
+        <div className="mb-2 text-xs font-semibold text-link">
+          Scenario drivers — inputs{" "}
+          <span className="text-muted-foreground">(ramps shown Y1→Y5)</span>
         </div>
         <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-4 lg:grid-cols-6">
           {DRIVER_VIEW.map((dv) => (
             <div key={dv.key} className="flex items-baseline justify-between gap-2">
-              <span className="text-2xs text-fg-subtle">{dv.label}</span>
-              <span className="font-mono text-xs font-semibold tabular-nums text-fg">
+              <span className="text-xs text-muted-foreground">{dv.label}</span>
+              <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
                 {driverDisplay(drivers[dv.key], dv.kind)}
               </span>
             </div>
@@ -211,13 +214,13 @@ export function ThreeStatementModelDemo() {
         <table className="w-full min-w-[640px] border-collapse px-5 sm:px-6">
           <thead>
             <tr>
-              <th className="sticky left-0 z-10 bg-bg px-2 py-2 text-left text-xs font-semibold text-fg-subtle">
+              <th className="sticky left-0 z-10 bg-background px-2 py-2 text-left text-xs font-semibold text-muted-foreground">
                 $ millions
               </th>
               {periods.map((p) => (
                 <th
                   key={p.label}
-                  className={`whitespace-nowrap px-3 py-2 text-right text-xs font-bold ${p.isActual ? "text-accent" : "text-fg"}`}
+                  className={`whitespace-nowrap px-3 py-2 text-right text-xs font-bold ${p.isActual ? "text-link" : "text-foreground"}`}
                 >
                   {p.label}
                 </th>
@@ -472,7 +475,7 @@ export function ThreeStatementModelDemo() {
         </table>
       </div>
 
-      <p className="mt-4 font-mono text-2xs text-fg-subtle">
+      <p className="mt-4 font-mono text-xs text-muted-foreground">
         Δassets = NI + Δpayables + Δaccrued + Δdebt − dividends = Δliabilities + Δequity
         &nbsp;→&nbsp; balance = 0 every period. Loss years bank an NOL + deferred-tax asset
         (post-2017 80% cap); the deferred-tax add-back keeps cash tied.
@@ -493,10 +496,10 @@ function Kpi({
   icon?: ReactNode;
 }) {
   const toneCls =
-    tone === "ok" ? "text-status-current" : tone === "bad" ? "text-destructive" : "text-fg";
+    tone === "ok" ? "text-success" : tone === "bad" ? "text-destructive" : "text-foreground";
   return (
-    <div className="rounded-xl border border-border bg-bg-subtle px-3 py-2.5">
-      <div className="text-xs text-fg-subtle">{label}</div>
+    <div className="rounded-xl border border-border bg-muted px-3 py-2.5">
+      <div className="text-xs text-muted-foreground">{label}</div>
       <div className={`mt-0.5 flex items-center gap-1.5 text-lg font-bold tabular-nums ${toneCls}`}>
         {icon}
         {value}

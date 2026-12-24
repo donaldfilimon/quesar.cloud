@@ -15,7 +15,7 @@ export function TamChart() {
           <CartesianGrid stroke="var(--border)" horizontal={false} />
           <XAxis
             type="number"
-            tick={{ fill: "var(--fg-subtle)", fontSize: 11 }}
+            tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v: number) => `$${v}B`}
@@ -23,18 +23,18 @@ export function TamChart() {
           <YAxis
             type="category"
             dataKey="k"
-            tick={{ fill: "var(--fg-subtle)", fontSize: 11 }}
+            tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
             axisLine={false}
             tickLine={false}
             width={44}
           />
           <Tooltip
-            cursor={{ fill: "color-mix(in oklab, var(--accent) 10%, transparent)" }}
+            cursor={{ fill: "color-mix(in oklab, var(--link) 10%, transparent)" }}
             contentStyle={{
-              background: "var(--bg-elevated)",
+              background: "var(--card)",
               border: "1px solid var(--border)",
               borderRadius: 8,
-              color: "var(--fg)",
+              color: "var(--foreground)",
               fontSize: 12,
             }}
             formatter={(value, _name, item) => {
@@ -44,7 +44,7 @@ export function TamChart() {
               return [label, "Illustrative design assumption · target"];
             }}
           />
-          <Bar dataKey="value" fill="var(--accent)" radius={[0, 6, 6, 0]} maxBarSize={28} />
+          <Bar dataKey="value" fill="var(--link)" radius={[0, 6, 6, 0]} maxBarSize={28} />
         </BarChart>
       </ResponsiveContainer>
     </div>

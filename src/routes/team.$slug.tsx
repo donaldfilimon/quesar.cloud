@@ -36,7 +36,9 @@ function TeamProfile() {
     : null;
   return (
     <>
-      <PageHero eyebrow={person.role} title={person.name} lede={person.tagline ?? person.bio} />
+      <PageHero title={person.name} lede={person.tagline ?? person.bio}>
+        <p className="mt-4 font-medium">{person.role}</p>
+      </PageHero>
       <Section>
         <div className="grid gap-10 md:grid-cols-[18rem_minmax(0,1fr)] md:items-start">
           <div className="md:sticky md:top-28">
@@ -54,7 +56,7 @@ function TeamProfile() {
                       rel="noopener noreferrer"
                       target="_blank"
                       aria-label={`${person.name} on GitHub`}
-                      className="inline-flex h-11 items-center rounded-md bg-bg-elevated px-3 font-mono text-xs text-fg-muted no-underline shadow-border hover:text-fg"
+                      className="inline-flex h-11 items-center rounded-md bg-card px-3 font-mono text-xs text-muted-foreground no-underline ring-1 ring-border hover:text-foreground"
                     >
                       GitHub · {socials.github}
                     </a>
@@ -67,7 +69,7 @@ function TeamProfile() {
                       rel="noopener noreferrer"
                       target="_blank"
                       aria-label={`${person.name} on X`}
-                      className="inline-flex h-11 items-center rounded-md bg-bg-elevated px-3 font-mono text-xs text-fg-muted no-underline shadow-border hover:text-fg"
+                      className="inline-flex h-11 items-center rounded-md bg-card px-3 font-mono text-xs text-muted-foreground no-underline ring-1 ring-border hover:text-foreground"
                     >
                       X · @{socials.x}
                     </a>
@@ -80,7 +82,7 @@ function TeamProfile() {
                       rel="noopener noreferrer"
                       target="_blank"
                       aria-label={`${person.name} website`}
-                      className="inline-flex h-11 items-center gap-1.5 rounded-md bg-bg-elevated px-3 font-mono text-xs text-fg-muted no-underline shadow-border hover:text-fg"
+                      className="inline-flex h-11 items-center gap-1.5 rounded-md bg-card px-3 font-mono text-xs text-muted-foreground no-underline ring-1 ring-border hover:text-foreground"
                     >
                       <Globe className="size-3.5" aria-hidden="true" /> {socials.web}
                     </a>
@@ -91,14 +93,14 @@ function TeamProfile() {
           </div>
           <div>
             {person.location ? (
-              <p className="flex items-center gap-2 text-xs text-fg-subtle">
+              <p className="flex items-center gap-2 text-xs text-muted-foreground">
                 <MapPin className="size-3" aria-hidden="true" /> {person.location}
               </p>
             ) : null}
-            <p className="mt-4 max-w-[66ch] text-lg leading-8 text-fg">{person.bio}</p>
+            <p className="mt-4 max-w-[66ch] text-lg leading-8 text-foreground">{person.bio}</p>
             {person.focusAreas?.length ? (
               <div className="mt-12">
-                <h2 className="font-display text-2xl tracking-tight">Focus areas</h2>
+                <h2 className="text-2xl tracking-tight">Focus areas</h2>
                 <div className="mt-5">
                   <CopyGrid
                     items={person.focusAreas.map((area) => ({
@@ -111,7 +113,7 @@ function TeamProfile() {
             ) : null}
             {person.projects?.length ? (
               <div className="mt-12">
-                <h2 className="font-display text-2xl tracking-tight">Signature work</h2>
+                <h2 className="text-2xl tracking-tight">Signature work</h2>
                 <div className="mt-5">
                   <CopyGrid
                     items={person.projects.map((project) => ({
@@ -131,12 +133,15 @@ function TeamProfile() {
             ) : null}
             <div className="mt-14 flex flex-wrap items-center justify-between gap-6 border-t border-border pt-8">
               <div>
-                <p className="text-xs text-fg-subtle">Building something aligned?</p>
+                <p className="text-xs text-muted-foreground">Building something aligned?</p>
                 <Button asChild className="mt-3">
                   <Link to="/contact">Start an inquiry</Link>
                 </Button>
               </div>
-              <Link to="/team" className="text-sm text-fg-muted no-underline hover:text-fg">
+              <Link
+                to="/team"
+                className="text-sm text-muted-foreground no-underline hover:text-foreground"
+              >
                 ← All of the team
               </Link>
             </div>

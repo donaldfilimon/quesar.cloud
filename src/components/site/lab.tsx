@@ -1,22 +1,17 @@
-import { useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { Link } from "@/framework/router";
-import { Check, Copy } from "lucide-react";
+import { ChevronRightIcon, InfoIcon } from "lucide-react";
 import {
   Accordion,
   AccordionContent,
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
-import { cn } from "@/lib/utils";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { ProvTag, type Provenance } from "./prov-tag";
 
-export function Eyebrow({ children, className }: { children: ReactNode; className?: string }) {
-  return <p className={cn("eyebrow", className)}>{children}</p>;
-}
-
-export function PullQuote({ children, className }: { children: ReactNode; className?: string }) {
-  return <blockquote className={cn("pull-quote text-fg", className)}>{children}</blockquote>;
-}
+export { CodeBlock } from "./code";
 
 export function Callout({
   label,
@@ -28,24 +23,26 @@ export function Callout({
   className?: string;
 }) {
   return (
-    <aside className={cn("surface accent-edge p-5 [--edge:var(--accent)]", className)}>
-      <p className="text-xs text-accent">{label}</p>
-      <p className="mt-2 text-sm leading-relaxed text-fg-muted">{children}</p>
-    </aside>
+    <Alert role="note" className={className}>
+      <InfoIcon />
+      <AlertTitle>{label}</AlertTitle>
+      <AlertDescription>{children}</AlertDescription>
+    </Alert>
   );
 }
 
+/** Steps in order: the numbers are the information. */
 export function StepList({ steps }: { steps: readonly { title: string; body: string }[] }) {
   return (
-    <ol className="grid gap-4 md:grid-cols-2">
+    <ol className="grid gap-x-10 gap-y-8 md:grid-cols-2">
       {steps.map((step, index) => (
-        <li key={step.title} className="surface flex gap-4 p-5">
-          <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-bg font-mono text-2xs text-accent shadow-border">
-            {String(index + 1).padStart(2, "0")}
+        <li key={step.title} className="flex gap-4">
+          <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-medium tabular-nums">
+            {index + 1}
           </span>
-          <div>
-            <h3 className="font-display text-xl">{step.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-fg-muted">{step.body}</p>
+          <div className="flex flex-col gap-1.5 pt-0.5">
+            <h3 className="text-lg">{step.title}</h3>
+            <p className="text-muted-foreground">{step.body}</p>
           </div>
         </li>
       ))}
@@ -55,10 +52,7 @@ export function StepList({ steps }: { steps: readonly { title: string; body: str
 
 export function FaqList({ items }: { items: readonly { q: string; a: string }[] }) {
   return (
-    <Accordion
-      type="multiple"
-      className="divide-y divide-border overflow-hidden rounded-xl shadow-border"
-    >
+    <Accordion type="multiple" className="max-w-3xl">
       {items.map((item) => (
         <AccordionItem key={item.q} value={item.q}>
           <AccordionTrigger>{item.q}</AccordionTrigger>
@@ -71,57 +65,21 @@ export function FaqList({ items }: { items: readonly { q: string; a: string }[] 
 
 export function NextUp({ items }: { items: { to: string; label: string; body: string }[] }) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <nav aria-label="Continue" className="grid gap-3 sm:grid-cols-2">
       {items.map((item) => (
-        <Link key={item.to} to={item.to} className="surface surface-hover p-5 no-underline">
-          <p className="text-xs text-accent">Next</p>
-          <h3 className="mt-2 font-display text-xl text-fg">{item.label}</h3>
-          <p className="mt-2 text-sm text-fg-muted">{item.body}</p>
-        </Link>
+        <Item key={item.to} asChild variant="outline">
+          <Link to={item.to} className="no-underline">
+            <ItemContent>
+              <ItemTitle className="text-base">{item.label}</ItemTitle>
+              <ItemDescription>{item.body}</ItemDescription>
+            </ItemContent>
+            <ItemActions>
+              <ChevronRightIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+            </ItemActions>
+          </Link>
+        </Item>
       ))}
-    </div>
-  );
-}
-
-export function CodeBlock({ code, label }: { code: string; label?: string }) {
-  const [copied, setCopied] = useState(false);
-
-  async function copy() {
-    try {
-      await navigator.clipboard.writeText(code);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1600);
-    } catch {
-      setCopied(false);
-    }
-  }
-
-  return (
-    <div className="min-w-0 overflow-hidden rounded-lg bg-bg-elevated shadow-border">
-      <div className="flex items-center justify-between border-b border-border px-4 py-2">
-        <span className="text-xs text-fg-subtle">{label ?? "source"}</span>
-        <button
-          type="button"
-          onClick={() => void copy()}
-          className="inline-flex h-9 items-center gap-1.5 rounded-md px-2 text-2xs text-fg-muted hover:bg-bg-subtle hover:text-fg"
-        >
-          {copied ? (
-            <Check className="size-3.5" strokeWidth={1.75} />
-          ) : (
-            <Copy className="size-3.5" strokeWidth={1.75} />
-          )}
-          {copied ? "Copied" : "Copy"}
-        </button>
-      </div>
-      {/* tabIndex: long lines scroll inside this box on narrow screens, so keyboard
-          users need to be able to focus it to scroll (axe scrollable-region-focusable). */}
-      <pre
-        tabIndex={0}
-        className="max-w-full overflow-x-auto p-5 font-mono text-xs leading-7 text-fg"
-      >
-        <code>{code}</code>
-      </pre>
-    </div>
+    </nav>
   );
 }
 
@@ -131,11 +89,14 @@ export function SpecList({
   rows: readonly { k: string; v: string; tag?: Provenance }[];
 }) {
   return (
-    <dl className="surface divide-y divide-border overflow-hidden">
+    <dl className="divide-y divide-border border-y border-border">
       {rows.map((row) => (
-        <div key={row.k} className="flex flex-wrap items-center justify-between gap-3 px-5 py-3">
-          <dt className="text-xs text-fg-subtle">{row.k}</dt>
-          <dd className="flex items-center gap-2 font-mono text-sm text-fg tabular">
+        <div
+          key={row.k}
+          className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 py-3"
+        >
+          <dt className="text-sm text-muted-foreground">{row.k}</dt>
+          <dd className="flex items-center gap-2 text-sm font-medium tabular-nums">
             <span>{row.v}</span>
             {row.tag ? <ProvTag tag={row.tag} /> : null}
           </dd>

@@ -43,7 +43,6 @@ function AbbeyBotPage() {
   return (
     <>
       <PageHero
-        eyebrow="Abbey bot"
         title="A companion that says what it knows."
         lede="This browser companion illustrates persona routing and provides an optional configured server model-request path. It does not establish deployment acceptance for the separate Rust bot."
       >
@@ -51,14 +50,14 @@ function AbbeyBotPage() {
           <StatusBadge status="partial" />
         </div>
       </PageHero>
-      <Section eyebrow="Router" title="Watch Abi score the blend.">
+      <Section title="Watch Abi score the blend.">
         <PersonaRouter />
       </Section>
-      <Section eyebrow="Thread" title="One conversation. Three voices.">
+      <Section title="One conversation. Three voices.">
         <AiConsentPanel consent={consent} busy={false} />
         <div className="surface mt-4 p-5">
           <label className="grid gap-2 text-sm">
-            <span className="text-fg-muted">Score the next prompt locally</span>
+            <span className="text-muted-foreground">Score the next prompt locally</span>
             <input
               aria-label="Draft prompt for persona scoring"
               value={draft}
@@ -68,11 +67,11 @@ function AbbeyBotPage() {
                 // One conversation has one persona, so another route starts a new one.
                 if (personaFor(scoreMessage(next).alpha) !== voice) conversations.startNew();
               }}
-              className="h-11 rounded-md bg-bg px-3 text-sm shadow-border outline-none"
+              className="h-11 rounded-md bg-background px-3 text-sm ring-1 ring-border outline-none"
             />
           </label>
-          <p className="mt-3 text-xs text-fg-subtle">
-            Local route: <span className="font-medium text-fg">{persona}</span> (α=
+          <p className="mt-3 text-xs text-muted-foreground">
+            Local route: <span className="font-medium text-foreground">{persona}</span> (α=
             {scores.alpha.toFixed(2)}).{" "}
             {user ? "Signed in for the live stream." : "Sign in for the live model stream."}
           </p>

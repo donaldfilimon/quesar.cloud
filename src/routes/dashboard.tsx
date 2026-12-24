@@ -49,8 +49,8 @@ function Desk({ name }: { name: string }) {
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <p className="text-xs text-primary">Signed-in desk</p>
-          <h1 className="mt-2 font-display text-3xl tracking-tight sm:text-5xl">Hello, {name}.</h1>
-          <p className="mt-3 max-w-[66ch] text-base leading-7 text-fg">
+          <h1 className="mt-2 text-3xl tracking-tight sm:text-5xl">Hello, {name}.</h1>
+          <p className="mt-3 max-w-[66ch] text-base leading-7 text-foreground">
             Abbey, Aviva, Abi, Quesar, and WDBX answer through one audited API. WDBX here is lexical
             catalog retrieval, not the Rust index.
           </p>
@@ -69,7 +69,7 @@ function Desk({ name }: { name: string }) {
             onClick={() => chooseDesk(item.id)}
             className={cn(
               "shrink-0 rounded-full px-4 py-2 text-sm",
-              item.id === desk ? "bg-primary text-primary-foreground" : "bg-muted text-fg",
+              item.id === desk ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
             )}
           >
             {item.name}
@@ -87,7 +87,9 @@ function Desk({ name }: { name: string }) {
                   onClick={() => chooseDesk(item.id)}
                   className={cn(
                     "w-full rounded-lg px-3 py-3 text-left",
-                    item.id === desk ? "bg-primary/15 text-fg" : "text-fg-muted hover:bg-muted",
+                    item.id === desk
+                      ? "bg-primary/15 text-foreground"
+                      : "text-muted-foreground hover:bg-muted",
                   )}
                 >
                   <span className="block text-sm font-medium">{item.name}</span>
@@ -107,7 +109,7 @@ function Desk({ name }: { name: string }) {
 
         <section className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
           <p className="text-xs text-primary">{current.name}</p>
-          <p className="mt-2 text-base leading-7 text-fg">{current.line}</p>
+          <p className="mt-2 text-base leading-7 text-foreground">{current.line}</p>
           <div className="mt-6">
             <StreamChat
               key={conversation.id}

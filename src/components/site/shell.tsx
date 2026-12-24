@@ -15,7 +15,7 @@ const AppToaster = lazy(() => import("./toaster").then((m) => ({ default: m.AppT
 export function SiteShell({ children }: { children: ReactNode }) {
   const hydrated = useHydrated();
   return (
-    <div className="flex min-h-dvh flex-col bg-bg text-fg">
+    <div className="flex min-h-dvh flex-col bg-background text-foreground">
       <a href="#main" className="skip-link">
         Skip to content
       </a>

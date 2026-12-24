@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { createFileRoute } from "@/framework/router";
 import { PersonaRouter } from "@/components/apps/persona-router";
 import { WdbxLiveDemo } from "@/components/demos/wdbx-live-demo";
@@ -17,23 +18,22 @@ function DemoPage() {
   return (
     <>
       <PageHero
-        eyebrow="Live demo"
         title="Run the miniature."
         lede="An illustrative in-browser query model: real cosine similarity over deterministic embeddings, local partition labels, an MVCC-style snapshot counter and a block-chained query log. Everything runs in this tab, with no network and no keys."
       />
       <Section
-        eyebrow="WDBX · simulated in-browser"
+        note={<Badge variant="secondary">WDBX, simulated in-browser</Badge>}
         title="Query a local corpus."
         lede="Simulated here: the embeddings (a 256-dimension feature hash), the corpus, the partition labels, the snapshot counter and the query chain. Measured here: the scan latency, timed in your browser. Not involved: the Rust WDBX engine or any WDBX store. The partition display is not a WDBX sharding claim."
       >
         <WdbxLiveDemo />
-        <p className="mt-6 text-sm text-fg-muted">
+        <p className="mt-6 text-sm text-muted-foreground">
           The source is the truth:{" "}
           <a
             href="https://github.com/donaldfilimon/wdbx"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-accent underline-offset-4 hover:underline"
+            className="text-link underline-offset-4 hover:underline"
           >
             open the WDBX repository
           </a>
@@ -41,7 +41,6 @@ function DemoPage() {
         </p>
       </Section>
       <Section
-        eyebrow="Persona router"
         title="Watch Abi route in real time."
         lede="Type a message. A keyword-sentiment heuristic scores the blend coefficient α. The inspected local router uses deterministic rules; this demo is illustrative, not evidence of a learned classifier."
       >

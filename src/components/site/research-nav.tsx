@@ -9,12 +9,15 @@ export function ResearchSidebar({ current }: { current?: string }) {
       aria-label="Research"
       className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto"
     >
-      <Link to="/research" className="text-xs text-fg-subtle no-underline hover:text-fg">
+      <Link
+        to="/research"
+        className="text-xs text-muted-foreground no-underline hover:text-foreground"
+      >
         All research
       </Link>
       {research.tracks.map((track) => (
         <div key={track.id} className="mt-5">
-          <p className="text-xs text-fg-subtle">{track.name}</p>
+          <p className="text-xs text-muted-foreground">{track.name}</p>
           <ul className="mt-2 space-y-0.5">
             {research.publications
               .filter((paper) => paper.topic === track.id)
@@ -29,8 +32,8 @@ export function ResearchSidebar({ current }: { current?: string }) {
                       className={cn(
                         "flex min-h-10 items-center rounded-md px-2 text-sm no-underline transition-colors",
                         active
-                          ? "bg-primary/10 text-fg"
-                          : "text-fg-muted hover:bg-muted hover:text-fg",
+                          ? "bg-primary/10 text-foreground"
+                          : "text-muted-foreground hover:bg-muted hover:text-foreground",
                       )}
                     >
                       {paper.documentType === "overview" ? track.name : paper.title}
@@ -44,7 +47,7 @@ export function ResearchSidebar({ current }: { current?: string }) {
       <div className="mt-6">
         <Link
           to="/research/implementations"
-          className="text-xs text-fg-subtle no-underline hover:text-fg"
+          className="text-xs text-muted-foreground no-underline hover:text-foreground"
         >
           Implementations
         </Link>
@@ -59,7 +62,9 @@ export function ResearchSidebar({ current }: { current?: string }) {
                   aria-current={active ? "page" : undefined}
                   className={cn(
                     "flex min-h-10 items-center rounded-md px-2 text-sm no-underline transition-colors",
-                    active ? "bg-primary/10 text-fg" : "text-fg-muted hover:bg-muted hover:text-fg",
+                    active
+                      ? "bg-primary/10 text-foreground"
+                      : "text-muted-foreground hover:bg-muted hover:text-foreground",
                   )}
                 >
                   {item.title}

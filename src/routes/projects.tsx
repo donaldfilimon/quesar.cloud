@@ -28,7 +28,6 @@ function ProjectsPage() {
   return (
     <RouteFrame>
       <PageHero
-        eyebrow="Projects"
         title="A directory with the hedges attached."
         lede="Each card names scope and a limit. Source pages stay on this site."
       />

@@ -40,8 +40,8 @@ export function DeleteAccountCard({
 
   return (
     <Surface>
-      <p className="text-xs text-status-partial">Delete account</p>
-      <p className="mt-2 text-sm text-fg-muted">
+      <p className="text-xs text-warning">Delete account</p>
+      <p className="mt-2 text-sm text-muted-foreground">
         Permanently deletes this account, its sessions, field notes, chat consents and encrypted
         audits, and any workspace connections (provider revocation is attempted). Contact inquiries
         you sent are kept, without your account attached. This cannot be undone.
@@ -70,14 +70,14 @@ export function DeleteAccountCard({
           </div>
         ) : null}
         {error ? (
-          <p className="text-sm text-status-partial" role="alert">
+          <p className="text-sm text-warning" role="alert">
             {error}
           </p>
         ) : null}
         <Button
           type="submit"
-          variant="secondary"
-          className="text-status-partial"
+          variant="outline"
+          className="text-warning"
           disabled={!ready || status === "deleting"}
         >
           {status === "deleting" ? "Deleting…" : "Delete my account"}

@@ -12,7 +12,7 @@ import {
 import { preloadSearchPanel } from "./search-panel-loader";
 
 const triggerClass =
-  "inline-flex h-11 items-center gap-2 rounded-md px-2.5 text-fg-muted hover:bg-bg-subtle hover:text-fg";
+  "inline-flex h-9 min-w-9 items-center justify-center gap-2 rounded-lg px-2.5 text-sm text-muted-foreground transition-colors hover:bg-muted hover:text-foreground xl:border xl:bg-card";
 
 export function SiteSearch() {
   const [open, setOpen] = useState(false);
@@ -58,15 +58,15 @@ export function SiteSearch() {
 
   const content = (
     <>
-      <SearchIcon className="size-4" strokeWidth={1.75} />
-      <span className="hidden text-xs xl:inline">Search</span>
+      <SearchIcon className="size-4" />
+      <span className="hidden xl:inline">Search</span>
       {/* The shortcut hint is CSS-generated content, not text, so the
           button's visible text stays "Search", inside its accessible name
           "Search the site" (WCAG 2.5.3, axe label-content-name-mismatch). */}
       <kbd
         aria-hidden="true"
         data-shortcut="⌘K"
-        className="hidden rounded-sm bg-bg-subtle px-1.5 py-0.5 font-mono text-2xs text-fg-subtle after:content-[attr(data-shortcut)] xl:inline"
+        className="hidden rounded-sm bg-muted px-1.5 py-0.5 text-xs text-muted-foreground after:content-[attr(data-shortcut)] xl:inline"
       />
     </>
   );

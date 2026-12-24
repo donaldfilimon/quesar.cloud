@@ -17,13 +17,9 @@ export const Route = createFileRoute("/terms")({
 function TermsPage() {
   return (
     <>
-      <PageHero
-        eyebrow="Terms"
-        title="This site orients. It does not host your sessions."
-        lede={lede}
-      />
+      <PageHero title="This site orients. It does not host your sessions." lede={lede} />
       <Section>
-        <div className="max-w-3xl space-y-6 text-sm leading-relaxed text-fg-muted">
+        <div className="max-w-3xl space-y-6 text-sm leading-relaxed text-muted-foreground">
           <p>
             Machine Learning Advanced Innovations, Inc. (“MLAI”) provides this website as
             orientation for Quesar, ABI, WDBX, Abbey, and related public work. It is not a hosted
@@ -46,16 +42,16 @@ function TermsPage() {
           </p>
         </div>
       </Section>
-      <Section eyebrow="Terms of use" title="Use, accounts, and limits.">
+      <Section title="Use, accounts, and limits.">
         <ol className="grid max-w-3xl gap-4">
           {termsSections.map((section, index) => (
             <li key={section.title}>
               <Surface>
-                <h2 className="font-display text-xl">
-                  <span className="mr-2 font-mono text-sm text-accent">{index + 1}.</span>
+                <h2 className="text-xl">
+                  <span className="mr-2 font-mono text-sm text-link">{index + 1}.</span>
                   {section.title}
                 </h2>
-                <p className="mt-3 text-sm leading-relaxed text-fg-muted">{section.body}</p>
+                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{section.body}</p>
               </Surface>
             </li>
           ))}

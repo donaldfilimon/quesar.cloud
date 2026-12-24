@@ -16,15 +16,14 @@ function MobilePage() {
   return (
     <>
       <PageHero
-        eyebrow="Mobile"
         title="A vault you can hold."
         lede="This browser preview stores notes in localStorage. The separate Capacitor shell and CloudKit availability plugin are source work; native build and signed-device sync acceptance remain unverified. The Abbey AI app is separate, and has its own page."
       >
         <HeroStatus status="partial" />
       </PageHero>
-      <Section eyebrow="Web vault" title="Notes stay in this browser.">
-        <div className="mx-auto max-w-md overflow-hidden rounded-[2rem] bg-bg-elevated p-3 shadow-border">
-          <div className="rounded-[1.5rem] bg-bg p-2">
+      <Section title="Notes stay in this browser.">
+        <div className="mx-auto max-w-md overflow-hidden rounded-[2rem] bg-card p-3 ring-1 ring-border">
+          <div className="rounded-[1.5rem] bg-background p-2">
             <VaultApp />
           </div>
         </div>

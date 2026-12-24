@@ -71,7 +71,7 @@ export function CatalogExplorer() {
         <Sources hits={previewHits} title="Live preview matches" />
       ) : null}
 
-      <PromptInput onSubmit={onSubmit} className="bg-bg-elevated">
+      <PromptInput onSubmit={onSubmit} className="bg-card">
         <PromptInputTextarea
           label="Explore the catalog"
           hint="Lexical retrieval over architecture nodes. Sign in for the streaming desk."
@@ -80,7 +80,7 @@ export function CatalogExplorer() {
           onChange={(event) => setPrompt(event.target.value)}
         />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link to="/dashboard" className="text-sm font-medium text-accent hover:underline">
+          <Link to="/dashboard" className="text-sm font-medium text-link hover:underline">
             Open the signed-in desk →
           </Link>
           <PromptInputSubmit disabled={!prompt.trim()}>Search locally</PromptInputSubmit>

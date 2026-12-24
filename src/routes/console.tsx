@@ -64,7 +64,6 @@ function ConsoleTabs() {
         {(user) => (
           <>
             <PageHero
-              eyebrow="Console"
               title={`Console for ${user.displayName ?? user.primaryEmail ?? "operator"}.`}
               lede="Field notes, audited model chat and your encrypted conversation audits, all scoped to your account server-side. This is not Abbey memory and not a hosted WDBX store."
             />

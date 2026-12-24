@@ -21,7 +21,9 @@ export function JourneyRail({ current }: { current: (typeof journeys)[number]["i
                 to={item.to}
                 className={cn(
                   "inline-flex h-11 items-center px-3 text-sm no-underline",
-                  current === item.id ? "text-fg" : "text-fg-muted hover:text-fg",
+                  current === item.id
+                    ? "text-foreground"
+                    : "text-muted-foreground hover:text-foreground",
                 )}
                 aria-current={current === item.id ? "page" : undefined}
               >

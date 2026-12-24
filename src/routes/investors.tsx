@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { createFileRoute } from "@/framework/router";
 import { ArrChart } from "@/components/charts/arr-chart";
 import { TamChart } from "@/components/charts/tam-chart";
@@ -27,7 +28,6 @@ function InvestorsPage() {
   return (
     <>
       <PageHero
-        eyebrow="Investors"
         title="An engineer who tells you the truth, including the parts that are still a target."
         lede="Figures on this page are illustrative planning assumptions and source reports. They are not validated market sizing, operating results, bookings, or a validated forecast."
       >
@@ -39,7 +39,7 @@ function InvestorsPage() {
       <JourneyRail current="investors" />
 
       <Section
-        eyebrow="Planning scenario"
+        note={<Badge variant="secondary">Planning scenario</Badge>}
         title={investor.entity}
         lede="These are illustrative design assumptions, not validated market sizing or reachable revenue."
       >
@@ -57,7 +57,6 @@ function InvestorsPage() {
       </Section>
 
       <Section
-        eyebrow="Raise"
         title={`${investor.raise.round} ${investor.raise.amount}`}
         lede="Use of funds is a plan, not a spend record."
       >
@@ -72,7 +71,6 @@ function InvestorsPage() {
       </Section>
 
       <Section
-        eyebrow="Unit economics"
         title="Unit economics planning assumptions."
         lede="These targets have no reproduced operating result in this draft."
       >
@@ -83,7 +81,6 @@ function InvestorsPage() {
       </Section>
 
       <Section
-        eyebrow="ARR projection"
         title="Million-dollar figures, tagged as targets."
         lede="These values are illustrative planning targets. They are not bookings, observed revenue, or a validated forecast."
       >
@@ -91,7 +88,7 @@ function InvestorsPage() {
           <ProvTag tag="target" />
         </div>
         <ArrChart />
-        <p className="mt-3 text-xs text-fg-subtle">
+        <p className="mt-3 text-xs text-muted-foreground">
           Million-dollar ARR figures on this chart are targets, not results.
         </p>
         <div className="mt-4">
@@ -106,14 +103,14 @@ function InvestorsPage() {
         </div>
       </Section>
 
-      <Section eyebrow="Founder" title="Source reports and proposed acceptance.">
+      <Section title="Source reports and proposed acceptance.">
         <ul className="space-y-3">
           {investor.founder.map((row) => (
             <li
               key={row.k}
               className="surface flex flex-wrap items-center justify-between gap-3 p-4"
             >
-              <span className="text-sm text-fg">{row.k}</span>
+              <span className="text-sm text-foreground">{row.k}</span>
               <ProvTag tag={row.tag} />
             </li>
           ))}

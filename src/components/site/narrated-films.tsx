@@ -58,17 +58,17 @@ function NarratedFilm({ film }: { film: FilmRecord }) {
       )}
       <div className="space-y-3 p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h3 className="font-display text-xl text-fg">{film.title}</h3>
-          <span className="font-mono text-xs text-fg-muted">{duration} · AI narration</span>
+          <h3 className="text-xl text-foreground">{film.title}</h3>
+          <span className="font-mono text-xs text-muted-foreground">{duration} · AI narration</span>
         </div>
         {failed ? (
           <div>
-            <p role="alert" className="text-sm text-fg">
+            <p role="alert" className="text-sm text-foreground">
               Playback could not load. Download the film or read its transcript.
             </p>
             <button
               type="button"
-              className="min-h-11 text-sm text-accent underline underline-offset-4"
+              className="min-h-11 text-sm text-link underline underline-offset-4"
               onClick={() => {
                 setFailed(false);
                 setLoaded(false);
@@ -79,13 +79,13 @@ function NarratedFilm({ film }: { film: FilmRecord }) {
           </div>
         ) : null}
         <div className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          <a className="text-accent underline underline-offset-4" href={`${base}.mp4`} download>
+          <a className="text-link underline underline-offset-4" href={`${base}.mp4`} download>
             Download MP4
           </a>
-          <a className="text-accent underline underline-offset-4" href={`${base}.vtt`} download>
+          <a className="text-link underline underline-offset-4" href={`${base}.vtt`} download>
             Captions
           </a>
-          <a className="text-accent underline underline-offset-4" href={`${base}.transcript.txt`}>
+          <a className="text-link underline underline-offset-4" href={`${base}.transcript.txt`}>
             Transcript
           </a>
         </div>
@@ -99,10 +99,10 @@ export function NarratedFilms() {
   return (
     <section aria-labelledby="narrated-films-title" className="space-y-6">
       <div className="max-w-3xl space-y-3">
-        <h2 id="narrated-films-title" className="font-display text-3xl text-fg">
+        <h2 id="narrated-films-title" className="text-3xl text-foreground">
           The narrated collection
         </h2>
-        <p className="text-base leading-relaxed text-fg-muted">
+        <p className="text-base leading-relaxed text-muted-foreground">
           Six films to watch here or take with you. English captions and transcripts accompany every
           film. The films carry source, vision and roadmap labels; they do not establish benchmarks
           or shipped capability.

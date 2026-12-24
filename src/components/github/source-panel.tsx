@@ -39,7 +39,7 @@ export function SourcePanel() {
   const first = cards[0]?.name ?? "abi";
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-3xl bg-bg-elevated shadow-border">
+    <div className="min-w-0 overflow-hidden rounded-3xl bg-card ring-1 ring-border">
       <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
         <GithubSectionStatus
           status={data?.sections.readmes}
@@ -49,7 +49,7 @@ export function SourcePanel() {
         />
       </div>
       {!loading && !live.length ? (
-        <p className="border-b border-border px-4 py-2 text-xs text-fg-muted">
+        <p className="border-b border-border px-4 py-2 text-xs text-muted-foreground">
           README excerpts could not be loaded, so each tab shows the repository's catalog summary.
         </p>
       ) : null}
@@ -64,10 +64,12 @@ export function SourcePanel() {
           </TabsList>
           {cards.map((card) => (
             <TabsContent key={card.name} value={card.name} className="p-5 sm:p-6">
-              <h3 className="font-display text-2xl tracking-tight">{card.name}</h3>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-fg-muted">{card.excerpt}</p>
+              <h3 className="text-2xl tracking-tight">{card.name}</h3>
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+                {card.excerpt}
+              </p>
               {card.capturedAt ? (
-                <p className="mt-2 text-xs text-fg-subtle">
+                <p className="mt-2 text-xs text-muted-foreground">
                   From the snapshot taken when this site was built,{" "}
                   <time dateTime={card.capturedAt}>
                     {new Date(card.capturedAt).toLocaleDateString()}
@@ -77,7 +79,7 @@ export function SourcePanel() {
               ) : null}
               <Link
                 to={pathForRepo(card.name) as never}
-                className="mt-5 inline-flex min-h-11 items-center text-sm font-medium text-accent"
+                className="mt-5 inline-flex min-h-11 items-center text-sm font-medium text-link"
               >
                 Open {card.name}
               </Link>

@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { createFileRoute, Link, notFound } from "@/framework/router";
 import { MathArticleBody } from "@/components/site/math-article";
 import { Callout } from "@/components/site/lab";
@@ -34,14 +35,13 @@ function BlogPost() {
   const next = blog[(index + 1) % blog.length];
   return (
     <>
-      <PageHero
-        eyebrow={`${post.tag} · ${post.date} · ${post.readTime}`}
-        title={post.title}
-        lede={post.excerpt}
-      >
-        {post.author ? (
-          <p className="mt-5 font-mono text-xs tracking-wide text-fg-muted">By {post.author}</p>
-        ) : null}
+      <PageHero title={post.title} lede={post.excerpt}>
+        <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+          <Badge variant="secondary">{post.tag}</Badge>
+          <span>{post.date}</span>
+          <span>{post.readTime}</span>
+          {post.author ? <span>By {post.author}</span> : null}
+        </div>
       </PageHero>
       <Section>
         {post.historical ? (
@@ -59,8 +59,8 @@ function BlogPost() {
           </Button>
           {next && next.slug !== post.slug ? (
             <Link to="/blog/$slug" params={{ slug: next.slug }} className="text-right no-underline">
-              <span className="block text-xs text-fg-subtle">Next note</span>
-              <span className="mt-1 block font-display text-lg text-fg hover:underline">
+              <span className="block text-xs text-muted-foreground">Next note</span>
+              <span className="mt-1 block text-lg text-foreground hover:underline">
                 {next.title}
               </span>
             </Link>

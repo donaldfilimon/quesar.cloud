@@ -18,7 +18,7 @@ export function DocSidebar({ current }: { current?: string }) {
     >
       {docGroups.map((group) => (
         <div key={group.group} className="mb-6">
-          <p className="text-xs text-fg-subtle">{group.group}</p>
+          <p className="text-xs text-muted-foreground">{group.group}</p>
           <ul className="mt-2 space-y-0.5">
             {group.items.map((item) => {
               const active = current === item.slug;
@@ -31,8 +31,8 @@ export function DocSidebar({ current }: { current?: string }) {
                     className={cn(
                       "flex min-h-11 items-center rounded-md px-2 text-sm no-underline transition-colors",
                       active
-                        ? "bg-primary/10 text-fg"
-                        : "text-fg-muted hover:bg-muted hover:text-fg",
+                        ? "bg-primary/10 text-foreground"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
                     )}
                   >
                     {item.navLabel}
@@ -51,13 +51,13 @@ export function DocOutline({ headings }: { headings: readonly string[] }) {
   if (!headings.length) return null;
   return (
     <nav aria-label="On this page" className="mt-8 hidden xl:block">
-      <p className="text-xs text-fg-subtle">On this page</p>
+      <p className="text-xs text-muted-foreground">On this page</p>
       <ul className="mt-2 space-y-1">
         {headings.map((heading) => (
           <li key={heading}>
             <a
               href={`#${headingId(heading)}`}
-              className="text-sm text-fg-muted no-underline hover:text-fg"
+              className="text-sm text-muted-foreground no-underline hover:text-foreground"
             >
               {heading}
             </a>

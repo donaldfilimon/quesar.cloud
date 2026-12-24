@@ -28,24 +28,25 @@ export function AdminPanels() {
 
   if (error) {
     return (
-      <p role="alert" className="text-sm text-status-partial">
+      <p role="alert" className="text-sm text-warning">
         {error}
       </p>
     );
   }
-  if (!status) return <p className="text-sm text-fg-muted">Checking administrator access…</p>;
+  if (!status)
+    return <p className="text-sm text-muted-foreground">Checking administrator access…</p>;
 
   if (!status.admin) {
     return (
       <Surface className="max-w-2xl">
-        <p className="text-xs text-accent">Not an admin</p>
-        <p className="mt-3 text-sm text-fg">{REFUSAL[status.reason]}</p>
-        <p className="mt-3 text-sm text-fg-muted">
+        <p className="text-xs text-link">Not an admin</p>
+        <p className="mt-3 text-sm text-foreground">{REFUSAL[status.reason]}</p>
+        <p className="mt-3 text-sm text-muted-foreground">
           Administrator access needs both: an email on the{" "}
           <code className="font-mono text-xs">ADMIN_EMAILS</code> allowlist, and a Google or X
           linked Google or Apple account. Every admin read and delete is reason-logged.
         </p>
-        <Link to="/console" className="mt-4 inline-flex min-h-11 items-center text-sm text-accent">
+        <Link to="/console" className="mt-4 inline-flex min-h-11 items-center text-sm text-link">
           Back to the console
         </Link>
       </Surface>

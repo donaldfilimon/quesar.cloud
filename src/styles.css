@@ -4,18 +4,16 @@
 @source not "../server";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
-@import "@fontsource-variable/ibm-plex-sans";
-@import "@fontsource-variable/space-grotesk";
-@import "@fontsource/ibm-plex-mono/400.css";
-@import "@fontsource/ibm-plex-mono/500.css";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/geist-mono";
+@import "./cinematic/theme.css";
 
 @custom-variant dark (&:is([data-theme="dark"], [data-theme="dark"] *));
 
 @theme inline {
-  --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-sans: var(--type-sans);
+  --font-heading: var(--type-display);
+  --font-mono: var(--type-mono);
 
   /* Type scale: 1.25 from 16px, as the editorial spec sets it
      (notes/superpowers/specs/2026-09-23-editorial-redesign.md): 2xs 11, xs 12,
@@ -34,35 +32,6 @@
   --text-3xl--line-height: 2.875rem;
   --text-4xl: 3.0625rem;
   --text-4xl--line-height: 1.1;
-  --text-display: clamp(3rem, 7vw, 6.25rem);
-  --text-display--line-height: 0.98;
-  --text-display--letter-spacing: -0.035em;
-
-  --color-bg: var(--bg);
-  --color-bg-elevated: var(--bg-elevated);
-  --color-bg-subtle: var(--bg-subtle);
-  --color-fg: var(--fg);
-  --color-fg-muted: var(--fg-muted);
-  --color-fg-subtle: var(--fg-subtle);
-  --color-accent: var(--primary);
-  --color-accent-fg: var(--primary-foreground);
-  --color-accent-foreground: var(--primary-foreground);
-  --color-abi: var(--abi);
-  --color-wdbx: var(--wdbx);
-  --color-abbey: var(--abbey);
-  --color-aviva: var(--aviva);
-  --color-persona-abbey: var(--persona-abbey);
-  --color-persona-aviva: var(--persona-aviva);
-  --color-persona-abi: var(--persona-abi);
-  --color-border: var(--border);
-  --color-border-strong: var(--border-strong);
-  --color-ring: var(--ring);
-  --color-status-current: var(--status-current);
-  --color-status-partial: var(--status-partial);
-  --color-status-planned: var(--status-planned);
-  --color-warn: var(--warn);
-  --color-annotation: var(--annotation);
-  --color-grid-line: var(--grid-line);
 
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -76,13 +45,23 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
+  --color-border: var(--border);
   --color-input: var(--input);
+  --color-ring: var(--ring);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
+  --color-link: var(--link);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-persona-abbey: var(--persona-abbey);
+  --color-persona-aviva: var(--persona-aviva);
+  --color-persona-abi: var(--persona-abi);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -101,243 +80,134 @@
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
 
-  --shadow-border: var(--elev-border);
-  --shadow-border-hover: var(--elev-border-hover);
-
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* Blueprint instrument (2026-10-25): drafting paper and navy ink by day, a
-   night blueprint by dark. Cyan carries trace lines, navigation and the primary
-   action; amber is reserved for annotations and the "partial" status. Every
-   text token is at least 4.5:1 on both the page and card grounds, and the ring
-   at least 3:1. Spec: notes/superpowers/specs/2026-10-25-blueprint-redesign.md. */
+:root {
+  --type-sans: "Geist Variable", ui-sans-serif, system-ui, sans-serif;
+  --type-display: var(--type-sans);
+  --type-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --radius: 0.625rem;
+}
+
+/* Ink on white, white on black. Color is kept for meaning: a persona, a status, a chart,
+   a link or keyboard focus. src/lib/contrast.test.ts holds every text token to 4.5:1 and
+   field outlines and the ring to 3:1. Spec: notes/superpowers/specs/2026-12-24-shadcn-redesign.md. */
 :root,
 [data-theme="light"] {
   color-scheme: light;
-  --background: #edf2f7;
-  --foreground: #0b1b2b;
-  --card: #fafcfe;
-  --card-foreground: #0b1b2b;
-  --popover: #fafcfe;
-  --popover-foreground: #0b1b2b;
-  --primary: #075e7e;
-  --primary-foreground: #f5fafd;
-  --secondary: #e1e9f1;
-  --secondary-foreground: #0b1b2b;
-  --muted: #e1e9f1;
-  --muted-foreground: #3b4f63;
-  --destructive: #a8261c;
-  --border: #c6d3e0;
-  --input: #687f99;
-  --ring: #075e7e;
-  --chart-1: #075e7e;
-  --chart-2: #1d6a43;
-  --chart-3: #8a4b00;
-  --chart-4: #5b3fc4;
-  --chart-5: #3b4f63;
-  --radius: 0.3rem;
-  --sidebar: #fafcfe;
-  --sidebar-foreground: #0b1b2b;
-  --sidebar-primary: #075e7e;
-  --sidebar-primary-foreground: #f5fafd;
-  --sidebar-accent: #e1e9f1;
-  --sidebar-accent-foreground: #0b1b2b;
-  --sidebar-border: #c6d3e0;
-  --sidebar-ring: #075e7e;
-
-  --bg: var(--background);
-  --bg-elevated: var(--card);
-  --bg-subtle: var(--muted);
-  --fg: var(--foreground);
-  --fg-muted: var(--muted-foreground);
-  --fg-subtle: #4a5f74;
-  --accent: var(--primary);
-  --accent-fg: var(--primary-foreground);
-  /* Product and persona identity colors: secondary to the trace cyan. */
-  --abi: #5b3fc4;
-  --wdbx: var(--primary);
-  --abbey: #1d6a43;
-  --aviva: #5b3fc4;
-  --persona-abbey: #1d6a43;
-  --persona-aviva: #5b3fc4;
-  --persona-abi: var(--primary);
-  --warn: #8a4b00;
-  --annotation: #8a4b00;
-  --border-strong: #93a8bd;
-  --status-current: #1d6a43;
-  --status-partial: #8a4b00;
-  --status-planned: var(--fg-subtle);
-  --elev-border: 0 0 0 1px var(--border);
-  --elev-border-hover: 0 0 0 1px color-mix(in oklch, var(--primary) 55%, var(--border));
-  --grid-line: color-mix(in oklch, var(--primary) 9%, transparent);
-  --grid-line-major: color-mix(in oklch, var(--primary) 16%, transparent);
-  --tick: var(--primary);
-  --grad: linear-gradient(92deg, var(--primary), var(--abi));
-  --brand-seam: linear-gradient(90deg, var(--primary), var(--primary) 18%, var(--border) 18%);
-  --surface-sheen: none;
-  --header-bg: color-mix(in oklch, var(--background) 86%, transparent);
+  --background: #ffffff;
+  --foreground: #0a0a0a;
+  --card: #ffffff;
+  --card-foreground: #0a0a0a;
+  --popover: #ffffff;
+  --popover-foreground: #0a0a0a;
+  --primary: #0a0a0a;
+  --primary-foreground: #ffffff;
+  --secondary: #f2f2f2;
+  --secondary-foreground: #0a0a0a;
+  --muted: #f5f5f5;
+  --muted-foreground: #5c5c5c;
+  --accent: #f2f2f2;
+  --accent-foreground: #0a0a0a;
+  --destructive: #b3261e;
+  --border: #e6e6e6;
+  --input: #8a8a8a;
+  --ring: #0b62d6;
+  --chart-1: #0b62d6;
+  --chart-2: #0f7a4a;
+  --chart-3: #9a5b00;
+  --chart-4: #6b46d6;
+  --chart-5: #6b6b6b;
+  --link: #0b5ccc;
+  --success: #0f6b40;
+  --warning: #8a5000;
+  --persona-abbey: #0f6b40;
+  --persona-aviva: #6b46d6;
+  --persona-abi: #0b5ccc;
+  --sidebar: #fafafa;
+  --sidebar-foreground: #0a0a0a;
+  --sidebar-primary: #0a0a0a;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f2f2f2;
+  --sidebar-accent-foreground: #0a0a0a;
+  --sidebar-border: #e6e6e6;
+  --sidebar-ring: #0b62d6;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --background: #061220;
-  --foreground: #e4edf6;
-  --card: #0b1b2d;
-  --card-foreground: #e4edf6;
-  --popover: #0b1b2d;
-  --popover-foreground: #e4edf6;
-  --primary: #56c8ec;
-  --primary-foreground: #04131e;
-  --secondary: #10243a;
-  --secondary-foreground: #e4edf6;
-  --muted: #10243a;
-  --muted-foreground: #a3b6ca;
-  --destructive: #f08070;
-  --border: #1d3651;
-  --input: #557ea6;
-  --ring: #56c8ec;
-  --chart-1: #56c8ec;
-  --chart-2: #7fd1a2;
-  --chart-3: #f2b35c;
-  --chart-4: #b4a2ff;
-  --chart-5: #a3b6ca;
-  --radius: 0.3rem;
-  --sidebar: #0b1b2d;
-  --sidebar-foreground: #e4edf6;
-  --sidebar-primary: #56c8ec;
-  --sidebar-primary-foreground: #04131e;
-  --sidebar-accent: #10243a;
-  --sidebar-accent-foreground: #e4edf6;
-  --sidebar-border: #1d3651;
-  --sidebar-ring: #56c8ec;
-
-  --bg: var(--background);
-  --bg-elevated: var(--card);
-  --bg-subtle: var(--muted);
-  --fg: var(--foreground);
-  --fg-muted: var(--muted-foreground);
-  --fg-subtle: #8ea4bb;
-  --accent: var(--primary);
-  --accent-fg: var(--primary-foreground);
-  --abi: #b4a2ff;
-  --wdbx: var(--primary);
-  --abbey: #7fd1a2;
-  --aviva: #b4a2ff;
-  --persona-abbey: #7fd1a2;
-  --persona-aviva: #b4a2ff;
-  --persona-abi: var(--primary);
-  --warn: #f2b35c;
-  --annotation: #f2b35c;
-  --border-strong: #3a5d80;
-  --status-current: #7fd1a2;
-  --status-partial: #f2b35c;
-  --status-planned: var(--fg-subtle);
-  --elev-border: 0 0 0 1px var(--border);
-  --elev-border-hover: 0 0 0 1px color-mix(in oklch, var(--primary) 60%, var(--border));
-  --grid-line: color-mix(in oklch, var(--primary) 7%, transparent);
-  --grid-line-major: color-mix(in oklch, var(--primary) 13%, transparent);
-  --tick: var(--primary);
-  --grad: linear-gradient(92deg, var(--primary), var(--abi));
-  --brand-seam: linear-gradient(90deg, var(--primary), var(--primary) 18%, var(--border) 18%);
-  --surface-sheen: none;
-  --header-bg: color-mix(in oklch, var(--background) 82%, transparent);
-}
-
-/* The cinematic rooms and design boards (`.mlai-ds`, dark on every page
-   theme) keep the film palette the exports were captured with. It follows the
-   page themes so it wins inside a dark page as well. */
-.mlai-ds {
-  color-scheme: dark;
-  --background: #050508;
-  --foreground: #f8fafc;
-  --card: #0d111b;
-  --card-foreground: #f8fafc;
-  --popover: #0d111b;
-  --popover-foreground: #f8fafc;
-  --primary: #00d4ff;
-  --primary-foreground: #02151a;
-  --secondary: #151b26;
-  --secondary-foreground: #f8fafc;
-  --muted: #151b26;
-  --muted-foreground: #a9b7cb;
-  --destructive: #f08070;
-  --border: #253044;
-  --input: #35435a;
-  --ring: #00d4ff;
-  --chart-1: #00d4ff;
-  --chart-2: #7fc49b;
-  --chart-3: #e0b060;
-  --chart-4: #b69aff;
-  --chart-5: #a9b7cb;
-  --radius: 0.5rem;
-  --sidebar: #0d111b;
-  --sidebar-foreground: #f8fafc;
-  --sidebar-primary: #00d4ff;
-  --sidebar-primary-foreground: #02151a;
-  --sidebar-accent: #151b26;
-  --sidebar-accent-foreground: #f8fafc;
-  --sidebar-border: #253044;
-  --sidebar-ring: #00d4ff;
-
-  --bg: var(--background);
-  --bg-elevated: var(--card);
-  --bg-subtle: var(--muted);
-  --fg: var(--foreground);
-  --fg-muted: var(--muted-foreground);
-  --fg-subtle: #8f9fb7;
-  --accent: var(--primary);
-  --accent-fg: var(--primary-foreground);
-  --abi: #b69aff;
-  --wdbx: var(--primary);
-  --abbey: #7fc49b;
-  --aviva: #b69aff;
-  --persona-abbey: #7fc49b;
-  --persona-aviva: #b69aff;
-  --persona-abi: var(--primary);
-  --warn: #e0b060;
-  --border-strong: #43526b;
-  --status-current: #7fc49b;
-  --status-partial: #e0b060;
-  --status-planned: var(--fg-subtle);
-  --elev-border: 0 0 0 1px var(--border);
-  --elev-border-hover: 0 0 0 1px color-mix(in oklch, var(--primary) 55%, var(--border));
-  --grid-line: color-mix(in oklch, var(--foreground) 5%, transparent);
-  --grad: linear-gradient(92deg, var(--primary), var(--abi));
-  --brand-seam: linear-gradient(90deg, transparent, var(--primary), transparent);
-  --surface-sheen: none;
+  --background: #000000;
+  --foreground: #f5f5f5;
+  --card: #0c0c0c;
+  --card-foreground: #f5f5f5;
+  --popover: #141414;
+  --popover-foreground: #f5f5f5;
+  --primary: #f5f5f5;
+  --primary-foreground: #0a0a0a;
+  --secondary: #1c1c1c;
+  --secondary-foreground: #f5f5f5;
+  --muted: #1a1a1a;
+  --muted-foreground: #a6a6a6;
+  --accent: #1c1c1c;
+  --accent-foreground: #f5f5f5;
+  --destructive: #ff8073;
+  --border: #292929;
+  --input: #737373;
+  --ring: #6eb0ff;
+  --chart-1: #6eb0ff;
+  --chart-2: #66d19e;
+  --chart-3: #f0b45c;
+  --chart-4: #b7a1ff;
+  --chart-5: #a6a6a6;
+  --link: #7cb7ff;
+  --success: #66d19e;
+  --warning: #f0b45c;
+  --persona-abbey: #66d19e;
+  --persona-aviva: #b7a1ff;
+  --persona-abi: #7cb7ff;
+  --sidebar: #0c0c0c;
+  --sidebar-foreground: #f5f5f5;
+  --sidebar-primary: #f5f5f5;
+  --sidebar-primary-foreground: #0a0a0a;
+  --sidebar-accent: #1c1c1c;
+  --sidebar-accent-foreground: #f5f5f5;
+  --sidebar-border: #292929;
+  --sidebar-ring: #6eb0ff;
 }
 
 @layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
   html {
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   html,
-  body,
-  #app {
+  body {
     min-height: 100%;
-    background: var(--bg);
-    color: var(--fg);
+    background: var(--background);
+    color: var(--foreground);
     overflow-x: clip;
   }
 
   body {
     font-family: var(--font-sans);
-    font-size: 16px;
-    line-height: 1.7;
+    line-height: 1.6;
     text-wrap: pretty;
   }
 
   h1,
   h2,
   h3 {
-    font-family: var(--font-display);
-    letter-spacing: -0.03em;
-    line-height: 1.06;
-    text-wrap: balance;
+    font-family: var(--font-heading);
     font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.15;
+    text-wrap: balance;
   }
 
   button:not(:disabled),
@@ -347,56 +217,32 @@
 
   :focus-visible {
     outline: 2px solid var(--ring);
-    outline-offset: 3px;
+    outline-offset: 2px;
   }
 
-  a:focus-visible,
-  button:focus-visible,
-  [role="button"]:focus-visible,
-  summary:focus-visible {
-    outline: 2px solid var(--ring);
-    outline-offset: 3px;
-  }
-
-  ::selection {
-    background: color-mix(in oklab, var(--accent) 32%, transparent);
-    color: var(--fg);
+  pre {
+    max-width: 100%;
+    min-width: 0;
   }
 }
 
-@utility font-display {
-  font-family: var(--font-display);
+/* A page's main title: large and tight, 40px on phones to 72px on wide screens. */
+@utility text-display {
+  font-size: clamp(2.5rem, 1.6rem + 4vw, 4.5rem);
+  font-weight: 600;
+  letter-spacing: -0.045em;
+  line-height: 1.02;
 }
 
-/* The home hero's single load moment: the provenance chain draws downward. */
-@keyframes chain-draw {
-  from {
-    transform: scaleY(0);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-
-.chain-draw {
-  transform-origin: top;
-  animation: chain-draw 900ms var(--ease-out) 150ms both;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .chain-draw {
-    animation: none;
-  }
-}
-
+/* LEGACY-START: removed as pages move to shadcn components. */
 .skip-link {
   position: absolute;
   left: 1rem;
   top: -4rem;
   z-index: 80;
   border-radius: var(--radius-sm);
-  background: var(--fg);
-  color: var(--bg);
+  background: var(--foreground);
+  color: var(--background);
   padding: 0.5rem 0.875rem;
   font-size: 0.875rem;
   font-weight: 500;
@@ -439,7 +285,7 @@
 }
 
 .surface {
-  background-color: var(--bg-elevated);
+  background-color: var(--card);
   background-image: var(--surface-sheen);
   box-shadow: var(--elev-border);
   border-radius: var(--radius-lg);
@@ -466,7 +312,7 @@
   inset: 0 auto auto 0;
   width: 100%;
   height: 1px;
-  background: linear-gradient(90deg, var(--edge, var(--accent)), transparent 74%);
+  background: linear-gradient(90deg, var(--edge, var(--link)), transparent 74%);
 }
 
 .brand-seam {
@@ -487,7 +333,7 @@
   font-weight: 500;
   line-height: 1.4;
   letter-spacing: 0.01em;
-  color: var(--fg-muted);
+  color: var(--muted-foreground);
 }
 
 .eyebrow::before {
@@ -495,11 +341,11 @@
   flex: none;
   width: 0.55rem;
   height: 0.55rem;
-  border: 1.5px solid var(--accent);
+  border: 1.5px solid var(--link);
 }
 
 .bp-index {
-  color: var(--accent);
+  color: var(--link);
   font-variant-numeric: tabular-nums;
 }
 
@@ -507,12 +353,12 @@
    major grid in the trace colour. `.bp-grid-fade` lays the same paper behind
    its content and fades it out downward so body text never sits on lines. */
 .bp-grid {
-  background-color: var(--bg);
+  background-color: var(--background);
   background-image:
     linear-gradient(var(--grid-line-major) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-line-major) 1px, transparent 1px),
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
   background-size:
     120px 120px,
     120px 120px,
@@ -530,11 +376,7 @@
       color-mix(in oklch, var(--primary) 12%, transparent),
       transparent 55%
     ),
-    linear-gradient(
-      180deg,
-      color-mix(in oklch, var(--bg-elevated) 55%, transparent),
-      transparent 68%
-    );
+    linear-gradient(180deg, color-mix(in oklch, var(--card) 55%, transparent), transparent 68%);
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -568,8 +410,8 @@
   background-image:
     linear-gradient(var(--grid-line-major) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-line-major) 1px, transparent 1px),
-    linear-gradient(var(--grid-line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
   background-size:
     120px 120px,
     120px 120px,
@@ -584,9 +426,9 @@
    vision, research), so the outline itself carries the status. */
 .bp-frame {
   position: relative;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--input);
   border-radius: var(--radius-sm);
-  background: var(--bg-elevated);
+  background: var(--card);
 }
 
 .bp-dashed {
@@ -623,7 +465,7 @@
   padding: 0.6rem 1rem;
   font-family: var(--font-mono);
   font-size: 0.75rem;
-  color: var(--fg-subtle);
+  color: var(--muted-foreground);
 }
 
 /* Margin notes: mono, small, and in the annotation amber only when the note
@@ -633,14 +475,14 @@
   font-size: 0.75rem;
   line-height: 1.5;
   letter-spacing: 0.01em;
-  color: var(--fg-subtle);
+  color: var(--muted-foreground);
 }
 
 .bp-note {
   font-family: var(--font-mono);
   font-size: 0.75rem;
   line-height: 1.5;
-  color: var(--annotation);
+  color: var(--warning);
 }
 
 .site-header {
@@ -651,12 +493,12 @@
 
 @supports not (backdrop-filter: blur(1px)) {
   .site-header {
-    background: var(--bg);
+    background: var(--background);
   }
 }
 
 .pull-quote {
-  border-left: 1px solid var(--accent);
+  border-left: 1px solid var(--link);
   padding-left: 1.5rem;
   font-family: var(--font-display);
   /* xl (25px) to 2xl (31px). */
@@ -671,7 +513,7 @@
   position: relative;
   overflow: hidden;
   border-radius: var(--radius-xl);
-  background: var(--bg-elevated);
+  background: var(--card);
   box-shadow: var(--elev-border);
 }
 
@@ -683,7 +525,7 @@
   padding: 0.8rem 1.1rem;
   border-bottom: 1px solid var(--border);
   font-size: 0.75rem;
-  color: var(--fg-muted);
+  color: var(--muted-foreground);
 }
 
 .instrument-body {
@@ -697,7 +539,7 @@
   font-size: 0.625rem;
   line-height: 1.55;
   letter-spacing: 0.04em;
-  color: var(--fg-subtle);
+  color: var(--muted-foreground);
 }
 
 .truth-row {
@@ -766,13 +608,13 @@ pre {
 }
 
 .ecosystem-map .map-canvas {
-  background-image: radial-gradient(var(--grid-line) 0.8px, transparent 0.8px);
+  background-image: radial-gradient(var(--border) 0.8px, transparent 0.8px);
   background-size: 16px 16px;
   overflow: hidden;
 }
 
 .ecosystem-map .map-canvas svg {
-  color: color-mix(in oklab, var(--accent) 42%, var(--border));
+  color: color-mix(in oklab, var(--link) 42%, var(--border));
 }
 
 .map-node-abbey,
@@ -817,7 +659,7 @@ pre {
 }
 
 .project-row:hover .project-row-name {
-  color: var(--accent);
+  color: var(--link);
 }
 
 @media (max-width: 720px) {
@@ -861,3 +703,5 @@ pre {
     font-size: clamp(2.55rem, 12vw, 3.5rem);
   }
 }
+
+/* LEGACY-END */

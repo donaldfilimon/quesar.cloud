@@ -18,8 +18,7 @@ export function CosineSimDemo() {
   const ay = cy - Math.sin(ar) * R;
   const bx = cx + Math.cos(br) * R;
   const by = cy - Math.sin(br) * R;
-  const col =
-    cos > 0.5 ? "var(--status-current)" : cos > -0.1 ? "var(--warn)" : "var(--destructive)";
+  const col = cos > 0.5 ? "var(--success)" : cos > -0.1 ? "var(--warning)" : "var(--destructive)";
 
   return (
     <div className="surface grid items-center gap-6 p-6 sm:grid-cols-2">
@@ -28,21 +27,21 @@ export function CosineSimDemo() {
         className="mx-auto w-full max-w-55"
         aria-label="Two vectors on a unit circle"
       >
-        <circle cx={cx} cy={cy} r={R} fill="none" stroke="var(--border-strong)" />
+        <circle cx={cx} cy={cy} r={R} fill="none" stroke="var(--input)" />
         <line x1={20} y1={cy} x2={200} y2={cy} stroke="var(--border)" />
         <line x1={cx} y1={20} x2={cx} y2={200} stroke="var(--border)" />
         <path d={`M ${cx} ${cy} L ${ax} ${ay}`} stroke="var(--primary)" strokeWidth="2.5" />
         <circle cx={ax} cy={ay} r="4" fill="var(--primary)" />
-        <path d={`M ${cx} ${cy} L ${bx} ${by}`} stroke="var(--aviva)" strokeWidth="2.5" />
-        <circle cx={bx} cy={by} r="4" fill="var(--aviva)" />
-        <circle cx={cx} cy={cy} r="3" fill="var(--fg)" />
+        <path d={`M ${cx} ${cy} L ${bx} ${by}`} stroke="var(--persona-aviva)" strokeWidth="2.5" />
+        <circle cx={bx} cy={by} r="4" fill="var(--persona-aviva)" />
+        <circle cx={cx} cy={cy} r="3" fill="var(--foreground)" />
       </svg>
       <div>
         <div className="text-5xl font-black" style={{ color: col }}>
           {cos.toFixed(3)}
         </div>
-        <div className="mb-5 text-xs text-fg-muted">cosine similarity (a · b / ‖a‖‖b‖)</div>
-        <label htmlFor={idA} className="mb-1 block text-xs text-accent">
+        <div className="mb-5 text-xs text-muted-foreground">cosine similarity (a · b / ‖a‖‖b‖)</div>
+        <label htmlFor={idA} className="mb-1 block text-xs text-link">
           Vector a — {a}°
         </label>
         <input
@@ -54,7 +53,7 @@ export function CosineSimDemo() {
           onChange={(e) => setA(+e.target.value)}
           className="mb-4 w-full accent-primary"
         />
-        <label htmlFor={idB} className="mb-1 block text-xs text-accent">
+        <label htmlFor={idB} className="mb-1 block text-xs text-link">
           Vector b — {b}°
         </label>
         <input

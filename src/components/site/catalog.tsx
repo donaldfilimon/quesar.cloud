@@ -32,16 +32,18 @@ export function CopyGrid({
     <div className={cn("grid gap-4", columns)}>
       {items.map((item) => {
         const inner = (
-          <Surface hover={Boolean(item.href)} accent={item.accent} className="h-full">
+          <Surface className="h-full">
             <div className="flex items-start justify-between gap-3">
               <div>
-                {item.kicker ? <p className="text-xs text-fg-subtle">{item.kicker}</p> : null}
-                <h3 className={cn("font-display text-xl", item.kicker && "mt-1")}>{item.title}</h3>
+                {item.kicker ? (
+                  <p className="text-xs text-muted-foreground">{item.kicker}</p>
+                ) : null}
+                <h3 className={cn("text-xl", item.kicker && "mt-1")}>{item.title}</h3>
               </div>
               {item.status ? <StatusBadge status={item.status} /> : null}
             </div>
-            <p className="mt-2 text-sm leading-relaxed text-fg-muted">{item.body}</p>
-            {item.note ? <p className="mt-3 text-xs text-fg-subtle">{item.note}</p> : null}
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
+            {item.note ? <p className="mt-3 text-xs text-muted-foreground">{item.note}</p> : null}
           </Surface>
         );
         if (!item.href) return <div key={item.title}>{inner}</div>;
@@ -57,12 +59,10 @@ export function CopyGrid({
 
 export function NamedGrid({
   items,
-  accent,
   nameClass,
   columns = "sm:grid-cols-2",
 }: {
   items: readonly { name: string; body: string }[];
-  accent?: "accent" | "abi" | "wdbx" | "abbey" | "aviva";
   nameClass?: string;
   columns?: string;
 }) {
@@ -70,9 +70,9 @@ export function NamedGrid({
     <ul className={cn("grid gap-3", columns)}>
       {items.map((item) => (
         <li key={item.name}>
-          <Surface accent={accent}>
+          <Surface>
             <p className={cn("font-mono text-sm", nameClass)}>{item.name}</p>
-            <p className="mt-2 text-sm text-fg-muted">{item.body}</p>
+            <p className="mt-2 text-sm text-muted-foreground">{item.body}</p>
           </Surface>
         </li>
       ))}
@@ -82,11 +82,11 @@ export function NamedGrid({
 
 export function CommandList({ rows }: { rows: readonly { cmd: string; note: string }[] }) {
   return (
-    <ul className="divide-y divide-border overflow-hidden rounded-xl shadow-border">
+    <ul className="divide-y divide-border overflow-hidden rounded-xl ring-1 ring-border">
       {rows.map((row) => (
-        <li key={row.cmd} className="bg-bg-elevated px-5 py-4">
-          <p className="font-mono text-xs text-fg">{row.cmd}</p>
-          <p className="mt-1 text-sm text-fg-muted">{row.note}</p>
+        <li key={row.cmd} className="bg-card px-5 py-4">
+          <p className="font-mono text-xs text-foreground">{row.cmd}</p>
+          <p className="mt-1 text-sm text-muted-foreground">{row.note}</p>
         </li>
       ))}
     </ul>
@@ -109,10 +109,10 @@ export function DataTable<T>({
       tabIndex={0}
       role="region"
       aria-label="Scrollable data table"
-      className="overflow-x-auto rounded-xl shadow-border focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+      className="overflow-x-auto rounded-xl ring-1 ring-border focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
     >
       <table className="w-full text-left text-sm" style={{ minWidth }}>
-        <thead className="bg-bg-elevated text-fg-muted">
+        <thead className="bg-card text-muted-foreground">
           <tr>
             {columns.map((col) => (
               <th key={col.header} className="px-4 py-3 font-medium">
@@ -121,7 +121,7 @@ export function DataTable<T>({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-border bg-bg">
+        <tbody className="divide-y divide-border bg-background">
           {rows.map((row) => (
             <tr key={rowKey(row)}>
               {columns.map((col) => (
@@ -157,13 +157,13 @@ export function PersonaGrid({
   return (
     <div className="grid gap-4 md:grid-cols-3">
       {items.map((item) => (
-        <Surface key={item.id} accent={item.color === "abi" ? "wdbx" : item.color} className="p-7">
-          <h3 className="flex items-center gap-2.5 font-display text-2xl">
+        <Surface key={item.id} className="p-7">
+          <h3 className="flex items-center gap-2.5 text-2xl">
             <span className={cn("size-2.5 rounded-full", personaDot[item.id])} aria-hidden="true" />
             {item.name}
           </h3>
-          <p className="mt-1 text-xs text-fg-subtle">{item.role}</p>
-          <p className="mt-4 text-sm leading-relaxed text-fg-muted">{item.body}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{item.role}</p>
+          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
         </Surface>
       ))}
     </div>
@@ -181,8 +181,8 @@ export function StatGrid({
     <div className={cn("grid gap-4", columns)}>
       {cells.map((cell) => (
         <div key={cell.k} className="surface p-4 text-center">
-          <p className="font-display text-3xl tabular">{cell.v}</p>
-          <p className="mt-1 text-xs text-fg-subtle">{cell.k}</p>
+          <p className="text-3xl tabular">{cell.v}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{cell.k}</p>
           {cell.tag ? (
             <div className="mt-2 flex justify-center">
               <ProvTag tag={cell.tag} />
@@ -196,10 +196,10 @@ export function StatGrid({
 
 export function ClaimList({ items }: { items: readonly string[] }) {
   return (
-    <ul className="grid gap-2 text-sm text-fg-muted sm:grid-cols-2">
+    <ul className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
       {items.map((item) => (
         <li key={item} className="flex gap-2">
-          <span className="text-status-planned" aria-hidden="true">
+          <span className="text-muted-foreground" aria-hidden="true">
             ○
           </span>
           {item}
@@ -218,8 +218,8 @@ export function IntegrityList({
     <ul className="grid gap-3 md:grid-cols-2">
       {rules.map((rule) => (
         <li key={rule.title} className="surface p-4">
-          <p className="text-xs text-accent">{rule.title}</p>
-          <p className="mt-2 text-sm text-fg-muted">{rule.body}</p>
+          <p className="text-xs text-link">{rule.title}</p>
+          <p className="mt-2 text-sm text-muted-foreground">{rule.body}</p>
         </li>
       ))}
     </ul>
@@ -235,12 +235,12 @@ export function TruthList({
     <div>
       {items.map((item, index) => (
         <article key={item.title} className="truth-row">
-          <span className="font-mono text-sm text-accent">
+          <span className="font-mono text-sm text-link">
             {item.n ?? String(index + 1).padStart(2, "0")}
           </span>
           <div>
-            <h3 className="font-display text-2xl tracking-tight">{item.title}</h3>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-fg-muted sm:text-base">
+            <h3 className="text-2xl tracking-tight">{item.title}</h3>
+            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
               {item.body}
             </p>
           </div>
@@ -265,10 +265,10 @@ export function MetricCard({
 }) {
   return (
     <Surface>
-      <p className="text-xs text-fg-subtle">{k}</p>
-      <p className="mt-2 font-display text-3xl tabular">{v}</p>
-      {sub ? <p className="mt-1 font-mono text-sm text-fg-muted">{sub}</p> : null}
-      {note ? <p className="mt-2 text-sm text-fg-muted">{note}</p> : null}
+      <p className="text-xs text-muted-foreground">{k}</p>
+      <p className="mt-2 text-3xl tabular">{v}</p>
+      {sub ? <p className="mt-1 font-mono text-sm text-muted-foreground">{sub}</p> : null}
+      {note ? <p className="mt-2 text-sm text-muted-foreground">{note}</p> : null}
       {children ? <div className="mt-3">{children}</div> : null}
     </Surface>
   );
@@ -297,7 +297,7 @@ export function PageClose({
             </Button>
           ) : null}
           {secondary?.map((item) => (
-            <Button key={item.to} asChild variant="secondary">
+            <Button key={item.to} asChild variant="outline">
               <Link to={item.to as never}>{item.label}</Link>
             </Button>
           ))}
@@ -314,7 +314,7 @@ export function PageClose({
 
 export function BulletSurface({ items }: { items: readonly string[] }) {
   return (
-    <ul className="grid gap-3 text-sm text-fg-muted sm:grid-cols-2">
+    <ul className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
       {items.map((item) => (
         <li key={item} className="surface px-4 py-3">
           {item}
@@ -328,7 +328,7 @@ export function HeroStatus({ status, note }: { status: StatusKind; note?: string
   return (
     <div className="mt-6 flex flex-wrap items-center gap-3">
       <StatusBadge status={status} />
-      {note ? <span className="text-sm text-fg-muted">{note}</span> : null}
+      {note ? <span className="text-sm text-muted-foreground">{note}</span> : null}
     </div>
   );
 }
@@ -339,7 +339,7 @@ export function ChipRow({ items }: { items: readonly string[] }) {
       {items.map((item) => (
         <span
           key={item}
-          className="rounded-full bg-muted px-3 py-1 font-mono text-2xs text-muted-foreground"
+          className="rounded-full bg-muted px-3 py-1 font-mono text-xs text-muted-foreground"
         >
           {item}
         </span>
@@ -370,7 +370,7 @@ export function FilterChips<T extends string>({
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "h-9 rounded-full px-3 font-mono text-2xs tracking-wide",
+              "h-9 rounded-full px-3 font-mono text-xs tracking-wide",
               active
                 ? "bg-primary text-primary-foreground"
                 : "bg-muted text-muted-foreground hover:text-foreground",
@@ -396,17 +396,17 @@ export function Pager({
   return (
     <div className="mt-12 flex flex-wrap gap-4 text-sm">
       {index ? (
-        <Link to={index.to as never} className="text-accent">
+        <Link to={index.to as never} className="text-link">
           {index.label}
         </Link>
       ) : null}
       {prev ? (
-        <Link to={prev.to as never} className="text-fg-muted hover:text-fg">
+        <Link to={prev.to as never} className="text-muted-foreground hover:text-foreground">
           {prev.label}
         </Link>
       ) : null}
       {next ? (
-        <Link to={next.to as never} className="text-fg-muted hover:text-fg">
+        <Link to={next.to as never} className="text-muted-foreground hover:text-foreground">
           {next.label}
         </Link>
       ) : null}

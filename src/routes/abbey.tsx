@@ -36,7 +36,6 @@ function AbbeyPage() {
   return (
     <>
       <PageHero
-        eyebrow="Abbey"
         title="Intelligence Without Limits — with a claims ledger."
         lede="Abbey is the human-facing surface on MLAI architecture. Simple picture first: a local workspace with assistant context. Technical picture: a claims-honest companion over ABI and WDBX. That line belongs to Abbey, not to Quesar. This website does not provision an assistant session."
       >
@@ -46,21 +45,19 @@ function AbbeyPage() {
       </PageHero>
 
       <Section
-        eyebrow="On your devices"
         title="Abbey AI, the app."
         lede="A separate native app for iPhone, iPad and Mac, with the same three personas. It answers on your device by default."
       >
-        <p className="mb-6 text-base text-fg-muted">{abbeyBeta.release}</p>
+        <p className="mb-6 text-base text-muted-foreground">{abbeyBeta.release}</p>
         <div className="flex flex-wrap gap-3">
           <AbbeyBetaButton />
-          <Button asChild variant="secondary">
+          <Button asChild variant="outline">
             <Link to="/abbey-app">See the app</Link>
           </Button>
         </div>
       </Section>
 
       <Section
-        eyebrow="Simple"
         title="A local document workspace with assistant context."
         lede="The website-app in the integration repository is the workspace you run yourself. A local model is optional. Follow that app's own setup and account boundaries."
       >
@@ -73,12 +70,11 @@ function AbbeyPage() {
       </Section>
 
       <Section
-        eyebrow="Personas"
         title="Abbey, Aviva, Abi — profiles, not products."
         lede="Routing is a design mechanism described in the ABI tree. Per-persona quality is evaluated, not assumed. Product ABI is violet; persona Abi is cyan."
       >
         <PersonaGrid />
-        <p className="mt-6 text-sm text-fg-subtle">
+        <p className="mt-6 text-sm text-muted-foreground">
           The Abbey CLI uses a different persona axis — Gemma interprets, Max implements — carried
           by prompts under fm and abi backends. Those are not distinct models and not a second
           product line.
@@ -95,7 +91,6 @@ function AbbeyPage() {
       </Section>
 
       <Section
-        eyebrow="Technical"
         title="Companion, ledger, refusal."
         lede="The Abbey CLI/TUI is the companion that will not claim what the ledger cannot prove. WDBX is optional memory, off by default, with SQLite as the default store."
       >
@@ -109,10 +104,10 @@ function AbbeyPage() {
             { k: "Out of scope", v: String(abbeyLedger.outOfScope) },
           ]}
         />
-        <p className="mt-4 mb-6 text-sm text-fg-muted">
+        <p className="mt-4 mb-6 text-sm text-muted-foreground">
           Enumerated with evidence in <code className="font-mono">{abbeyLedger.source}</code>,
           schema {abbeyLedger.schema}, digest{" "}
-          <code className="font-mono text-2xs break-all">{abbeyLedger.digest}</code>.{" "}
+          <code className="font-mono text-xs break-all">{abbeyLedger.digest}</code>.{" "}
           <ProvTag tag="reported" className="ml-1 align-middle" />
         </p>
         <StatGrid
@@ -123,7 +118,7 @@ function AbbeyPage() {
             { k: "Open todos", v: String(abbeyWorkflow.open) },
           ]}
         />
-        <p className="mt-4 mb-6 text-sm text-fg-subtle">
+        <p className="mt-4 mb-6 text-sm text-muted-foreground">
           Executable workflow ledger from <code className="font-mono">{abbeyWorkflow.source}</code>:{" "}
           {abbeyWorkflow.done} done, {abbeyWorkflow.inProgress} in progress,{" "}
           {abbeyWorkflow.proposed} proposed, {abbeyWorkflow.blocked} blocked.{" "}

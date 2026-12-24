@@ -20,20 +20,18 @@ function WdbxPage() {
   return (
     <>
       <PageHero
-        eyebrow="WDBX"
         title="Memory is not a lookup."
         lede="A vector database can retrieve similar content. An episodic substrate must also preserve context, causal dependencies, outcomes, versions, constraints, and evidence — so a later query can ask what happened, what was predicted, what was done, what followed, and why this record is trusted."
       >
         <div className="mt-6 flex flex-wrap gap-3">
           <StatusBadge status="current" />
-          <span className="text-sm text-fg-muted">
+          <span className="text-sm text-muted-foreground">
             Structural substrate is in source. Evidence-weighted retrieval is planned.
           </span>
         </div>
       </PageHero>
 
       <Section
-        eyebrow="Capabilities"
         title="Implemented structure. Honest gaps."
         lede="Status is measured against the source, not against a product name. Storage integrity does not establish truth. The reference cluster protocol does not establish production sharding."
       >
@@ -46,14 +44,13 @@ function WdbxPage() {
               header: "Concern",
               cell: (row) => <span className="font-medium">{row.concern}</span>,
             },
-            { header: "What exists", className: "text-fg-muted", cell: (row) => row.what },
+            { header: "What exists", className: "text-muted-foreground", cell: (row) => row.what },
             { header: "Status", cell: (row) => <StatusBadge status={row.status} /> },
           ]}
         />
       </Section>
 
       <Section
-        eyebrow="Configuration"
         title="Facts from the active crate."
         lede="Not latency, not recall, not QPS. Graph construction parameters as the Rust tree sets them."
       >
@@ -63,9 +60,9 @@ function WdbxPage() {
         <SpecList rows={wdbxSpecs} />
       </Section>
 
-      <Section eyebrow="Crates" title="The substrate ABI owns.">
-        <NamedGrid items={wdbxCrates} accent="wdbx" nameClass="text-wdbx" />
-        <p className="mt-4 text-sm text-fg-subtle">
+      <Section title="The substrate ABI owns.">
+        <NamedGrid items={wdbxCrates} nameClass="text-persona-abi" />
+        <p className="mt-4 text-sm text-muted-foreground">
           Crate names keep the <code className="font-mono">abi-</code> prefix deliberately. ABI owns
           this layer. The repository provides source, not a hosted database. Extracted from
           donaldfilimon/abi on 2026-08-22 with history preserved. A Python witness encoder at{" "}

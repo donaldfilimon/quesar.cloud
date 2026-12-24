@@ -14,7 +14,7 @@ export function GithubSectionStatus({
 }) {
   const state = status?.state ?? "unavailable";
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
+    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
       <p role="status">
         {loading
           ? `Loading ${label}...`

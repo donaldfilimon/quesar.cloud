@@ -67,7 +67,7 @@ function RedirectToSignIn({ to = SIGN_IN_PATH }: { to?: string }) {
     else void navigate({ to: "/login", search: { next: next || "/console" }, replace: true });
   }, [navigate, next, router, to]);
   return (
-    <div className="mx-auto max-w-3xl px-4 py-24 text-sm text-fg-muted">
+    <div className="mx-auto max-w-3xl px-4 py-24 text-sm text-muted-foreground">
       Redirecting to sign in…
     </div>
   );
@@ -85,7 +85,9 @@ export function RequireSession({
   if (staticSite) return <ServerOnlyNotice feature={feature} className="my-24" />;
   if (isPending) {
     return (
-      <div className="mx-auto max-w-3xl px-4 py-24 text-sm text-fg-muted">Loading session…</div>
+      <div className="mx-auto max-w-3xl px-4 py-24 text-sm text-muted-foreground">
+        Loading session…
+      </div>
     );
   }
   if (!user) return <RedirectToSignIn />;
@@ -120,9 +122,9 @@ export function UserButton() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-56">
         <DropdownMenuLabel>Signed in</DropdownMenuLabel>
-        <p className="px-3 pb-2 text-sm text-fg">{label}</p>
+        <p className="px-3 pb-2 text-sm text-foreground">{label}</p>
         {user.primaryEmail && user.primaryEmail !== label ? (
-          <p className="-mt-1 px-3 pb-2 text-xs text-fg-subtle">{user.primaryEmail}</p>
+          <p className="-mt-1 px-3 pb-2 text-xs text-muted-foreground">{user.primaryEmail}</p>
         ) : null}
         <DropdownMenuSeparator />
         <DropdownMenuItem asChild>

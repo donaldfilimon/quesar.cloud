@@ -35,19 +35,18 @@ function ProductsPage() {
   return (
     <RouteFrame>
       <PageHero
-        eyebrow={clientExperience.landingIntros.products.eyebrow}
         title={clientExperience.landingIntros.products.title}
         lede={clientExperience.landingIntros.products.lede}
       />
       <Section>
-        <p className="max-w-3xl text-base leading-relaxed text-fg-muted">
+        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
           {clientExperience.landingIntros.products.availability}
         </p>
         <a
           href={clientExperience.landingIntros.products.sources[0]}
           target="_blank"
           rel="noreferrer"
-          className="mt-4 inline-block text-sm text-accent underline underline-offset-4"
+          className="mt-4 inline-block text-sm text-link underline underline-offset-4"
         >
           Inspect the source behind this page
         </a>
@@ -56,26 +55,25 @@ function ProductsPage() {
         <div className="grid gap-4 md:grid-cols-2">
           {productPages.map((product) => {
             const journey = productJourneys.find((item) => item.slug === product.slug);
-            const accent = product.accent === "aviva" ? "abi" : product.accent;
             return (
-              <Surface key={product.slug} accent={accent} className="flex h-full flex-col">
-                <p className="text-xs text-fg-subtle">{product.kicker}</p>
-                <h2 className="mt-1 font-display text-3xl tracking-tight">
+              <Surface key={product.slug} className="flex h-full flex-col">
+                <p className="text-xs text-muted-foreground">{product.kicker}</p>
+                <h2 className="mt-1 text-3xl tracking-tight">
                   <Link
                     to="/products/$slug"
                     params={{ slug: product.slug }}
-                    className="text-fg no-underline hover:underline"
+                    className="text-foreground no-underline hover:underline"
                   >
                     {product.name}
                   </Link>
                 </h2>
-                <p className="mt-3 text-base leading-relaxed text-fg">
+                <p className="mt-3 text-base leading-relaxed text-foreground">
                   {journey?.purpose ?? product.intro}
                 </p>
                 {journey ? (
                   <>
-                    <p className="mt-4 text-sm text-accent">{journey.availability}</p>
-                    <p className="mt-2 text-sm leading-relaxed text-fg-muted">
+                    <p className="mt-4 text-sm text-link">{journey.availability}</p>
+                    <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                       {journey.limitation}
                     </p>
                   </>
@@ -84,14 +82,14 @@ function ProductsPage() {
                   <Link
                     to="/products/$slug"
                     params={{ slug: product.slug }}
-                    className="text-fg underline underline-offset-4"
+                    className="text-foreground underline underline-offset-4"
                   >
                     Explore {product.name}
                   </Link>
                   {journey ? (
                     <AppLink
                       to={journey.setupHref}
-                      className="text-accent underline underline-offset-4"
+                      className="text-link underline underline-offset-4"
                     >
                       {journey.setupLabel}
                     </AppLink>
@@ -101,13 +99,13 @@ function ProductsPage() {
             );
           })}
         </div>
-        <p className="mt-10 text-sm text-fg-muted">
+        <p className="mt-10 text-sm text-muted-foreground">
           Choose by what you want to do:{" "}
-          <Link to="/get-started" className="text-accent underline underline-offset-4">
+          <Link to="/get-started" className="text-link underline underline-offset-4">
             Get started
           </Link>
           . Inspect the supporting{" "}
-          <Link to="/research" className="text-accent underline underline-offset-4">
+          <Link to="/research" className="text-link underline underline-offset-4">
             research collection
           </Link>
           .

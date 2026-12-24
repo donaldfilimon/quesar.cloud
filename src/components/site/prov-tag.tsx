@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
 export type Provenance = "measured" | "target" | "reported";
@@ -7,42 +8,36 @@ const PROVENANCE = {
     glyph: "●",
     label: "Measured",
     description: "Present in source, reproduced locally, or a configuration fact.",
-    chip: "border-abbey/30 bg-abbey/8 text-abbey",
+    chip: "text-success",
   },
   target: {
     glyph: "○",
     label: "Target",
     description: "Engineering goal. Never a result.",
-    chip: "border-warn/35 bg-warn/8 text-warn",
+    chip: "text-warning",
   },
   reported: {
     glyph: "◆",
     label: "Reported",
     description: "Cited from a named source. Not re-measured here.",
-    chip: "border-abi/30 bg-abi/8 text-abi",
+    chip: "text-link",
   },
 } as const;
 
 export function ProvTag({ tag, className }: { tag: Provenance; className?: string }) {
   const { glyph, label, chip } = PROVENANCE[tag];
   return (
-    <span
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold",
-        chip,
-        className,
-      )}
-    >
+    <Badge variant="outline" className={cn(chip, className)}>
       <span aria-hidden="true">{glyph}</span>
       {label}
-    </span>
+    </Badge>
   );
 }
 
 export function ProvLegend({ className }: { className?: string }) {
   return (
     <dl
-      className={cn("flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-fg-muted", className)}
+      className={cn("flex flex-col gap-2 text-xs text-muted-foreground", className)}
       aria-label="How figures on this site are labeled"
     >
       {(Object.keys(PROVENANCE) as Provenance[]).map((tag) => (

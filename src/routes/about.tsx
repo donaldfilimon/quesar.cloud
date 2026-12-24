@@ -18,32 +18,32 @@ export const Route = createFileRoute("/about")({
 function AboutPage() {
   return (
     <>
-      <PageHero eyebrow="About" title="Safety before scale." lede={site.origin} />
-      <Section eyebrow="Who we are" title={aboutWhoWeAre.title} lede={aboutWhoWeAre.body}>
-        <ul className="grid gap-3 font-mono text-sm text-accent sm:grid-cols-2">
+      <PageHero title="Safety before scale." lede={site.origin} />
+      <Section title={aboutWhoWeAre.title} lede={aboutWhoWeAre.body}>
+        <ul className="grid gap-3 font-mono text-sm text-link sm:grid-cols-2">
           {aboutWhoWeAre.identity.map((fact) => (
             <li key={fact} className="flex items-center gap-3">
-              <span className="size-1.5 shrink-0 rounded-full bg-accent" aria-hidden="true" />
+              <span className="size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
               {fact}
             </li>
           ))}
         </ul>
       </Section>
-      <Section eyebrow="Values" title="What the company is for.">
+      <Section title="What the company is for.">
         <CopyGrid
           items={about.values.map((value) => ({ title: value.title, body: value.description }))}
         />
       </Section>
-      <Section eyebrow="Our mission" title={aboutMission.title}>
+      <Section title={aboutMission.title}>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-start">
-          <p className="max-w-[66ch] text-lg leading-8 text-fg">{aboutMission.body}</p>
+          <p className="max-w-[66ch] text-lg leading-8 text-foreground">{aboutMission.body}</p>
           <SpecList rows={aboutMission.facts} />
         </div>
       </Section>
-      <Section eyebrow="Principles" title="Four lines we do not cross.">
+      <Section title="Four lines we do not cross.">
         <BulletSurface items={about.operatingPrinciples} />
       </Section>
-      <Section eyebrow="Thesis" title="Why on-device wins.">
+      <Section title="Why on-device wins.">
         <CopyGrid
           columns="md:grid-cols-3"
           items={about.investorThesis.map((item) => ({
@@ -52,7 +52,7 @@ function AboutPage() {
           }))}
         />
       </Section>
-      <Section eyebrow="Entity" title="Registration-level facts.">
+      <Section title="Registration-level facts.">
         <SpecList rows={about.companyFacts} />
       </Section>
       <PageClose

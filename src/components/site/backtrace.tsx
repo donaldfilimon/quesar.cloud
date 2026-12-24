@@ -52,44 +52,46 @@ const rows: TraceRow[] = [
  */
 export function Backtrace({ className }: { className?: string }) {
   return (
-    <figure className={cn("rounded-lg bg-bg-elevated shadow-border", className)}>
+    <figure className={cn("rounded-lg bg-card ring-1 ring-border", className)}>
       <div className="border-b border-border px-5 py-5 sm:px-6">
-        <p className="text-sm text-fg-muted">Answer</p>
-        <p className="mt-1.5 font-display text-xl leading-snug tracking-tight sm:text-2xl">
+        <p className="text-sm text-muted-foreground">Answer</p>
+        <p className="mt-1.5 text-xl leading-snug tracking-tight sm:text-2xl">
           Keep the German customer records in-region.
         </p>
       </div>
       <div className="relative px-5 py-5 sm:px-6">
         <span
-          className="chain-draw absolute top-7 bottom-9 left-[1.6rem] w-0.5 bg-accent sm:left-[1.85rem]"
+          className="chain-draw absolute top-7 bottom-9 left-[1.6rem] w-0.5 bg-primary sm:left-[1.85rem]"
           aria-hidden="true"
         />
-        <p className="pl-7 text-sm text-fg-muted">Because of, strongest first</p>
+        <p className="pl-7 text-sm text-muted-foreground">Because of, strongest first</p>
         <ol className="relative mt-3 grid gap-4">
           {rows.map((row) => (
             <li key={row.id} className="grid grid-cols-[1.25rem_minmax(0,1fr)] gap-2.5">
               <span
                 className={cn(
-                  "relative mt-1.5 size-2.5 justify-self-center rounded-full ring-4 ring-bg-elevated",
+                  "relative mt-1.5 size-2.5 justify-self-center rounded-full ring-4 ring-card",
                   row.dot,
                 )}
                 aria-hidden="true"
               />
               <div className="min-w-0">
                 <div className="flex items-baseline justify-between gap-3">
-                  <span className="truncate font-mono text-xs text-fg-muted">{row.src}</span>
+                  <span className="truncate font-mono text-xs text-muted-foreground">
+                    {row.src}
+                  </span>
                   <span className={cn("font-mono text-xs tabular-nums", row.text)}>
                     {row.weight.toFixed(2)}
                   </span>
                 </div>
-                <p className="mt-1 text-base leading-snug text-fg">{row.excerpt}</p>
+                <p className="mt-1 text-base leading-snug text-foreground">{row.excerpt}</p>
                 <div className="mt-2 h-1 rounded-full bg-muted" aria-hidden="true">
                   <i
                     className={cn("block h-full rounded-full", row.dot)}
                     style={{ width: `${row.weight * 100}%` }}
                   />
                 </div>
-                <p className="mt-1.5 font-mono text-2xs text-fg-subtle">
+                <p className="mt-1.5 font-mono text-xs text-muted-foreground">
                   {row.id} <span aria-hidden="true">←</span>
                   <span className="sr-only">parent</span> {row.parent}{" "}
                   <span className="sr-only">, via {row.persona}</span>
@@ -99,7 +101,7 @@ export function Backtrace({ className }: { className?: string }) {
           ))}
         </ol>
       </div>
-      <figcaption className="border-t border-border px-5 py-3 text-xs text-fg-subtle sm:px-6">
+      <figcaption className="border-t border-border px-5 py-3 text-xs text-muted-foreground sm:px-6">
         Illustrative trace. Bar length is the retrieval weight; each block names its parent hash.
       </figcaption>
     </figure>

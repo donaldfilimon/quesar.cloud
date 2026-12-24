@@ -49,7 +49,6 @@ function BlogPage() {
   return (
     <RouteFrame>
       <PageHero
-        eyebrow="Lab notes"
         title="Notes with their hedges left on."
         lede="Research notes for teams building serious AI systems: retrieval, autonomy, interface design, evaluation, and the discipline to move from experiments to reliable operations. If a figure appears, it is tagged or it does not ship."
       />
@@ -57,7 +56,7 @@ function BlogPage() {
         <CopyGrid items={blogRubrics} columns="md:grid-cols-3" />
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4">
           <FilterChips label="Note tag" value={tag} onChange={setTag} options={tagOptions} />
-          <a href="/feed.xml" className="font-mono text-xs tracking-wide text-accent">
+          <a href="/feed.xml" className="font-mono text-xs tracking-wide text-link">
             RSS feed
           </a>
         </div>

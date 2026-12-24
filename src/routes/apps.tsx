@@ -17,19 +17,18 @@ function AppsPage() {
   return (
     <>
       <PageHero
-        eyebrow={clientExperience.landingIntros.apps.eyebrow}
         title={clientExperience.landingIntros.apps.title}
         lede={clientExperience.landingIntros.apps.lede}
       />
       <Section>
-        <p className="max-w-3xl text-base leading-relaxed text-fg-muted">
+        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
           {clientExperience.landingIntros.apps.availability}
         </p>
         <a
           href={clientExperience.landingIntros.apps.sources[0]}
           target="_blank"
           rel="noreferrer"
-          className="mt-4 inline-block text-sm text-accent underline underline-offset-4"
+          className="mt-4 inline-block text-sm text-link underline underline-offset-4"
         >
           Inspect the source behind this page
         </a>

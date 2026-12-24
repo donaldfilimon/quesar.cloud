@@ -6,8 +6,8 @@ function Mark({ className, mono = false }: { className?: string; mono?: boolean 
   return (
     <span
       className={cn(
-        "relative inline-flex size-8 shrink-0 items-center justify-center rounded-[3px]",
-        mono ? "text-current" : "border border-accent bg-bg-elevated text-accent",
+        "relative inline-flex size-8 shrink-0 items-center justify-center rounded-lg",
+        mono ? "text-current" : "bg-primary text-primary-foreground",
         className,
       )}
       aria-hidden="true"
@@ -32,12 +32,12 @@ function Mark({ className, mono = false }: { className?: string; mono?: boolean 
 
 export function Logo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link to="/" className="flex items-center gap-2.5 text-fg no-underline">
+    <Link to="/" className="flex items-center gap-2.5 text-foreground no-underline">
       <Mark />
       <span className="flex flex-col leading-none">
-        <span className="font-display text-[1.05rem] font-bold tracking-tight">Quesar</span>
+        <span className="text-[1.05rem] font-semibold tracking-tight">Quesar</span>
         {!compact ? (
-          <span className="mt-1 text-xs font-medium text-fg-subtle">
+          <span className="mt-1 text-xs font-medium text-muted-foreground">
             <span className="sr-only"> </span>by MLAI
           </span>
         ) : null}

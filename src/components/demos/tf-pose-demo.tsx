@@ -207,7 +207,7 @@ const TFPoseDemo = () => {
   return (
     <div className="grid grid-cols-1 gap-8 lg:grid-cols-2">
       <div
-        className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-border bg-bg-elevated"
+        className="relative aspect-[4/3] overflow-hidden rounded-3xl border border-border bg-card"
         data-state={status}
         aria-busy={busy}
       >
@@ -237,7 +237,7 @@ const TFPoseDemo = () => {
             className={
               status === "running" || status === "error"
                 ? "sr-only"
-                : "inline-flex items-center rounded-lg border border-border bg-bg px-4 py-2 text-sm text-fg"
+                : "inline-flex items-center rounded-lg border border-border bg-background px-4 py-2 text-sm text-foreground"
             }
           >
             {status === "error" ? "" : STATUS_TEXT[status]}
@@ -246,7 +246,7 @@ const TFPoseDemo = () => {
             role="alert"
             className={
               status === "error"
-                ? "max-w-sm rounded-lg border border-destructive/40 border-l-4 bg-bg p-4 text-left text-sm text-destructive"
+                ? "max-w-sm rounded-lg border border-destructive/40 border-l-4 bg-background p-4 text-left text-sm text-destructive"
                 : "sr-only"
             }
           >
@@ -255,18 +255,18 @@ const TFPoseDemo = () => {
         </div>
       </div>
       <div className="surface p-6">
-        <h2 className="font-display text-xl text-fg">How it works</h2>
-        <p className="mt-3 text-sm leading-relaxed text-fg-muted">
+        <h2 className="text-xl text-foreground">How it works</h2>
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           TensorFlow.js runs the PoseNet model (MobileNetV1) on your webcam feed. It estimates
           seventeen body keypoints per frame, such as shoulders, elbows and knees, and draws the
           confident ones over the video.
         </p>
-        <p className="mt-3 text-sm leading-relaxed text-fg-muted">
-          <strong className="text-fg">Privacy:</strong> no video or personal data leaves your
-          browser. The model weights are downloaded from Google&apos;s public model storage. The
-          camera stops when you leave this page.
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
+          <strong className="text-foreground">Privacy:</strong> no video or personal data leaves
+          your browser. The model weights are downloaded from Google&apos;s public model storage.
+          The camera stops when you leave this page.
         </p>
-        <p className="mt-3 text-sm leading-relaxed text-fg-muted">
+        <p className="mt-3 text-sm leading-relaxed text-muted-foreground">
           This is an isolated prototype, separate from the MLAI platform, not a production vision
           stack.
         </p>

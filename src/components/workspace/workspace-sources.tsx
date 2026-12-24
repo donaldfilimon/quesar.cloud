@@ -71,7 +71,7 @@ const FILTERS: readonly (readonly [string, WorkspaceFileKind | null])[] = [
   [KIND_LABEL.pdf, "pdf"],
 ];
 
-const EYEBROW = "text-xs text-fg-subtle";
+const EYEBROW = "text-xs text-muted-foreground";
 
 export function WorkspaceSources() {
   const [view, setView] = useState<"rows" | "grid">("rows");
@@ -193,9 +193,9 @@ export function WorkspaceSources() {
     <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className={cn(EYEBROW, "text-accent")}>Connected sources</p>
-          <h2 className="mt-1 font-display text-2xl">Files</h2>
-          <p className="mt-1 font-mono text-2xs text-fg-muted">
+          <p className={cn(EYEBROW, "text-link")}>Connected sources</p>
+          <h2 className="mt-1 text-2xl">Files</h2>
+          <p className="mt-1 font-mono text-xs text-muted-foreground">
             {sources === null ? "Loading" : `${matched.length} shown`} · last {DEFAULT_WINDOW.days}{" "}
             days · read-only
           </p>
@@ -222,7 +222,9 @@ export function WorkspaceSources() {
                 aria-pressed={view === id}
                 className={cn(
                   "flex h-9 items-center gap-1.5 px-3 text-xs",
-                  view === id ? "bg-primary/10 text-fg" : "text-fg-muted hover:bg-muted",
+                  view === id
+                    ? "bg-primary/10 text-foreground"
+                    : "text-muted-foreground hover:bg-muted",
                 )}
               >
                 <Icon size={14} aria-hidden />
@@ -239,7 +241,7 @@ export function WorkspaceSources() {
           className={cn(
             "mt-4 rounded-md border px-3 py-2 text-sm",
             notice.tone === "ok"
-              ? "border-border text-fg"
+              ? "border-border text-foreground"
               : "border-destructive/40 text-destructive",
           )}
         >
@@ -248,7 +250,7 @@ export function WorkspaceSources() {
       ) : null}
 
       {connectionsError !== null ? (
-        <p className="mt-4 rounded-md border border-border px-3 py-2 text-sm text-fg-muted">
+        <p className="mt-4 rounded-md border border-border px-3 py-2 text-sm text-muted-foreground">
           {connectionsError === 401
             ? "Sign in again to manage connected sources."
             : `Connection status is unavailable (HTTP ${connectionsError}).`}
@@ -267,8 +269,8 @@ export function WorkspaceSources() {
               className={cn(
                 "rounded-full border px-3 py-1 text-xs transition-colors",
                 on
-                  ? "border-primary/50 bg-primary/10 text-fg"
-                  : "border-border text-fg-muted hover:bg-muted",
+                  ? "border-primary/50 bg-primary/10 text-foreground"
+                  : "border-border text-muted-foreground hover:bg-muted",
               )}
             >
               {label} <span className="opacity-60">{counts[label] ?? 0}</span>
@@ -279,7 +281,7 @@ export function WorkspaceSources() {
 
       {sources === null ? (
         <Panel>
-          <p className="text-sm text-fg-muted">Loading connected sources…</p>
+          <p className="text-sm text-muted-foreground">Loading connected sources…</p>
         </Panel>
       ) : (
         sources.map((source) => (
@@ -322,7 +324,7 @@ function SourceSection({
   return (
     <section className="mb-7 last:mb-0" aria-label={source.label}>
       <div className="mb-3 flex flex-wrap items-center gap-2.5">
-        <Icon size={15} aria-hidden className="text-accent" />
+        <Icon size={15} aria-hidden className="text-link" />
         <h3 className="text-sm font-semibold">{source.label}</h3>
         <span className={EYEBROW}>
           {source.status === "ok"
@@ -337,12 +339,14 @@ function SourceSection({
         {connection?.stored ? (
           <>
             {connection.accountEmail ? (
-              <span className="font-mono text-2xs text-fg-muted">{connection.accountEmail}</span>
+              <span className="font-mono text-xs text-muted-foreground">
+                {connection.accountEmail}
+              </span>
             ) : null}
             <Button
               type="button"
               size="sm"
-              variant="secondary"
+              variant="outline"
               disabled={busy}
               onClick={() => onDisconnect(provider)}
             >
@@ -420,14 +424,14 @@ function FileRows({ files }: { files: WorkspaceFile[] }) {
             className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-border px-4 py-2.5 text-sm no-underline last:border-b-0 hover:bg-muted sm:grid-cols-[minmax(0,3fr)_110px_130px_90px]"
           >
             <span className="flex min-w-0 items-center gap-2.5">
-              <Icon size={14} aria-hidden className="shrink-0 text-accent" />
-              <span className="truncate text-fg">{file.title}</span>
+              <Icon size={14} aria-hidden className="shrink-0 text-link" />
+              <span className="truncate text-foreground">{file.title}</span>
             </span>
-            <span className="hidden font-mono text-2xs text-fg-muted sm:block">
+            <span className="hidden font-mono text-xs text-muted-foreground sm:block">
               {KIND_LABEL[file.kind]}
             </span>
-            <span className="text-xs text-fg-muted">{formatModified(file.modified)}</span>
-            <span className="hidden text-right font-mono text-2xs text-fg-muted sm:block">
+            <span className="text-xs text-muted-foreground">{formatModified(file.modified)}</span>
+            <span className="hidden text-right font-mono text-xs text-muted-foreground sm:block">
               {formatFileSize(file.sizeBytes)}
             </span>
           </a>
@@ -450,10 +454,10 @@ function FileGrid({ files }: { files: WorkspaceFile[] }) {
             rel="noreferrer noopener"
             className="flex flex-col gap-3 rounded-lg border border-border p-4 no-underline hover:bg-muted"
           >
-            <Icon size={28} aria-hidden className="text-accent" />
+            <Icon size={28} aria-hidden className="text-link" />
             <span className="min-w-0">
-              <span className="block truncate text-sm text-fg">{file.title}</span>
-              <span className="mt-1 block font-mono text-2xs text-fg-muted">
+              <span className="block truncate text-sm text-foreground">{file.title}</span>
+              <span className="mt-1 block font-mono text-xs text-muted-foreground">
                 {KIND_LABEL[file.kind]} · {formatModified(file.modified)} ·{" "}
                 {formatFileSize(file.sizeBytes)}
               </span>
@@ -472,7 +476,7 @@ function Panel({ children }: { children: React.ReactNode }) {
 function EmptyPanel({ title, detail }: { title: string; detail: string }) {
   return (
     <Panel>
-      <p className="text-sm text-fg-muted">{title}</p>
+      <p className="text-sm text-muted-foreground">{title}</p>
       <p className={cn(EYEBROW, "mt-1.5")}>{detail}</p>
     </Panel>
   );
@@ -492,7 +496,7 @@ function ConnectPanel({
 }) {
   return (
     <Panel>
-      <p className="mb-3 text-sm text-fg-muted">
+      <p className="mb-3 text-sm text-muted-foreground">
         {reconnect
           ? `The saved ${label} authorization can no longer be used. Reconnect to see your files again, or disconnect to remove it.`
           : `Connect ${label} to see your recent files here.`}

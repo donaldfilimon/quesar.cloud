@@ -48,14 +48,14 @@ function DocArticle() {
   return (
     <>
       <Crumbs items={[{ to: "/docs", label: "Docs" }, { label: doc.title }]} />
-      <PageHero eyebrow={doc.group} title={doc.title} lede={doc.description} compact />
+      <PageHero title={doc.title} lede={doc.description} compact />
       <Section className="!pt-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_14rem]">
           <DocSidebar current={doc.slug} />
           <div>
             <MathArticleBody sections={doc.body}>
               <SourceChips sources={doc.sources} />
-              <p className="mt-4 text-xs text-fg-subtle">
+              <p className="mt-4 text-xs text-muted-foreground">
                 Checked against these sources on{" "}
                 <time dateTime={doc.reviewedAt}>{doc.reviewedAt}</time>.
               </p>

@@ -57,7 +57,6 @@ export function QuasarNewSite() {
 
   return (
     <QuasarFrame
-      eyebrow="Quasar · local builder"
       title="New site"
       lede="Describe a site. The service copies its Next.js template into ~/.quasar/sites/<slug> and runs a generation job with Claude, using the Anthropic credentials of the machine it runs on."
     >
@@ -79,7 +78,7 @@ export function QuasarNewSite() {
               placeholder="Harbor"
               onChange={(event) => setName(event.target.value)}
             />
-            <p className="text-xs text-fg-subtle">
+            <p className="text-xs text-muted-foreground">
               Up to 60 characters. The folder name is derived from it.
             </p>
           </div>
@@ -93,14 +92,14 @@ export function QuasarNewSite() {
               placeholder="A quiet landing page for a harbour-side bakery, with opening hours and a map link."
               onChange={(event) => setPrompt(event.target.value)}
             />
-            <p className="text-xs text-fg-subtle">{prompt.trim().length} / 4000</p>
+            <p className="text-xs text-muted-foreground">{prompt.trim().length} / 4000</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Button type="submit" disabled={disabled}>
               {pending ? "Creating…" : "Create site"}
             </Button>
             {uncertain ? (
-              <Button type="button" variant="secondary" onClick={retry} disabled={pending}>
+              <Button type="button" variant="outline" onClick={retry} disabled={pending}>
                 Retry: refresh state
               </Button>
             ) : null}

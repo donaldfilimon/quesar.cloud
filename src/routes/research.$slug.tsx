@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { createFileRoute, Link, notFound } from "@/framework/router";
 import { MathArticleBody } from "@/components/site/math-article";
 import { AppLink } from "@/components/site/app-link";
@@ -59,16 +60,15 @@ function ResearchPaper() {
               ]
         }
       />
-      <PageHero
-        eyebrow={`${paper.tag} · ${paper.status}`}
-        title={paper.title}
-        lede={paper.abstract}
-        compact
-      >
-        <p className="mt-4 font-mono text-xs tracking-wide text-fg-muted">
-          {paper.authors} · {paper.date} · {paper.readTime} ·{" "}
-          {paper.documentType.replaceAll("-", " ")}
-        </p>
+      <PageHero title={paper.title} lede={paper.abstract} compact>
+        <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
+          <Badge variant="secondary">{paper.tag}</Badge>
+          <Badge variant="outline">{paper.status}</Badge>
+          <span>{paper.authors}</span>
+          <span>{paper.date}</span>
+          <span>{paper.readTime}</span>
+          <span className="capitalize">{paper.documentType.replaceAll("-", " ")}</span>
+        </div>
       </PageHero>
       <Section className="!pt-10">
         <div className="grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
@@ -76,13 +76,13 @@ function ResearchPaper() {
           <div>
             <div className="mb-8 grid gap-4 md:grid-cols-2">
               <Surface>
-                <p className="text-xs text-accent">Practical summary</p>
-                <p className="mt-2 text-sm text-fg-muted">{paper.practicalSummary}</p>
+                <p className="text-xs text-link">Practical summary</p>
+                <p className="mt-2 text-sm text-muted-foreground">{paper.practicalSummary}</p>
               </Surface>
               <Surface>
-                <p className="text-xs text-accent">Status</p>
-                <p className="mt-2 text-sm text-fg-muted">{paper.statusNote}</p>
-                <p className="mt-2 font-mono text-2xs text-fg-subtle">
+                <p className="text-xs text-link">Status</p>
+                <p className="mt-2 text-sm text-muted-foreground">{paper.statusNote}</p>
+                <p className="mt-2 font-mono text-xs text-muted-foreground">
                   Reviewed {paper.reviewedAt}
                 </p>
               </Surface>
@@ -93,17 +93,17 @@ function ResearchPaper() {
                   key={product.slug}
                   to="/products/$slug"
                   params={{ slug: product.slug }}
-                  className="text-accent"
+                  className="text-link"
                 >
                   Explore {product.name}
                 </Link>
               ))}
-              <Link to="/products" className="text-accent">
+              <Link to="/products" className="text-link">
                 All products
               </Link>
             </nav>
             <MathArticleBody sections={paper.body} />
-            <h3 className="mt-10 font-display text-xl">Limitations</h3>
+            <h3 className="mt-10 text-xl">Limitations</h3>
             <div className="mt-3">
               <BulletSurface items={paper.limitations} />
             </div>
@@ -119,8 +119,8 @@ function ResearchPaper() {
                   params={{ slug: next.slug }}
                   className="text-right no-underline"
                 >
-                  <span className="block text-xs text-fg-subtle">Next article</span>
-                  <span className="mt-1 block font-display text-lg text-fg hover:underline">
+                  <span className="block text-xs text-muted-foreground">Next article</span>
+                  <span className="mt-1 block text-lg text-foreground hover:underline">
                     {next.title}
                   </span>
                 </Link>
@@ -149,14 +149,14 @@ function Related({ paper }: { paper: (typeof research.publications)[number] }) {
     <div className="mt-12 grid gap-8">
       {siblings.length ? (
         <div>
-          <h3 className="font-display text-xl">More on this track</h3>
+          <h3 className="text-xl">More on this track</h3>
           <ul className="mt-3 grid gap-3">
             {siblings.map((item) => (
               <li key={item.slug}>
                 <Link
                   to="/research/$slug"
                   params={{ slug: item.slug }}
-                  className="text-sm text-accent no-underline hover:underline"
+                  className="text-sm text-link no-underline hover:underline"
                 >
                   {item.title}
                 </Link>
@@ -167,14 +167,14 @@ function Related({ paper }: { paper: (typeof research.publications)[number] }) {
       ) : null}
       {cases.length ? (
         <div>
-          <h3 className="font-display text-xl">Nested implementations</h3>
+          <h3 className="text-xl">Nested implementations</h3>
           <ul className="mt-3 grid gap-3">
             {cases.map((item) => (
               <li key={item.slug}>
                 <Link
                   to="/research/implementations/$slug"
                   params={{ slug: item.slug }}
-                  className="text-sm text-accent no-underline hover:underline"
+                  className="text-sm text-link no-underline hover:underline"
                 >
                   {item.title}
                 </Link>
@@ -192,17 +192,17 @@ function Evidence({ paper }: { paper: (typeof research.publications)[number] }) 
   return (
     <div className="mt-10 grid gap-8">
       <div>
-        <h3 className="font-display text-xl">Supporting sources</h3>
+        <h3 className="text-xl">Supporting sources</h3>
         <ul className="mt-3 space-y-3">
           {paper.sources.map((source) => (
             <li key={`${source.url}-${source.title}`} className="surface p-4">
               <AppLink
                 to={source.url}
-                className="text-sm font-medium text-accent no-underline hover:underline"
+                className="text-sm font-medium text-link no-underline hover:underline"
               >
                 {source.title}
               </AppLink>
-              <p className="mt-1 text-xs text-fg-muted">
+              <p className="mt-1 text-xs text-muted-foreground">
                 {source.kind} · revision{" "}
                 <code className="break-all font-mono">{source.revision}</code>
               </p>
@@ -212,22 +212,22 @@ function Evidence({ paper }: { paper: (typeof research.publications)[number] }) 
       </div>
       {paper.attachments.length ? (
         <div>
-          <h3 className="font-display text-xl">Downloads</h3>
+          <h3 className="text-xl">Downloads</h3>
           <ul className="mt-3 space-y-3">
             {paper.attachments.map((attachment) => (
               <li key={attachment.url} className="surface p-4">
                 <a
                   href={attachment.url}
                   download
-                  className="text-sm font-medium text-accent no-underline hover:underline"
+                  className="text-sm font-medium text-link no-underline hover:underline"
                 >
                   {attachment.title} (PDF)
                 </a>
-                <p className="mt-1 text-xs text-fg-muted">
+                <p className="mt-1 text-xs text-muted-foreground">
                   {attachment.edition === "historical" ? "Historical edition" : "Current edition"} ·{" "}
                   {attachment.date} · {attachment.pages} pages
                 </p>
-                <p className="mt-1 break-all font-mono text-2xs text-fg-subtle">
+                <p className="mt-1 break-all font-mono text-xs text-muted-foreground">
                   SHA-256: {attachment.sha256}
                 </p>
               </li>

@@ -17,7 +17,7 @@ export function PromptInput({
   return (
     <form
       onSubmit={onSubmit}
-      className={cn("grid gap-3 rounded-xl bg-card p-5 shadow-border", className)}
+      className={cn("grid gap-3 rounded-xl bg-card p-5 ring-1 ring-border", className)}
       {...props}
     >
       {children}
@@ -39,7 +39,7 @@ export function PromptInputTextarea({
     <div className="grid gap-2">
       <div>
         <Label htmlFor={id}>{label}</Label>
-        {hint ? <p className="mt-1 text-xs text-fg-subtle">{hint}</p> : null}
+        {hint ? <p className="mt-1 text-xs text-muted-foreground">{hint}</p> : null}
       </div>
       <Textarea id={id} className={cn("min-h-28", className)} {...props} />
     </div>

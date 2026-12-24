@@ -48,7 +48,7 @@ export function BlockMath({ tex }: { tex: string }) {
       // need to be able to focus it to scroll (WCAG 2.1.1, axe scrollable-region-focusable).
       <div
         tabIndex={0}
-        className="my-1 overflow-x-auto rounded-lg border border-border bg-bg-subtle px-5 py-4 font-mono text-xs text-fg-subtle"
+        className="my-1 overflow-x-auto rounded-lg border border-border bg-muted px-5 py-4 font-mono text-xs text-muted-foreground"
       >
         {tex}
       </div>
@@ -58,7 +58,7 @@ export function BlockMath({ tex }: { tex: string }) {
   return (
     <div
       tabIndex={0}
-      className="my-1 overflow-x-auto rounded-lg border border-border bg-bg-subtle px-5 py-4 text-[0.95em] text-fg"
+      className="my-1 overflow-x-auto rounded-lg border border-border bg-muted px-5 py-4 text-[0.95em] text-foreground"
       // KaTeX output generated from trusted in-repo LaTeX strings, rendered
       // with output:"htmlAndMathml" and throwOnError:false. No user input reaches this.
       dangerouslySetInnerHTML={{ __html: renderTex(katex, tex) }}

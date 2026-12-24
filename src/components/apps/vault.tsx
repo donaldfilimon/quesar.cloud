@@ -61,17 +61,19 @@ export function VaultApp() {
   }
 
   return (
-    <div className="overflow-hidden rounded-3xl bg-bg-elevated shadow-border lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+    <div className="overflow-hidden rounded-3xl bg-card ring-1 ring-border lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       <aside className="border-b border-border lg:border-r lg:border-b-0">
         <div className="flex items-center justify-between px-4 py-3">
-          <p className="text-xs text-accent">Vault</p>
+          <p className="text-xs text-link">Vault</p>
           <Button type="button" size="sm" onClick={createNote}>
             New
           </Button>
         </div>
         <ul className="max-h-64 overflow-y-auto lg:max-h-[28rem]">
           {notes.length === 0 ? (
-            <li className="px-4 py-6 text-sm text-fg-muted">Empty. Notes stay in this browser.</li>
+            <li className="px-4 py-6 text-sm text-muted-foreground">
+              Empty. Notes stay in this browser.
+            </li>
           ) : (
             notes.map((note) => (
               <li key={note.id}>
@@ -82,10 +84,10 @@ export function VaultApp() {
                     setTitle(note.title);
                     setBody(note.body);
                   }}
-                  className={`block w-full px-4 py-3 text-left ${note.id === active ? "bg-bg-subtle" : "hover:bg-bg-subtle"}`}
+                  className={`block w-full px-4 py-3 text-left ${note.id === active ? "bg-muted" : "hover:bg-muted"}`}
                 >
                   <p className="truncate text-sm font-medium">{note.title || "Untitled"}</p>
-                  <p className="truncate text-xs text-fg-subtle">
+                  <p className="truncate text-xs text-muted-foreground">
                     {new Date(note.updated).toLocaleString()}
                   </p>
                 </button>
@@ -103,7 +105,7 @@ export function VaultApp() {
                 setTitle(event.target.value);
                 persist(event.target.value, body);
               }}
-              className="w-full bg-transparent font-display text-2xl outline-none"
+              className="w-full bg-transparent text-2xl outline-none"
             />
             <textarea
               value={body}
@@ -111,12 +113,12 @@ export function VaultApp() {
                 setBody(event.target.value);
                 persist(title, event.target.value);
               }}
-              className="mt-4 min-h-64 w-full resize-y bg-transparent text-sm leading-relaxed text-fg-muted outline-none"
+              className="mt-4 min-h-64 w-full resize-y bg-transparent text-sm leading-relaxed text-muted-foreground outline-none"
               placeholder="Note stored in this browser's localStorage."
             />
           </>
         ) : (
-          <p className="text-sm text-fg-muted">Create a note to start the vault.</p>
+          <p className="text-sm text-muted-foreground">Create a note to start the vault.</p>
         )}
       </div>
     </div>

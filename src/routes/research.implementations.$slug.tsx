@@ -40,12 +40,7 @@ function ImplementationPage() {
           { label: item.title },
         ]}
       />
-      <PageHero
-        eyebrow="Research · implementation"
-        title={item.title}
-        lede={item.summary}
-        compact
-      />
+      <PageHero title={item.title} lede={item.summary} compact />
       <Section className="!pt-10">
         <div className="grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
           <ResearchSidebar current={item.slug} />
@@ -54,7 +49,7 @@ function ImplementationPage() {
             <div className="mt-8">
               <ArticleBody sections={item.sections} />
             </div>
-            <h3 className="mt-10 font-display text-xl">Limitations</h3>
+            <h3 className="mt-10 text-xl">Limitations</h3>
             <div className="mt-3">
               <BulletSurface items={item.limitations} />
             </div>

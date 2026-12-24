@@ -83,23 +83,21 @@ function ResearchPage() {
   return (
     <RouteFrame>
       <PageHero
-        eyebrow="Research"
         title="Ideas with their evidence attached."
         lede="Six tracks, the public notes on each, and the nested implementation cases that pin those claims to source. Citations stay on the page. Borrowed benchmarks do not."
       />
 
       <Section
-        eyebrow="Tracks"
         title="Start from the subject, not a paper pile."
         lede="Six research areas, from AI assistance and durable memory to evidence selection and integration. Start with practical applications, then inspect the sources, implementation status, and limitations."
       >
-        <p className="-mt-6 mb-8 text-sm text-fg-muted">
+        <p className="-mt-6 mb-8 text-sm text-muted-foreground">
           Put these ideas in context:{" "}
-          <Link to="/products" className="text-accent">
+          <Link to="/products" className="text-link">
             explore ABI, Abbey, WDBX and Quasar
           </Link>
           , or{" "}
-          <Link to="/get-started" className="text-accent">
+          <Link to="/get-started" className="text-link">
             choose a starting point
           </Link>
           .
@@ -117,7 +115,6 @@ function ResearchPage() {
       </Section>
 
       <Section
-        eyebrow="Topics"
         title="Precise language. No borrowed benchmarks."
         lede="If a number is not produced by a repository test or a documented artifact, it does not appear here."
       >
@@ -130,7 +127,7 @@ function ResearchPage() {
         />
       </Section>
 
-      <Section eyebrow="Collection" title="Notes, overviews, and implementation guides.">
+      <Section title="Notes, overviews, and implementation guides.">
         <div className="grid gap-3">
           <FilterChips
             label="Research track"
@@ -156,12 +153,12 @@ function ResearchPage() {
                 params={{ slug: paper.slug }}
                 className="no-underline"
               >
-                <Surface hover>
-                  <p className="text-xs text-accent">
+                <Surface>
+                  <p className="text-xs text-link">
                     {paper.tag} · {paper.documentType.replaceAll("-", " ")} · {paper.status} ·{" "}
                     {paper.date} · {paper.readTime}
                   </p>
-                  <h3 className="mt-2 font-display text-xl">{paper.title}</h3>
+                  <h3 className="mt-2 text-xl">{paper.title}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
                     {paper.practicalSummary}
                   </p>
@@ -173,7 +170,6 @@ function ResearchPage() {
       </Section>
 
       <Section
-        eyebrow="Implementations"
         title="Nested cases. Each one names the source it depends on."
         lede="These sit under /research/implementations. They are implementation readings, not extra benchmark claims."
       >
@@ -185,9 +181,9 @@ function ResearchPage() {
               params={{ slug: item.slug }}
               className="no-underline"
             >
-              <Surface hover className="h-full">
-                <p className="text-xs text-accent">{item.relatedTopics.join(" · ")}</p>
-                <h3 className="mt-2 font-display text-xl">{item.title}</h3>
+              <Surface className="h-full">
+                <p className="text-xs text-link">{item.relatedTopics.join(" · ")}</p>
+                <h3 className="mt-2 text-xl">{item.title}</h3>
                 <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.summary}</p>
               </Surface>
             </Link>
@@ -195,7 +191,7 @@ function ResearchPage() {
         </div>
       </Section>
 
-      <Section eyebrow="Sources" title="Setup and claims, on this site.">
+      <Section title="Setup and claims, on this site.">
         <CopyGrid
           items={researchSources.map((source) => ({
             title: source.title,

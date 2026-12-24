@@ -32,17 +32,17 @@ export function SessionsCard({
   const others = state.kind === "ready" ? state.sessions.filter((s) => !s.current) : [];
   return (
     <Surface>
-      <p className="text-xs text-fg-subtle">Active sessions</p>
+      <p className="text-xs text-muted-foreground">Active sessions</p>
       {state.kind === "loading" ? (
-        <p className="mt-3 text-sm text-fg-muted">Loading sessions…</p>
+        <p className="mt-3 text-sm text-muted-foreground">Loading sessions…</p>
       ) : null}
       {state.kind === "stale" ? (
-        <p className="mt-3 text-sm text-fg-muted">
+        <p className="mt-3 text-sm text-muted-foreground">
           This sign-in is more than a day old. Sign out and sign in again to manage sessions.
         </p>
       ) : null}
       {state.kind === "error" ? (
-        <p className="mt-3 text-sm text-status-partial" role="alert">
+        <p className="mt-3 text-sm text-warning" role="alert">
           {state.message}
         </p>
       ) : null}
@@ -55,20 +55,20 @@ export function SessionsCard({
                 className="flex flex-wrap items-start justify-between gap-3 border-t border-border pt-3"
               >
                 <div className="min-w-0 text-sm">
-                  <p className="truncate text-fg" title={session.userAgent ?? undefined}>
+                  <p className="truncate text-foreground" title={session.userAgent ?? undefined}>
                     {session.userAgent || "Unknown device"}
                   </p>
-                  <p className="text-xs text-fg-subtle">
+                  <p className="text-xs text-muted-foreground">
                     {session.ipAddress ? `${session.ipAddress} · ` : ""}
                     signed in {when(session.createdAt)} · expires {when(session.expiresAt)}
                   </p>
                 </div>
                 {session.current ? (
-                  <span className="text-xs text-status-current">This device</span>
+                  <span className="text-xs text-success">This device</span>
                 ) : (
                   <Button
                     type="button"
-                    variant="secondary"
+                    variant="outline"
                     size="sm"
                     disabled={busy}
                     onClick={() => onRevoke(session.id)}
@@ -81,20 +81,20 @@ export function SessionsCard({
           })}
         </ul>
       ) : null}
-      <p className="mt-4 text-xs text-fg-subtle">
+      <p className="mt-4 text-xs text-muted-foreground">
         Revoked sessions are refused on the next server session check. An already-open page may need
         a refresh.
       </p>
       <div className="mt-4 flex flex-wrap gap-2">
         <Button
           type="button"
-          variant="secondary"
+          variant="outline"
           disabled={busy || (state.kind === "ready" && others.length === 0)}
           onClick={onRevokeOthers}
         >
           Sign out other sessions
         </Button>
-        <Button type="button" variant="secondary" disabled={busy} onClick={onSignOutEverywhere}>
+        <Button type="button" variant="outline" disabled={busy} onClick={onSignOutEverywhere}>
           Sign out everywhere
         </Button>
       </div>

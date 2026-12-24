@@ -26,7 +26,6 @@ function PosePage() {
   return (
     <>
       <PageHero
-        eyebrow="Pose demo"
         title="Pose detection on your webcam, in this tab."
         lede="TensorFlow.js runs PoseNet locally and draws a skeleton over your camera feed. Nothing starts until you press Start, and no video leaves your browser. An isolated prototype, not a production vision stack."
         compact
@@ -36,7 +35,7 @@ function PosePage() {
           fallback={
             <div
               role="status"
-              className="flex aspect-[4/3] items-center justify-center rounded-3xl border border-border bg-bg-elevated text-xs text-fg-subtle lg:aspect-[8/3]"
+              className="flex aspect-[4/3] items-center justify-center rounded-3xl border border-border bg-card text-xs text-muted-foreground lg:aspect-[8/3]"
             >
               Loading
             </div>

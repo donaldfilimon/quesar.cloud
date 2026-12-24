@@ -38,10 +38,10 @@ export function ConversationHistory({
   return (
     <section aria-label="Conversations" className="grid content-start gap-3">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="text-sm font-medium text-fg">Conversations</h2>
+        <h2 className="text-sm font-medium text-foreground">Conversations</h2>
         <Button
           type="button"
-          variant="secondary"
+          variant="outline"
           size="sm"
           aria-label="New conversation"
           onClick={conversations.startNew}
@@ -51,7 +51,7 @@ export function ConversationHistory({
         </Button>
       </div>
       {error ? (
-        <p role="alert" className="text-sm text-status-partial">
+        <p role="alert" className="text-sm text-warning">
           {error}{" "}
           <button type="button" className="underline" onClick={() => void conversations.refresh()}>
             Retry
@@ -59,7 +59,7 @@ export function ConversationHistory({
         </p>
       ) : null}
       {items === null && !error ? (
-        <p className="text-sm text-fg-muted">Loading conversations…</p>
+        <p className="text-sm text-muted-foreground">Loading conversations…</p>
       ) : null}
       {all && all.length > 0 ? (
         <form
@@ -84,12 +84,12 @@ export function ConversationHistory({
               conversations.clearSearch();
             }}
           />
-          <Button type="submit" variant="secondary" aria-label="Search" disabled={busy}>
+          <Button type="submit" variant="outline" aria-label="Search" disabled={busy}>
             <Search className="size-4" aria-hidden />
           </Button>
         </form>
       ) : null}
-      <p role="status" className="text-xs text-fg-muted empty:hidden">
+      <p role="status" className="text-xs text-muted-foreground empty:hidden">
         {matches
           ? `${items?.length || "No"} matching ${items?.length === 1 ? "conversation" : "conversations"}.${
               matches.complete ? "" : " Only the most recent messages were searched."
@@ -97,7 +97,7 @@ export function ConversationHistory({
           : ""}
       </p>
       {all?.length === 0 ? (
-        <p className="text-sm text-fg-muted">
+        <p className="text-sm text-muted-foreground">
           None yet. A model reply saves its conversation here; catalog-only answers are not saved.
         </p>
       ) : null}
@@ -118,8 +118,8 @@ export function ConversationHistory({
                 disabled={busy}
                 onClick={() => void conversations.open(item.id, onOpen)}
               >
-                <span className="block truncate text-sm text-fg">{label(item)}</span>
-                <span className="mt-0.5 block text-xs text-fg-muted">
+                <span className="block truncate text-sm text-foreground">{label(item)}</span>
+                <span className="mt-0.5 block text-xs text-muted-foreground">
                   {item.variant && variantName ? `${variantName(item.variant)} · ` : ""}
                   {item.exchanges} {item.exchanges === 1 ? "exchange" : "exchanges"} ·{" "}
                   {when(item.updatedAt)}

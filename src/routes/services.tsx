@@ -1,3 +1,4 @@
+import { Badge } from "@/components/ui/badge";
 import { clientExperience } from "@/lib/mlai/categories/client-experience";
 import { createFileRoute, Link } from "@/framework/router";
 import { PageClose, PageHero, Section, Surface } from "@/components/site";
@@ -20,19 +21,18 @@ function ServicesPage() {
   return (
     <>
       <PageHero
-        eyebrow={clientExperience.landingIntros.services.eyebrow}
         title={clientExperience.landingIntros.services.title}
         lede={clientExperience.landingIntros.services.lede}
       />
       <Section>
-        <p className="max-w-3xl text-base leading-relaxed text-fg-muted">
+        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
           {clientExperience.landingIntros.services.availability}
         </p>
         <a
           href={clientExperience.landingIntros.services.sources[0]}
           target="_blank"
           rel="noreferrer"
-          className="mt-4 inline-block text-sm text-accent underline underline-offset-4"
+          className="mt-4 inline-block text-sm text-link underline underline-offset-4"
         >
           Inspect the source behind this page
         </a>
@@ -42,15 +42,15 @@ function ServicesPage() {
         <EngineeringEngagements />
       </Section>
 
-      <Section eyebrow="Core" title="Nine proposed engagement scopes.">
+      <Section title="Nine proposed engagement scopes.">
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
           {services.map((service) => (
             <Surface key={service.title} className="flex h-full flex-col">
-              <h3 className="font-display text-xl">{service.title}</h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-fg-muted">
+              <h3 className="text-xl">{service.title}</h3>
+              <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
                 {service.description}
               </p>
-              <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-fg-muted">
+              <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
                 {service.outcomes.map((outcome) => (
                   <li key={outcome}>{outcome}</li>
                 ))}
@@ -58,7 +58,7 @@ function ServicesPage() {
               <Link
                 to="/contact"
                 search={{ service: service.title }}
-                className="mt-5 inline-flex items-center gap-2 border-t border-border pt-4 text-sm text-accent no-underline hover:underline"
+                className="mt-5 inline-flex items-center gap-2 border-t border-border pt-4 text-sm text-link no-underline hover:underline"
               >
                 Discuss this service <span aria-hidden="true">→</span>
               </Link>
@@ -68,14 +68,14 @@ function ServicesPage() {
       </Section>
 
       <Section
-        eyebrow="Proposed engagement process"
+        note={<Badge variant="secondary">Proposed engagement process</Badge>}
         title="Define the release evidence together."
         lede="These four proposed phases identify deliverables to agree for each project: a register, a harness, a baseline, and acceptance criteria."
       >
         <StepList steps={engagement} />
       </Section>
 
-      <Section eyebrow="Fit" title="What we say no to.">
+      <Section title="What we say no to.">
         <div className="grid gap-4 md:grid-cols-2">
           {refusals.map((refusal) => (
             <Callout key={refusal.label} label={refusal.label}>
@@ -87,7 +87,7 @@ function ServicesPage() {
           <Button asChild>
             <Link to="/contact">Discuss your project</Link>
           </Button>
-          <Button asChild variant="secondary">
+          <Button asChild variant="outline">
             <Link to="/architecture">Read the architecture</Link>
           </Button>
         </div>

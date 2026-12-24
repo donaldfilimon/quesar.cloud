@@ -30,18 +30,22 @@ function ProjectPage() {
   if (!project) throw notFound();
   return (
     <>
-      <PageHero eyebrow={project.kind} title={project.name} lede={project.tagline} />
+      <PageHero title={project.name} lede={project.tagline}>
+        <p className="mt-4 font-medium">{project.kind}</p>
+      </PageHero>
       <Section>
-        <p className="max-w-3xl text-base leading-relaxed text-fg-muted">{project.description}</p>
+        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
+          {project.description}
+        </p>
         <div className="mt-8">
           <BulletSurface items={project.scope} />
         </div>
         <Surface className="mt-6">
-          <p className="text-xs text-accent">Limit</p>
-          <p className="mt-2 text-sm leading-relaxed text-fg-muted">{project.limit}</p>
+          <p className="text-xs text-link">Limit</p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{project.limit}</p>
         </Surface>
         <p className="mt-8 text-sm">
-          <AppLink to={project.source.url} className="text-accent">
+          <AppLink to={project.source.url} className="text-link">
             {project.source.title}
           </AppLink>
         </p>

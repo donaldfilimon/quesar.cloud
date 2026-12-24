@@ -7,7 +7,7 @@ import { StatusBadge } from "@/components/site/status-badge";
 import { Instrument } from "@/components/site/instrument";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { Hint } from "@/components/ui/tooltip";
+import { Hint } from "@/components/site/hint";
 
 const DESKTOP_ORDER = [
   ["user"],
@@ -35,10 +35,10 @@ const borderByAccent = {
 } as const;
 
 const ringByAccent = {
-  abi: "ring-abi/50",
-  wdbx: "ring-wdbx/50",
-  abbey: "ring-abbey/50",
-  accent: "ring-accent/50",
+  abi: "ring-persona-abi/50",
+  wdbx: "ring-persona-abi/50",
+  abbey: "ring-persona-abbey/50",
+  accent: "ring-primary/50",
 } as const;
 
 function nodeById(id: string): ArchNode {
@@ -112,7 +112,7 @@ export function ArchitectureDiagram({
           </p>
           <div className="mb-4 flex flex-wrap gap-x-4 gap-y-1 px-1">
             {(Object.keys(layerCopy) as Array<keyof typeof layerCopy>).map((layer) => (
-              <span key={layer} className="text-xs text-fg-subtle">
+              <span key={layer} className="text-xs text-muted-foreground">
                 {layerCopy[layer]}
               </span>
             ))}
@@ -156,19 +156,19 @@ export function ArchitectureDiagram({
         </div>
       </Instrument>
 
-      <aside className="rounded-[28px] bg-bg-elevated p-6 shadow-border sm:p-7" aria-live="polite">
-        <p className="text-xs text-fg-subtle">{layerCopy[node.layer]}</p>
+      <aside className="rounded-[28px] bg-card p-6 ring-1 ring-border sm:p-7" aria-live="polite">
+        <p className="text-xs text-muted-foreground">{layerCopy[node.layer]}</p>
         <div className="mt-2 flex flex-wrap items-center gap-3">
-          <h3 className="font-display text-2xl tracking-tight">{node.name}</h3>
+          <h3 className="text-2xl tracking-tight">{node.name}</h3>
           <StatusBadge status={node.status} />
         </div>
-        <p className="mt-4 text-sm leading-relaxed text-fg-muted">
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
           {compact ? node.summary : node.detail}
         </p>
         <CapabilityList title="Current in source" items={node.implemented} positive />
         <Separator className="my-5" />
         <CapabilityList title="Not claimed" items={node.notClaimed} className="mt-0" />
-        <p className="mt-5 text-xs text-fg-subtle">Arrow keys move between nodes</p>
+        <p className="mt-5 text-xs text-muted-foreground">Arrow keys move between nodes</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <Button asChild>
             <Link to="/console" search={{ node: node.id }}>
@@ -176,7 +176,7 @@ export function ArchitectureDiagram({
             </Link>
           </Button>
           {compact ? (
-            <Button asChild variant="secondary">
+            <Button asChild variant="outline">
               <Link to="/architecture" search={{ node: node.id }}>
                 Open full architecture
               </Link>
@@ -190,7 +190,7 @@ export function ArchitectureDiagram({
           <Hint label="Copy a shareable URL for this node">
             <button
               type="button"
-              className="inline-flex h-11 items-center px-3 text-sm font-medium text-fg-muted hover:text-fg"
+              className="inline-flex h-11 items-center px-3 text-sm font-medium text-muted-foreground hover:text-foreground"
               onClick={() => {
                 const url = `${window.location.origin}/architecture?node=${node.id}`;
                 void navigator.clipboard.writeText(url).then(
@@ -211,7 +211,7 @@ export function ArchitectureDiagram({
 function FlowRail() {
   return (
     <div className="flex h-7 items-center justify-center" aria-hidden="true">
-      <svg width="12" height="28" viewBox="0 0 12 28" className="text-accent">
+      <svg width="12" height="28" viewBox="0 0 12 28" className="text-link">
         <line
           className="flow-line"
           x1="6"
@@ -249,19 +249,21 @@ function NodeButton({
       onClick={() => onSelect(node.id)}
       onFocus={() => onSelect(node.id)}
       className={cn(
-        "w-full rounded-[12px] border-l-4 px-3 py-3 text-left shadow-border transition-[box-shadow,background-color] duration-150",
-        stacked ? "bg-bg" : "max-w-md bg-bg",
+        "w-full rounded-[12px] border-l-4 px-3 py-3 text-left ring-1 ring-border transition-[box-shadow,background-color] duration-150",
+        stacked ? "bg-background" : "max-w-md bg-background",
         borderByAccent[accent],
         selected
-          ? cn("bg-bg-subtle shadow-border-hover ring-1", ringByAccent[accent])
-          : "hover:shadow-border-hover",
+          ? cn("bg-muted ring-1 ring-foreground/20 ring-1", ringByAccent[accent])
+          : "hover:ring-1 ring-foreground/20",
       )}
     >
       <span className="flex items-center justify-between gap-3">
         <span className="text-sm font-medium">{node.name}</span>
         <StatusBadge status={node.status} />
       </span>
-      <span className="mt-1 block text-xs leading-relaxed text-fg-muted">{node.summary}</span>
+      <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
+        {node.summary}
+      </span>
     </button>
   );
 }
@@ -279,14 +281,14 @@ function CapabilityList({
 }) {
   return (
     <div className={cn("mt-5", className)}>
-      <p className="text-xs text-fg-subtle">{title}</p>
+      <p className="text-xs text-muted-foreground">{title}</p>
       <ul className="mt-2 space-y-1.5">
         {items.map((item) => (
-          <li key={item} className="flex gap-2 text-sm text-fg-muted">
+          <li key={item} className="flex gap-2 text-sm text-muted-foreground">
             <span
               className={cn(
                 "mt-1.5 size-1.5 shrink-0 rounded-full",
-                positive ? "bg-status-current" : "bg-border-strong",
+                positive ? "bg-success" : "bg-input",
               )}
               aria-hidden="true"
             />

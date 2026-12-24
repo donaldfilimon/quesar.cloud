@@ -73,7 +73,7 @@ function ProductPage(): ReactNode {
   ];
   return (
     <>
-      <PageHero eyebrow={product.kicker} title={product.name} lede={product.intro}>
+      <PageHero title={product.name} lede={product.intro}>
         {product.slug === "abbey-app" ? (
           <div className="mt-8">
             <AbbeyBetaButton size="lg" />
@@ -81,16 +81,11 @@ function ProductPage(): ReactNode {
         ) : null}
       </PageHero>
       {product.sections.map((section) => (
-        <Section
-          key={section.title}
-          eyebrow={section.eyebrow}
-          title={section.title}
-          lede={section.sub}
-        >
+        <Section key={section.title} title={section.title} lede={section.sub}>
           {section.paragraphs.map((p) => (
             <p
               key={p.slice(0, 40)}
-              className="mt-3 max-w-3xl text-sm leading-relaxed text-fg-muted sm:text-base"
+              className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base"
             >
               {p}
             </p>
@@ -98,11 +93,11 @@ function ProductPage(): ReactNode {
           {section.equations?.length ? (
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {section.equations.map((eq) => (
-                <Surface key={eq.tex} className="h-full text-fg">
+                <Surface key={eq.tex} className="h-full text-foreground">
                   <div className="overflow-x-auto">
                     <BlockMath tex={eq.tex} />
                   </div>
-                  <p className="mt-3 text-xs leading-relaxed text-fg-muted">{eq.note}</p>
+                  <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{eq.note}</p>
                 </Surface>
               ))}
             </div>
@@ -124,19 +119,13 @@ function ProductPage(): ReactNode {
               }
             >
               {section.pillars.map((pillar) => (
-                <Surface
-                  key={pillar.title}
-                  accent={
-                    (pillar.accent ?? product.accent) === "aviva"
-                      ? "abi"
-                      : (pillar.accent ?? product.accent)
-                  }
-                  className="flex h-full flex-col"
-                >
-                  <h3 className="font-display text-xl">{pillar.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-fg-muted">{pillar.description}</p>
+                <Surface key={pillar.title} className="flex h-full flex-col">
+                  <h3 className="text-xl">{pillar.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                    {pillar.description}
+                  </p>
                   {pillar.eq ? (
-                    <div className="mt-auto overflow-x-auto pt-4 text-fg">
+                    <div className="mt-auto overflow-x-auto pt-4 text-foreground">
                       <BlockMath tex={pillar.eq} />
                     </div>
                   ) : null}
@@ -177,7 +166,7 @@ function ProductPage(): ReactNode {
           ) : null}
         </Section>
       ))}
-      <Section eyebrow="Next" title="Keep going.">
+      <Section title="Keep going.">
         <NextUp items={next} />
       </Section>
       <PageClose

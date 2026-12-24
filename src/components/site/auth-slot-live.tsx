@@ -16,7 +16,7 @@ export default function LiveAuthSlot() {
       <SignedOut>
         <Link
           to="/login"
-          className="inline-flex h-11 items-center rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-fg-muted no-underline hover:text-fg"
+          className="inline-flex h-11 items-center rounded-md px-2.5 text-sm font-medium whitespace-nowrap text-muted-foreground no-underline hover:text-foreground"
         >
           Sign in
         </Link>

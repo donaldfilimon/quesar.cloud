@@ -1,0 +1,101 @@
+/* Names and palette used only by the cinematic rooms and design boards. They match
+   the films and stills captured from those rooms, so they stay apart from the site's
+   theme in src/styles.css, which imports this file. */
+@theme inline {
+  --font-display: var(--type-display);
+
+  --color-bg: var(--bg);
+  --color-bg-elevated: var(--bg-elevated);
+  --color-bg-subtle: var(--bg-subtle);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent-fg: var(--accent-fg);
+  --color-abi: var(--abi);
+  --color-wdbx: var(--wdbx);
+  --color-abbey: var(--abbey);
+  --color-aviva: var(--aviva);
+  --color-border-strong: var(--border-strong);
+  --color-status-current: var(--status-current);
+  --color-status-partial: var(--status-partial);
+  --color-status-planned: var(--status-planned);
+  --color-warn: var(--warn);
+
+  --shadow-border: var(--elev-border);
+  --shadow-border-hover: var(--elev-border-hover);
+}
+
+/* Dark on every page theme. The doubled class outranks the page theme. */
+.mlai-ds.mlai-ds {
+  color-scheme: dark;
+  --background: #050508;
+  --foreground: #f8fafc;
+  --card: #0d111b;
+  --card-foreground: #f8fafc;
+  --popover: #0d111b;
+  --popover-foreground: #f8fafc;
+  --primary: #00d4ff;
+  --primary-foreground: #02151a;
+  --secondary: #151b26;
+  --secondary-foreground: #f8fafc;
+  --muted: #151b26;
+  --muted-foreground: #a9b7cb;
+  --destructive: #f08070;
+  --border: #253044;
+  --input: #35435a;
+  --ring: #00d4ff;
+  --chart-1: #00d4ff;
+  --chart-2: #7fc49b;
+  --chart-3: #e0b060;
+  --chart-4: #b69aff;
+  --chart-5: #a9b7cb;
+  --radius: 0.5rem;
+  --sidebar: #0d111b;
+  --sidebar-foreground: #f8fafc;
+  --sidebar-primary: #00d4ff;
+  --sidebar-primary-foreground: #02151a;
+  --sidebar-accent: #151b26;
+  --sidebar-accent-foreground: #f8fafc;
+  --sidebar-border: #253044;
+  --sidebar-ring: #00d4ff;
+
+  --bg: var(--background);
+  --bg-elevated: var(--card);
+  --bg-subtle: var(--muted);
+  --fg: var(--foreground);
+  --fg-muted: var(--muted-foreground);
+  --fg-subtle: #8f9fb7;
+  --accent: var(--primary);
+  --accent-fg: var(--primary-foreground);
+  --abi: #b69aff;
+  --wdbx: var(--primary);
+  --abbey: #7fc49b;
+  --aviva: #b69aff;
+  --persona-abbey: #7fc49b;
+  --persona-aviva: #b69aff;
+  --persona-abi: var(--primary);
+  --warn: #e0b060;
+  --border-strong: #43526b;
+  --status-current: #7fc49b;
+  --status-partial: #e0b060;
+  --status-planned: var(--fg-subtle);
+  --elev-border: 0 0 0 1px var(--border);
+  --elev-border-hover: 0 0 0 1px color-mix(in oklch, var(--primary) 55%, var(--border));
+  --grid-line: color-mix(in oklch, var(--foreground) 5%, transparent);
+  --grad: linear-gradient(92deg, var(--primary), var(--abi));
+  --brand-seam: linear-gradient(90deg, transparent, var(--primary), transparent);
+  --surface-sheen: none;
+  --subtle-foreground: var(--fg-subtle);
+  --accent-foreground: var(--primary-foreground);
+  --link: var(--primary);
+  --success: var(--status-current);
+  --warning: var(--status-partial);
+
+  /* The films were captured in these faces. */
+  --type-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --type-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
+  --type-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-sans: var(--type-sans);
+  --font-display: var(--type-display);
+  --font-mono: var(--type-mono);
+}

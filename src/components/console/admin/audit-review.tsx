@@ -81,7 +81,7 @@ export function AuditReview() {
 
   return (
     <div className="grid gap-6">
-      <div className="grid gap-3 rounded-xl bg-card p-5 shadow-border">
+      <div className="grid gap-3 rounded-xl bg-card p-5 ring-1 ring-border">
         <div>
           <Label htmlFor="admin-reason">Reason for this access</Label>
           <Textarea
@@ -93,7 +93,7 @@ export function AuditReview() {
             onChange={(event) => setReason(event.target.value)}
             placeholder={`Why you are reviewing these records (${REASON_MIN}–${REASON_MAX} characters). Logged with every action.`}
           />
-          <p className="mt-1 font-mono text-2xs text-fg-subtle">
+          <p className="mt-1 font-mono text-xs text-muted-foreground">
             {trimmed.length}/{REASON_MAX}
           </p>
         </div>
@@ -111,29 +111,31 @@ export function AuditReview() {
           Load reason-logged inventory
         </Button>
         {error ? (
-          <p role="alert" className="text-sm text-status-partial">
+          <p role="alert" className="text-sm text-warning">
             {error}
           </p>
         ) : null}
       </div>
 
-      {audits?.length === 0 ? <p className="text-sm text-fg-muted">No live audits match.</p> : null}
+      {audits?.length === 0 ? (
+        <p className="text-sm text-muted-foreground">No live audits match.</p>
+      ) : null}
       {audits && audits.length > 0 ? (
         <ul className="grid gap-2">
           {audits.map((audit) => (
             <li
               key={audit.id}
-              className="grid gap-3 rounded-lg bg-card p-3 shadow-border sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
+              className="grid gap-3 rounded-lg bg-card p-3 ring-1 ring-border sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
             >
               <div className="min-w-0">
-                <p className="truncate font-mono text-xs text-fg">{audit.userId}</p>
-                <p className="mt-1 text-xs text-fg-subtle">
+                <p className="truncate font-mono text-xs text-foreground">{audit.userId}</p>
+                <p className="mt-1 text-xs text-muted-foreground">
                   {audit.model} · {when(audit.createdAt)} · expires {day(audit.expiresAt)}
                 </p>
               </div>
               <div className="flex gap-2">
                 <Button
-                  variant="secondary"
+                  variant="outline"
                   size="sm"
                   disabled={busy || !reasonOk}
                   onClick={() => void read(audit.id)}

@@ -16,7 +16,6 @@ function AbbeyAppPrivacyPage() {
   return (
     <>
       <PageHero
-        eyebrow="Abbey AI"
         title="Privacy in the app."
         lede={`For the Abbey AI app on iPhone, iPad and Mac. This website has its own policy. Last updated ${ABBEY_APP_UPDATED}.`}
         compact
@@ -25,8 +24,8 @@ function AbbeyAppPrivacyPage() {
         <div className="grid max-w-3xl gap-4">
           {abbeyAppPrivacy.map((section) => (
             <Surface key={section.title}>
-              <h2 className="font-display text-xl">{section.title}</h2>
-              <p className="mt-3 text-base leading-relaxed text-fg-muted">{section.body}</p>
+              <h2 className="text-xl">{section.title}</h2>
+              <p className="mt-3 text-base leading-relaxed text-muted-foreground">{section.body}</p>
             </Surface>
           ))}
         </div>

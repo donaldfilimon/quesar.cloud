@@ -136,7 +136,7 @@ export function WorkspaceApp() {
     <div className="overflow-hidden rounded-xl border border-border bg-card lg:grid lg:min-h-[32rem] lg:grid-cols-[16rem_minmax(0,1fr)_18rem]">
       <aside className="border-b border-border lg:border-r lg:border-b-0">
         <div className="flex items-center justify-between gap-2 px-3 py-3">
-          <p className="text-xs text-accent">Documents</p>
+          <p className="text-xs text-link">Documents</p>
           <Button type="button" size="sm" onClick={createDoc}>
             New
           </Button>
@@ -155,17 +155,17 @@ export function WorkspaceApp() {
             <li key={doc.id} className="group flex items-stretch">
               <button
                 type="button"
-                className={`min-h-11 flex-1 px-3 py-2 text-left text-sm ${doc.id === active ? "bg-primary/10 text-fg" : "text-fg-muted hover:bg-muted"}`}
+                className={`min-h-11 flex-1 px-3 py-2 text-left text-sm ${doc.id === active ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted"}`}
                 onClick={() => openDoc(doc)}
               >
                 <span className="block truncate">{doc.title || "Untitled"}</span>
-                <span className="mt-0.5 block font-mono text-2xs text-fg-subtle">
+                <span className="mt-0.5 block font-mono text-xs text-muted-foreground">
                   {new Date(doc.updated).toLocaleDateString()}
                 </span>
               </button>
               <button
                 type="button"
-                className="px-3 text-xs text-fg-subtle hover:text-fg"
+                className="px-3 text-xs text-muted-foreground hover:text-foreground"
                 aria-label={`Delete ${doc.title || "Untitled"}`}
                 onClick={() => removeDoc(doc.id)}
               >
@@ -174,7 +174,7 @@ export function WorkspaceApp() {
             </li>
           ))}
           {visible.length === 0 ? (
-            <li className="px-3 py-4 text-sm text-fg-muted">No documents match.</li>
+            <li className="px-3 py-4 text-sm text-muted-foreground">No documents match.</li>
           ) : null}
         </ul>
       </aside>
@@ -189,9 +189,9 @@ export function WorkspaceApp() {
                 setTitle(event.target.value);
                 persist(event.target.value, body);
               }}
-              className="w-full bg-transparent font-display text-2xl outline-none"
+              className="w-full bg-transparent text-2xl outline-none"
             />
-            <p className="mt-2 font-mono text-2xs text-fg-subtle">
+            <p className="mt-2 font-mono text-xs text-muted-foreground">
               {words} words · saved in this browser
             </p>
             <textarea
@@ -201,29 +201,29 @@ export function WorkspaceApp() {
                 setBody(event.target.value);
                 persist(title, event.target.value);
               }}
-              className="mt-4 min-h-72 w-full resize-y bg-transparent text-sm leading-relaxed text-fg-muted outline-none"
+              className="mt-4 min-h-72 w-full resize-y bg-transparent text-sm leading-relaxed text-muted-foreground outline-none"
             />
           </>
         ) : null}
       </div>
       <aside className="p-4 sm:p-5">
-        <p className="text-xs text-accent">Assistant</p>
+        <p className="text-xs text-link">Assistant</p>
         {staticSite ? (
           <>
-            <p className="mt-2 text-sm leading-relaxed text-fg-muted">
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
               Documents on this page stay in this browser.
             </p>
             <ServerOnlyNotice feature="Asking Abbey" compact className="mt-4" />
           </>
         ) : (
           <>
-            <p className="mt-2 text-xs text-fg-muted">
+            <p className="mt-2 text-xs text-muted-foreground">
               {user
                 ? "Signed in. Live model is user-initiated and capped."
                 : "Local notes work offline. Sign in to ask Abbey."}
             </p>
             <AiConsentPanel consent={consent} busy={status === "asking"} />
-            <p className="mt-3 text-xs text-fg-muted">
+            <p className="mt-3 text-xs text-muted-foreground">
               Ask Abbey sends this document’s title, the first 800 body characters, and your
               question to the configured model provider. A successful exchange is stored as a sealed
               audit before its reply is shown. Editing alone stays in this browser.
@@ -236,7 +236,7 @@ export function WorkspaceApp() {
               disabled={status === "asking"}
               value={question}
               onChange={(event) => setQuestion(event.target.value.slice(0, 400))}
-              className="mt-3 min-h-24 w-full rounded-md bg-bg px-3 py-2 text-sm shadow-border outline-none"
+              className="mt-3 min-h-24 w-full rounded-md bg-background px-3 py-2 text-sm ring-1 ring-border outline-none"
             />
             <Button
               type="button"
@@ -251,7 +251,7 @@ export function WorkspaceApp() {
             {answer ? (
               <p
                 role={status === "error" ? "alert" : "status"}
-                className="mt-4 text-sm leading-relaxed text-fg-muted"
+                className="mt-4 text-sm leading-relaxed text-muted-foreground"
               >
                 {answer}
               </p>

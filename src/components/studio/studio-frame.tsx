@@ -36,7 +36,7 @@ export function Field({
       <Label htmlFor={id}>{label}</Label>
       {children({ id, ...(hint ? { "aria-describedby": `${id}-hint` } : {}) })}
       {hint ? (
-        <p id={`${id}-hint`} className="text-xs text-fg-muted">
+        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
           {hint}
         </p>
       ) : null}
@@ -73,9 +73,9 @@ export function StudioFrame<K extends DocumentKind>({
       <aside className="grid content-start gap-6">
         <section aria-label={`Your ${noun}s`} className="grid gap-3">
           <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-medium text-fg">Your {noun}s</h2>
+            <h2 className="text-sm font-medium text-foreground">Your {noun}s</h2>
             <Button
-              variant="secondary"
+              variant="outline"
               size="sm"
               disabled={busy}
               aria-label={`New ${noun}`}
@@ -86,7 +86,7 @@ export function StudioFrame<K extends DocumentKind>({
             </Button>
           </div>
           {index.error ? (
-            <p role="alert" className="text-sm text-status-partial">
+            <p role="alert" className="text-sm text-warning">
               {index.error}{" "}
               <button type="button" className="underline" onClick={() => void index.refresh()}>
                 Retry
@@ -94,9 +94,11 @@ export function StudioFrame<K extends DocumentKind>({
             </p>
           ) : null}
           {documents === null && !index.error ? (
-            <p className="text-sm text-fg-muted">Loading…</p>
+            <p className="text-sm text-muted-foreground">Loading…</p>
           ) : null}
-          {documents?.length === 0 ? <p className="text-sm text-fg-muted">{empty}</p> : null}
+          {documents?.length === 0 ? (
+            <p className="text-sm text-muted-foreground">{empty}</p>
+          ) : null}
           <ul className="grid max-h-96 gap-1 overflow-y-auto">
             {documents?.map((item) => {
               const title = item.title ?? `This ${noun} cannot be decrypted`;
@@ -117,8 +119,8 @@ export function StudioFrame<K extends DocumentKind>({
                       if (mayLeave()) void editor.open(item.id);
                     }}
                   >
-                    <span className="block truncate text-sm text-fg">{title}</span>
-                    <span className="mt-0.5 block text-xs text-fg-muted">
+                    <span className="block truncate text-sm text-foreground">{title}</span>
+                    <span className="mt-0.5 block text-xs text-muted-foreground">
                       {when(item.updatedAt)}
                     </span>
                   </button>
@@ -170,7 +172,7 @@ export function StudioFrame<K extends DocumentKind>({
               {saved ? "Save version" : createLabel}
             </Button>
             <Button
-              variant="secondary"
+              variant="outline"
               size="sm"
               type="button"
               disabled={busy || dirty || !saved?.canUndo}
@@ -180,7 +182,7 @@ export function StudioFrame<K extends DocumentKind>({
               Undo
             </Button>
             <Button
-              variant="secondary"
+              variant="outline"
               size="sm"
               type="button"
               disabled={busy || dirty || !saved?.canRedo}
@@ -189,7 +191,7 @@ export function StudioFrame<K extends DocumentKind>({
               <Redo2 className="size-4" aria-hidden />
               Redo
             </Button>
-            <p role="status" className="text-xs text-fg-muted">
+            <p role="status" className="text-xs text-muted-foreground">
               {busy ? "Working…" : dirty ? "Unsaved changes" : saved ? "Saved" : ""}
             </p>
           </div>

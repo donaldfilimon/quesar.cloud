@@ -79,6 +79,11 @@ export default tseslint.config(
     files: ["app/**/*.{ts,tsx}", "src/framework/router.tsx"],
     rules: { "react-refresh/only-export-components": "off" },
   },
+  {
+    // shadcn/ui components export their variants and hooks beside the component.
+    files: ["src/components/ui/**/*.tsx"],
+    rules: { "react-refresh/only-export-components": "off" },
+  },
   // Disable rules that conflict with Prettier formatting.
   prettier,
 );

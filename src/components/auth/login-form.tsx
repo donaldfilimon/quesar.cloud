@@ -138,7 +138,7 @@ export function LoginFields({ methods }: { methods: SignInMethods }) {
 
   if (!isPending && user) {
     return (
-      <p className="mx-auto max-w-md px-4 py-16 text-sm text-fg-muted">
+      <p className="mx-auto max-w-md px-4 py-16 text-sm text-muted-foreground">
         Continuing to field notes…
       </p>
     );
@@ -148,9 +148,7 @@ export function LoginFields({ methods }: { methods: SignInMethods }) {
     <div className="mx-auto grid max-w-6xl items-start gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:py-16">
       <aside className="order-2 lg:order-1">
         <p className="text-xs text-primary">After sign-in</p>
-        <h2 className="mt-3 font-display text-3xl tracking-tight sm:text-4xl">
-          One desk. Five systems.
-        </h2>
+        <h2 className="mt-3 text-3xl tracking-tight sm:text-4xl">One desk. Five systems.</h2>
         <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2">
           {[
             ["Abbey", "Care first"],
@@ -160,19 +158,19 @@ export function LoginFields({ methods }: { methods: SignInMethods }) {
             ["WDBX", "Retrieve, then cite"],
           ].map(([title, line]) => (
             <li key={title} className="rounded-xl border border-border bg-card p-4">
-              <p className="font-display text-lg">{title}</p>
-              <p className="mt-1 text-sm leading-6 text-fg">{line}</p>
+              <p className="text-lg">{title}</p>
+              <p className="mt-1 text-sm leading-6 text-foreground">{line}</p>
             </li>
           ))}
         </ul>
       </aside>
       <div className="order-1 grid gap-8 lg:order-2">
         <header>
-          <p className="text-xs text-accent">Quesar desk</p>
-          <h1 className="mt-3 font-display text-4xl tracking-tight">
+          <p className="text-xs text-link">Quesar desk</p>
+          <h1 className="mt-3 text-4xl tracking-tight">
             {mode === "signup" ? "Create an account" : "Sign in"}
           </h1>
-          <p className="mt-3 max-w-[66ch] text-base leading-7 text-fg">
+          <p className="mt-3 max-w-[66ch] text-base leading-7 text-foreground">
             The desk calls Abbey, Aviva, Abi, Quesar, and WDBX through the site API. Field notes
             stay on the same account.
           </p>
@@ -184,7 +182,9 @@ export function LoginFields({ methods }: { methods: SignInMethods }) {
         </header>
 
         {!methods.email && !methods.passkey && offeredProviders.length === 0 ? (
-          <p className="text-sm text-fg-muted">Sign-in is not available on this deployment.</p>
+          <p className="text-sm text-muted-foreground">
+            Sign-in is not available on this deployment.
+          </p>
         ) : (
           <>
             {methods.passkey || offeredProviders.length > 0 ? (
@@ -193,7 +193,7 @@ export function LoginFields({ methods }: { methods: SignInMethods }) {
                   {methods.passkey && mode === "signin" ? (
                     <Button
                       type="button"
-                      variant="secondary"
+                      variant="outline"
                       disabled={busy}
                       onClick={() => void continueWithPasskey()}
                     >
@@ -206,7 +206,7 @@ export function LoginFields({ methods }: { methods: SignInMethods }) {
                     <Button
                       key={provider.id}
                       type="button"
-                      variant="secondary"
+                      variant="outline"
                       disabled={busy}
                       onClick={() => void continueWith(provider.id)}
                     >
@@ -217,7 +217,7 @@ export function LoginFields({ methods }: { methods: SignInMethods }) {
                   ))}
                 </div>
 
-                <p className="text-center text-xs text-fg-subtle">or email</p>
+                <p className="text-center text-xs text-muted-foreground">or email</p>
               </>
             ) : null}
 
@@ -259,7 +259,7 @@ export function LoginFields({ methods }: { methods: SignInMethods }) {
                   <Label htmlFor="password">Password</Label>
                   <button
                     type="button"
-                    className="text-xs text-fg-subtle hover:text-fg"
+                    className="text-xs text-muted-foreground hover:text-foreground"
                     aria-controls="password"
                     aria-pressed={showPassword}
                     onClick={() => setShowPassword((value) => !value)}
@@ -283,7 +283,7 @@ export function LoginFields({ methods }: { methods: SignInMethods }) {
                     {form.formState.errors.password.message}
                   </p>
                 ) : mode === "signup" ? (
-                  <p className="mt-1 text-xs text-fg-subtle">
+                  <p className="mt-1 text-xs text-muted-foreground">
                     At least 8 characters. Stored as a hash, not the password itself.
                   </p>
                 ) : null}
@@ -305,7 +305,7 @@ export function LoginFields({ methods }: { methods: SignInMethods }) {
             <button
               type="button"
               disabled={busy}
-              className="text-sm text-fg-muted underline-offset-4 hover:text-fg hover:underline"
+              className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
               onClick={() => {
                 if (inFlight.current) return;
                 form.clearErrors();
@@ -326,7 +326,7 @@ export function LoginFields({ methods }: { methods: SignInMethods }) {
           </>
         )}
 
-        <p className="text-sm leading-6 text-fg">
+        <p className="text-sm leading-6 text-foreground">
           After sign-in you land on the desk. Field notes stay at{" "}
           <Link to="/console" className="text-primary">
             the console

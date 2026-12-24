@@ -36,20 +36,22 @@ export function TelemetrySummaryPanel() {
   const entries = summary ? Object.entries(summary.events) : [];
   return (
     <div className="grid gap-6">
-      <p className="max-w-3xl text-sm text-fg-muted">
+      <p className="max-w-3xl text-sm text-muted-foreground">
         Raw counts from the <code className="font-mono text-xs">telemetry_events</code> table since
         it was created. No user id and no IP address are stored. These are site-usage counts, not a
         benchmark.
       </p>
       {error ? (
-        <p role="alert" className="text-sm text-status-partial">
+        <p role="alert" className="text-sm text-warning">
           {error}{" "}
           <button type="button" className="underline" onClick={load}>
             Retry
           </button>
         </p>
       ) : null}
-      {!summary && !error ? <p className="text-sm text-fg-muted">Loading usage data…</p> : null}
+      {!summary && !error ? (
+        <p className="text-sm text-muted-foreground">Loading usage data…</p>
+      ) : null}
       {summary ? (
         <>
           <dl className="grid gap-3 sm:grid-cols-3">
@@ -63,19 +65,19 @@ export function TelemetrySummaryPanel() {
                   : `${(summary.conversion.rate * 100).toFixed(2)}%`,
               ],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-lg bg-card p-4 shadow-border">
-                <dt className="text-xs text-fg-subtle">{label}</dt>
-                <dd className="mt-2 font-display text-2xl text-fg tabular-nums">{value}</dd>
+              <div key={label} className="rounded-lg bg-card p-4 ring-1 ring-border">
+                <dt className="text-xs text-muted-foreground">{label}</dt>
+                <dd className="mt-2 text-2xl text-foreground tabular-nums">{value}</dd>
               </div>
             ))}
           </dl>
           {entries.length === 0 ? (
-            <p className="text-sm text-fg-muted">No telemetry events recorded yet.</p>
+            <p className="text-sm text-muted-foreground">No telemetry events recorded yet.</p>
           ) : (
             <table className="w-full max-w-xl text-sm">
               <caption className="sr-only">Events by name</caption>
               <thead>
-                <tr className="border-b border-border text-left text-xs text-fg-subtle">
+                <tr className="border-b border-border text-left text-xs text-muted-foreground">
                   <th scope="col" className="py-2">
                     Event
                   </th>
@@ -87,14 +89,14 @@ export function TelemetrySummaryPanel() {
               <tbody>
                 {entries.map(([event, count]) => (
                   <tr key={event} className="border-b border-border/60">
-                    <td className="py-2 font-mono text-xs text-fg">{event}</td>
-                    <td className="py-2 text-right tabular-nums text-fg-muted">{count}</td>
+                    <td className="py-2 font-mono text-xs text-foreground">{event}</td>
+                    <td className="py-2 text-right tabular-nums text-muted-foreground">{count}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           )}
-          <Button variant="secondary" className="w-fit" onClick={load}>
+          <Button variant="outline" className="w-fit" onClick={load}>
             Refresh
           </Button>
         </>

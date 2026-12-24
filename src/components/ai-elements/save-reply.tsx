@@ -35,7 +35,7 @@ export function SaveReply({ text, conversationId }: { text: string; conversation
   }
 
   return (
-    <div className="text-xs text-fg-muted">
+    <div className="text-xs text-muted-foreground">
       {state === "saved" ? (
         <p role="status">
           Saved.{" "}

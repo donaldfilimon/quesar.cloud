@@ -26,11 +26,10 @@ function QuasarSitePage() {
   if (!id)
     return (
       <QuasarFrame
-        eyebrow="Quasar · site"
         title="No site chosen"
         lede="This page shows one site from your Quasar service. Pick it from the list."
       >
-        <Link to="/quasar/sites" className="text-accent">
+        <Link to="/quasar/sites" className="text-link">
           Back to sites
         </Link>
       </QuasarFrame>

@@ -145,12 +145,8 @@ export function QuasarSiteDetail({ id }: { id: string }) {
 
   if (missing) {
     return (
-      <QuasarFrame
-        eyebrow="Quasar · site"
-        title="Site not found"
-        lede={`The service has no site with id ${id}.`}
-      >
-        <Link to="/quasar/sites" className="text-accent">
+      <QuasarFrame title="Site not found" lede={`The service has no site with id ${id}.`}>
+        <Link to="/quasar/sites" className="text-link">
           Back to sites
         </Link>
       </QuasarFrame>
@@ -159,7 +155,6 @@ export function QuasarSiteDetail({ id }: { id: string }) {
 
   return (
     <QuasarFrame
-      eyebrow="Quasar · site"
       title={site?.name ?? "Loading site…"}
       lede={
         site
@@ -189,7 +184,7 @@ export function QuasarSiteDetail({ id }: { id: string }) {
           <div className="space-y-6">
             <section className="surface p-5" aria-labelledby="quasar-status">
               <div className="flex items-center justify-between gap-3">
-                <h2 id="quasar-status" className="font-display text-xl">
+                <h2 id="quasar-status" className="text-xl">
                   Status
                 </h2>
                 <SiteStatusBadge status={site.status} />
@@ -203,7 +198,7 @@ export function QuasarSiteDetail({ id }: { id: string }) {
                 </p>
               ) : null}
               {site.job ? (
-                <p className="mt-2 text-xs text-fg-subtle">
+                <p className="mt-2 text-xs text-muted-foreground">
                   Job {site.job.id}: {site.job.outcome ?? "running or draining"}. Cancel/failure
                   retains partial files, not a rollback. Inspect the project before an explicit edit
                   retry.
@@ -226,28 +221,30 @@ export function QuasarSiteDetail({ id }: { id: string }) {
                   Cancel generation
                 </Button>
               ) : null}
-              <ol className="mt-4 space-y-2 text-sm text-fg-muted">
+              <ol className="mt-4 space-y-2 text-sm text-muted-foreground">
                 {site.promptHistory.map((entry, index) => (
                   <li key={`${entry.at}-${index}`}>
-                    <span className="font-mono text-xs text-fg-subtle">{formatDate(entry.at)}</span>
-                    <p className="mt-0.5 text-fg">{entry.prompt}</p>
+                    <span className="font-mono text-xs text-muted-foreground">
+                      {formatDate(entry.at)}
+                    </span>
+                    <p className="mt-0.5 text-foreground">{entry.prompt}</p>
                   </li>
                 ))}
               </ol>
             </section>
 
             <section className="surface p-5" aria-labelledby="quasar-feed">
-              <h2 id="quasar-feed" className="font-display text-xl">
+              <h2 id="quasar-feed" className="text-xl">
                 Generation feed
               </h2>
-              <p className="mt-1 text-xs text-fg-subtle">
+              <p className="mt-1 text-xs text-muted-foreground">
                 Events buffered by the service for the latest job (cursor {feed.next}).
               </p>
               <FeedList events={feed.events} />
             </section>
 
             <section className="surface p-5" aria-labelledby="quasar-edit">
-              <h2 id="quasar-edit" className="font-display text-xl">
+              <h2 id="quasar-edit" className="text-xl">
                 Edit
               </h2>
               <form
@@ -284,7 +281,7 @@ export function QuasarSiteDetail({ id }: { id: string }) {
                   {busy === "edit" ? "Sending…" : "Send edit"}
                 </Button>
                 {generating ? (
-                  <p className="text-xs text-fg-subtle">
+                  <p className="text-xs text-muted-foreground">
                     A job is running. The service refuses edits until it finishes.
                   </p>
                 ) : null}
@@ -294,15 +291,15 @@ export function QuasarSiteDetail({ id }: { id: string }) {
 
           <section className="surface p-5" aria-labelledby="quasar-preview">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 id="quasar-preview" className="font-display text-xl">
+              <h2 id="quasar-preview" className="text-xl">
                 Preview
               </h2>
-              <span className="text-xs text-fg-subtle">
+              <span className="text-xs text-muted-foreground">
                 {preview ? preview.state : "unknown"}
                 {preview?.port ? ` · port ${preview.port}` : ""}
               </span>
             </div>
-            <p className="mt-1 text-xs text-fg-subtle">
+            <p className="mt-1 text-xs text-muted-foreground">
               Starting runs a protected Next development preview for this site on the service
               machine and can take up to two minutes the first time.
             </p>
@@ -316,7 +313,7 @@ export function QuasarSiteDetail({ id }: { id: string }) {
               </Button>
               <Button
                 type="button"
-                variant="secondary"
+                variant="outline"
                 disabled={busy !== null || uncertain || !preview || preview.state === "stopped"}
                 onClick={() => act("stop", () => previewStop(id), setPreview)}
               >
@@ -335,17 +332,17 @@ export function QuasarSiteDetail({ id }: { id: string }) {
             </div>
 
             {href && running ? (
-              <div className="mt-5 overflow-hidden rounded-3xl bg-bg shadow-border">
-                <p className="border-b border-border px-4 py-2 font-mono text-2xs text-fg-subtle">
+              <div className="mt-5 overflow-hidden rounded-3xl bg-background ring-1 ring-border">
+                <p className="border-b border-border px-4 py-2 font-mono text-xs text-muted-foreground">
                   {href}
                 </p>
-                <p className="p-4 text-sm text-fg-muted">
+                <p className="p-4 text-sm text-muted-foreground">
                   Open the preview in a new tab to establish a protected session. Sessions expire
                   after 30 minutes and are revoked when the preview stops.
                 </p>
               </div>
             ) : (
-              <p className="mt-5 text-sm text-fg-muted">
+              <p className="mt-5 text-sm text-muted-foreground">
                 {preview?.state === "crashed"
                   ? "The preview server exited. Its last log lines are below."
                   : preview?.state === "starting"
@@ -356,8 +353,10 @@ export function QuasarSiteDetail({ id }: { id: string }) {
 
             {preview && preview.logTail.length > 0 ? (
               <details className="mt-4" open={preview.state === "crashed"}>
-                <summary className="cursor-pointer text-sm text-fg-muted">Preview log</summary>
-                <pre className="mt-2 max-h-64 overflow-auto rounded-md bg-bg-subtle p-3 font-mono text-xs text-fg-muted">
+                <summary className="cursor-pointer text-sm text-muted-foreground">
+                  Preview log
+                </summary>
+                <pre className="mt-2 max-h-64 overflow-auto rounded-md bg-muted p-3 font-mono text-xs text-muted-foreground">
                   {preview.logTail.join("\n")}
                 </pre>
               </details>
@@ -365,7 +364,7 @@ export function QuasarSiteDetail({ id }: { id: string }) {
           </section>
         </div>
       ) : !pollError ? (
-        <p className="text-sm text-fg-muted" aria-live="polite">
+        <p className="text-sm text-muted-foreground" aria-live="polite">
           Reading this site from the service…
         </p>
       ) : null}
@@ -385,7 +384,7 @@ export function QuasarSiteDetail({ id }: { id: string }) {
               </p>
               <Button
                 type="button"
-                variant="secondary"
+                variant="outline"
                 size="sm"
                 onClick={retry}
                 disabled={busy !== null}
@@ -402,7 +401,9 @@ export function QuasarSiteDetail({ id }: { id: string }) {
 
 function FeedList({ events }: { events: GenerationEvent[] }) {
   if (events.length === 0) {
-    return <p className="mt-4 text-sm text-fg-muted">No events buffered for the latest job.</p>;
+    return (
+      <p className="mt-4 text-sm text-muted-foreground">No events buffered for the latest job.</p>
+    );
   }
   return (
     <ol className="mt-4 max-h-[28rem] space-y-1.5 overflow-auto text-sm" aria-live="polite">
@@ -410,9 +411,9 @@ function FeedList({ events }: { events: GenerationEvent[] }) {
         <li
           key={index}
           className={cn(
-            event.type === "text" ? "whitespace-pre-wrap text-fg" : "font-mono text-xs",
-            event.type === "tool" && "text-fg-subtle",
-            event.type === "done" && "text-status-current",
+            event.type === "text" ? "whitespace-pre-wrap text-foreground" : "font-mono text-xs",
+            event.type === "tool" && "text-muted-foreground",
+            event.type === "done" && "text-success",
             event.type === "error" && "text-destructive",
           )}
         >

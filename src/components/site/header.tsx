@@ -44,17 +44,19 @@ export function SiteHeader() {
 
   const moreClass = cn(
     linkClass,
-    extra.some((item) => navActive(item.to, pathname)) ? "text-fg" : "text-fg-muted hover:text-fg",
+    extra.some((item) => navActive(item.to, pathname))
+      ? "text-foreground"
+      : "text-muted-foreground hover:text-foreground",
   );
   const menuIcon = (
     <>
       <span className="sr-only">Open menu</span>
-      <Menu className="size-5" strokeWidth={1.75} aria-hidden="true" />
+      <Menu className="size-5" aria-hidden="true" />
     </>
   );
 
   return (
-    <header className="site-header sticky top-0 z-40 border-b border-border">
+    <header className="sticky top-0 z-40 border-b bg-background/85 backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <Logo />
         <nav className="hidden items-center gap-0.5 lg:flex" aria-label="Primary">
@@ -62,7 +64,10 @@ export function SiteHeader() {
             <Link
               key={item.to}
               to={item.to}
-              className={cn(linkClass, "text-fg-muted hover:text-fg data-[status=active]:text-fg")}
+              className={cn(
+                linkClass,
+                "text-muted-foreground hover:text-foreground data-[status=active]:text-foreground",
+              )}
               activeOptions={{ exact: false }}
             >
               {item.label}

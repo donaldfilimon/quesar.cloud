@@ -32,40 +32,35 @@ function PlatformPage() {
   return (
     <>
       <PageHero
-        eyebrow={clientExperience.landingIntros.platform.eyebrow}
         title={clientExperience.landingIntros.platform.title}
         lede={clientExperience.landingIntros.platform.lede}
       />
       <Section>
-        <p className="max-w-3xl text-base leading-relaxed text-fg-muted">
+        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
           {clientExperience.landingIntros.platform.availability}
         </p>
         <a
           href={clientExperience.landingIntros.platform.sources[0]}
           target="_blank"
           rel="noreferrer"
-          className="mt-4 inline-block text-sm text-accent underline underline-offset-4"
+          className="mt-4 inline-block text-sm text-link underline underline-offset-4"
         >
           Inspect the source behind this page
         </a>
       </Section>
 
-      <Section eyebrow="Stack" title="Bottom to top.">
+      <Section title="Bottom to top.">
         <div className="mb-10">
           <ChipCutaway />
         </div>
         <div className="grid gap-4">
           {layers.map((layer) => (
             <Link key={layer.name} to={layer.href} className="no-underline">
-              <Surface
-                hover
-                accent={layer.accent}
-                className="grid gap-3 sm:grid-cols-[8rem_1fr] sm:items-baseline"
-              >
-                <p className="text-xs text-fg-subtle">{layer.layer}</p>
+              <Surface className="grid gap-3 sm:grid-cols-[8rem_1fr] sm:items-baseline">
+                <p className="text-xs text-muted-foreground">{layer.layer}</p>
                 <div>
-                  <h3 className="font-display text-2xl">{layer.name}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-fg-muted">{layer.body}</p>
+                  <h3 className="text-2xl">{layer.name}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{layer.body}</p>
                 </div>
               </Surface>
             </Link>
@@ -74,7 +69,6 @@ function PlatformPage() {
       </Section>
 
       <Section
-        eyebrow="This checkout"
         title="Independent gates. One repository."
         lede="quesar.cloud is the current site and contains the local service clients, sidecars, and native shell. Each needs its own verification; a green web gate does not prove device behavior."
       >
@@ -83,14 +77,13 @@ function PlatformPage() {
           rowKey={(row) => row.path}
           columns={[
             { header: "Path", className: "font-mono text-xs", cell: (row) => row.path },
-            { header: "Purpose", className: "text-fg-muted", cell: (row) => row.purpose },
+            { header: "Purpose", className: "text-muted-foreground", cell: (row) => row.purpose },
             { header: "Status", cell: (row) => <StatusBadge status={row.status} /> },
           ]}
         />
       </Section>
 
       <Section
-        eyebrow="Personas vs products"
         title="Two color axes. Do not mix them."
         lede="Product accents: WDBX cyan, ABI violet, Abbey emerald. Persona colors: Abbey emerald, Aviva violet, Abi cyan. The ABI product is violet; the Abi persona is cyan."
       >
@@ -98,20 +91,19 @@ function PlatformPage() {
       </Section>
 
       <Section
-        eyebrow="Configuration"
         title="What the active crate actually sets."
         lede="Sourced from the Rust substrate. Not a scoreboard."
       >
         <SpecList rows={wdbxSpecs} />
       </Section>
 
-      <Section eyebrow="Related" title="Gama is not Quesar.">
+      <Section title="Gama is not Quesar.">
         <Surface>
-          <h3 className="font-display text-xl">Gama</h3>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-fg-muted">
+          <h3 className="text-xl">Gama</h3>
+          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
             A modular declarative Swift UI framework with TUI, Apple, WebAssembly, and embed
             backends. It lives at{" "}
-            <Link to="/gama" className="text-accent underline underline-offset-4">
+            <Link to="/gama" className="text-link underline underline-offset-4">
               Gama
             </Link>
             . It is not a Quesar product, not an Abbey runtime, and not evidence of a shipped
