@@ -99,7 +99,7 @@ export const productJourneys = [
     prerequisites:
       "It runs on a Mac with Apple silicon, or on Linux. The source isn't public yet, so contact MLAI to talk about using it.",
     limitation:
-      "Only the smallest base model, Qwen3 0.6B, has been trained for real. NVIDIA GPUs and rented machines are untested, and no trained persona model has been approved.",
+      "Of its text models, only Qwen3 0.6B has been trained for real so far. NVIDIA GPUs and rented machines are untested, and Linux has only been checked on an ARM processor. None of the Abbey and Aviva add-ons trained with it has been approved for use.",
     setupHref: "/contact",
     setupLabel: "Ask about DarkMind",
     researchSlugs: [],

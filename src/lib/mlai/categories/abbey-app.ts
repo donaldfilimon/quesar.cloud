@@ -44,7 +44,7 @@ export const abbeyApp = {
     },
     {
       title: "Abbey's own engine",
-      body: "An open model that runs inside the app, on your device.",
+      body: "An open Qwen model that runs inside the app, on your device. You add it, or download it once from Hugging Face.",
     },
     {
       title: "Your own model server",
@@ -116,15 +116,19 @@ export const abbeyAppPrivacy = [
   },
   {
     title: "What stays with you",
-    body: "Chats, memories, projects and the things you make are stored on your device. If you turn on iCloud sync, they are also kept in your own iCloud. Keys and tokens stay in the Keychain on your device and don't sync.",
+    body: "Chats, memories, projects and the things you make are stored on your device. iCloud sync is on unless you turn it off in Settings. While it works, they are also kept in your own iCloud. Keys and tokens stay in the Keychain on your device and don't sync.",
   },
   {
     title: "Where your messages go",
-    body: "That depends on the model you choose. Apple Intelligence on your device and Abbey's own engine answer without sending your messages anywhere. If you choose Claude, a relay, a model server or another of your devices, your message goes there, with the chat so far, its attachments, your saved facts, and the instructions, files and open tasks of the chat's project. That service's own privacy policy applies to what it receives.",
+    body: "That depends on the model you choose. Apple Intelligence on your device and Abbey's own engine answer without sending your messages to a model service. If you choose Claude, a relay, a model server or another of your devices, your message goes there, with the chat so far, its attachments, your saved facts, and the instructions, files and open tasks of the chat's project. If you turn on Second Opinions, each model you pick there gets the same. Passages from your other chats go to an outside model only if you set Remember Other Chats to Any Model I Choose. Each service's own privacy policy applies to what it receives.",
+  },
+  {
+    title: "Web search and downloads",
+    body: "When you ask Abbey to look something up, or turn on Web Search, the search words go to a search service, even if the model runs on your device. That is Wikipedia unless you choose another. Sites that Abbey opens see your device's internet address. If you download a model or a voice, it comes from Hugging Face.",
   },
   {
     title: "Asking first",
-    body: "Abbey asks before the first message to each outside service, and again if its address changes. The app's Privacy page lists each service that may receive your messages, and you can turn each one off there. Turning one off doesn't delete what it already has.",
+    body: "Abbey asks before the first message to each outside model service, and again if its address changes. It doesn't ask this for a model server on your own network, or for another of your devices, which you pair first. The app's Privacy page lists each service that may receive your messages, and you can turn each one off there. Turning one off doesn't delete what it already has.",
   },
   {
     title: "Voice, calendar and photos",
@@ -140,11 +144,11 @@ export const abbeyAppPrivacy = [
   },
   {
     title: "Deleting and exporting",
-    body: "You can export your data, delete it by kind, or have older chats deleted automatically, all on the app's Privacy page. Deleted chats stay in Recently Deleted for 30 days unless you remove them sooner. We hold no copy to delete.",
+    body: "You can export your data, delete it by kind, or have older chats deleted automatically, all on the app's Privacy page. A chat you delete stays in Recently Deleted for 30 days. Delete All Chats, and the setting that deletes older chats, remove them at once. We hold no copy, apart from anything you sent us by email or TestFlight.",
   },
   {
     title: "Which version this describes",
-    body: "Version 1.0.0, build 7 or later. Earlier beta builds may not ask before the first message to an outside service, and may not have Report a Problem.",
+    body: "Version 1.0.0, build 7 or later. Earlier beta builds don't ask before the first message to an outside service, and don't have Report a Problem.",
   },
   {
     title: "Contact",
@@ -163,7 +167,7 @@ export const abbeyAppSupport = [
   },
   {
     q: "My chats aren't on my other device.",
-    a: "iCloud sync may not work yet in the beta. Until it does, use Export Your Data on the Privacy page, then import the file on the other device.",
+    a: "iCloud sync may not work yet in the beta. Until it does, use Export Your Data on the Privacy page, then import the file on the other device. Attached files, keys and downloaded models aren't in the export.",
   },
   {
     q: "How do I get a deleted chat back?",
@@ -175,7 +179,7 @@ export const abbeyAppSupport = [
   },
   {
     q: "How do I delete my data?",
-    a: "Open Privacy in Abbey's settings. You can delete chats, memory, links, artifacts, connections and keys there. We hold no copy.",
+    a: "Open Privacy in Abbey's settings. You can delete chats, memory, links, artifacts, connections and keys there. We hold no copy, apart from anything you sent us.",
   },
   {
     q: "Does it cost anything?",

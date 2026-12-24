@@ -280,9 +280,9 @@ const featureSections: Partial<Record<string, Products[number]["sections"]>> = {
     },
     {
       eyebrow: "With this site",
-      title: "Our own models can answer here",
+      title: "Built to use our own models",
       paragraphs: [
-        "The server version of this site can send signed-in chats to a DarkMind that MLAI runs, instead of an outside provider. That server isn't public yet, so the site you're reading makes no model calls.",
+        "The server version of this site can be set to send signed-in chats to MLAI's own DarkMind instead of an outside provider. So far that has only run on one Mac. The server version isn't public yet, and the site you're reading makes no model calls.",
       ],
     },
   ],

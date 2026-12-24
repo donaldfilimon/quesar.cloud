@@ -27,7 +27,7 @@ export const changelog: Changelog = [
       },
       {
         cat: "added",
-        text: "The site's server can answer signed-in chats with models MLAI runs on DarkMind. The public site is still static and makes no model calls.",
+        text: "The site's server can be set to answer signed-in chats from MLAI's own DarkMind. That server isn't public: the public site is still static and makes no model calls.",
       },
     ],
   },
