@@ -33,6 +33,6 @@ frontend. Rust port:
 | Chat, consent, audits, history, usage, admin, audit expiry | ported, tested | `server/crates/quesar-server/tests/api_console.rs`. |
 | Studio, interfaces, experiments, agents, API keys, `/api/v1` | ported, tested | `server/crates/quesar-server/tests/api_studio.rs`. |
 | Workspace connections (M5) | ported, tested | `server/crates/quesar-server/tests/api_workspace.rs`, against an in-process provider. Never run against Google or Microsoft. |
-| Commerce (M6) | not started | Runs the native `wdbx` binary, which this record's environment lacks. |
+| Commerce (M6) | ported, tested | Against a stand-in only; never run with the native `wdbx` binary. |
 | Frontend switch (M7) | not started | No page calls the Rust server yet, so nothing was checked in a browser. |
 | Removal of the Node server (M8) | not started | |

@@ -15,12 +15,12 @@ use std::time::Duration;
 use rand::RngCore;
 use rand::rngs::OsRng;
 use serde::{Deserialize, Serialize};
+use sha2::{Digest, Sha256};
 use tokio::io::{AsyncRead, AsyncReadExt};
 use tokio::process::Command;
 use tokio::time::sleep;
 
 use super::{CommerceError, is_absolute};
-use crate::crypto::digest;
 
 /// Listing reads every invoice, so there may only be so many.
 const CAPACITY: usize = 1000;
@@ -149,6 +149,10 @@ fn hex(bytes: &[u8]) -> String {
     bytes.iter().map(|byte| format!("{byte:02x}")).collect()
 }
 
+fn sha256_hex(text: &str) -> String {
+    hex(&Sha256::digest(text))
+}
+
 /// Whether `name` can be a ledger's directory: a lower-case UUID, so no other
 /// text ever reaches a path.
 fn is_ledger(name: &str) -> bool {
@@ -161,7 +165,7 @@ fn is_ledger(name: &str) -> bool {
 
 /// A UUID-shaped name for `parts`, derived as the TypeScript derives it.
 pub(super) fn derived_id(parts: &[&str]) -> String {
-    let hex = digest(&serde_json::to_string(parts).unwrap_or_default());
+    let hex = sha256_hex(&serde_json::to_string(parts).unwrap_or_default());
     format!(
         "{}-{}-4{}-a{}-{}",
         &hex[..8],
@@ -581,7 +585,7 @@ impl WdbxStore {
         self.host_config()?;
         let directory = self.options.directory.join(".account-locks");
         ensure_private(&directory)?;
-        DirLock::acquire(directory.join(digest(user_id))).await
+        DirLock::acquire(directory.join(sha256_hex(user_id))).await
     }
 
     /// Whether the account was deleted. With `mark` it is from now on, for good:

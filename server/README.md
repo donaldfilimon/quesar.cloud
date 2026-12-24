@@ -18,9 +18,9 @@ experiments, API keys). `POST /api/chat` answers the site's chat in the AI SDK
 stream format, and `GET /api/v1/artifacts` serves API keys. Expired audits are
 deleted at startup and every 24 hours by the server itself, so no cron call is
 needed. `/api/workspace/*` connects Google Drive and SharePoint
-(see [Workspace connections](#workspace-connections)). **Not ported yet:**
-commerce (M6); then the frontend switch (M7) and the removal of the Node server
-(M8). The routes' TypeScript types are generated from
+(see [Workspace connections](#workspace-connections)). Pilot invoices (M6) are `commerce.*` functions over the
+native `wdbx` binary (see [Invoices](#invoices)). **Not done yet:** the frontend
+switch (M7) and the removal of the Node server (M8). The routes' TypeScript types are generated from
 `quesar-contract` into `src/lib/api/generated/`; the contract's `drift` test
 fails when the two differ. The frontend still uses the
 Next.js server for its live API calls while the Rust migration is in progress.
@@ -109,14 +109,34 @@ optional variable switches that feature off, it never falls back to a guess.
 | `APPLE_CLIENT_ID`, `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY` | No Apple sign-in (all four are needed; an unusable key is logged and turns Apple off). |
 | `TWITTER_CLIENT_ID`/`_SECRET` | No X sign-in. |
 | `ADMIN_EMAILS` | Nobody is admin. |
-| `WDBX_COMMERCE_DIRECTORY`, `WDBX_COMMERCE_CONFIG`, `WDBX_COMMERCE_HOST_KEY` (and `WDBX_BINARY`) | Account deletion answers 503 `DELETION_UNAVAILABLE` both when any `WDBX_COMMERCE_*` is set but the three are not all present, and when the configuration is complete (`WDBX_BINARY` plus the three as absolute paths), because the commerce store cannot be reached before M6. Deletion works only with none of the `WDBX_COMMERCE_*` variables set; `WDBX_BINARY` alone is irrelevant. |
+| `WDBX_BINARY`, `WDBX_COMMERCE_DIRECTORY`, `WDBX_COMMERCE_CONFIG`, `WDBX_COMMERCE_HOST_KEY` | No invoices: `commerce.*` answers 503 `COMMERCE_NOT_CONFIGURED`. All four must be absolute paths. Any `WDBX_COMMERCE_*` set without a complete configuration makes account deletion answer 503 `DELETION_UNAVAILABLE`, as does a complete one whose ledgers cannot be reached; `WDBX_BINARY` alone is irrelevant. |
 
 Provider redirect URIs are `/api/auth/callback/google`, `/api/auth/callback/apple`
 and `/api/auth/callback/twitter` on the public origin. They are unchanged from
 Better Auth, so the URIs already registered carry over; register them for any
 new origin.
 
-### Workspace connections
+### Invoices
+
+`commerce.createPilotOrder`, `commerce.listCommerceOrders`,
+`commerce.cancelCommerceOrder` and `commerce.adminSettleCommerceOrder` port
+`src/lib/server/commerce*.server.ts`; the rules, file formats and limits are in
+`notes/commerce/manual-invoicing.md`, and both servers can use the same ledgers
+(`contract/commerce-vectors.json` pins ids and sealed JSON). A refusal carries a
+code: `INVOICE_UNAVAILABLE`, `INVOICE_REQUEST_UNAVAILABLE` or
+`ACCOUNT_UNAVAILABLE` (409), `ADMIN_REQUIRED` (403), and `COMMERCE_BUSY`,
+`COMMERCE_UNCONFIRMED`, `LEDGER_UNAVAILABLE` or `CAPACITY_REACHED` (503). A
+store that needs its operator answers 500 and says why only in the log.
+
+Deleting an account first removes its links from the invoices, which stay. If
+that fails, nothing else is deleted.
+
+The tests run a stand-in for the binary
+(`crates/quesar-services/examples/fake_wdbx.rs`), which plain `cargo test`
+builds; before running one suite alone, run `cargo build --workspace --examples`.
+**The Rust adapter has never been run against the real `wdbx`.**
+
+## Workspace connections
 
 `GET /api/workspace/connect/{google,microsoft}` and its `callback` are browser
 navigations that end at `/console/workspace?connected=…` or `?error=…`;

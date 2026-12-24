@@ -327,7 +327,7 @@ mod tests {
     #[test]
     fn function_names_are_well_formed_and_unique() {
         let names = function_names();
-        assert_eq!(names.len(), 43);
+        assert_eq!(names.len(), 47);
         for name in &names {
             assert!(valid_name(name), "bad function name {name}");
         }

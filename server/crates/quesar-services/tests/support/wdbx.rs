@@ -36,15 +36,15 @@ impl Host {
         fs::create_dir(host.path("config.json.faults")).unwrap();
         host.configure(json!({
             "schema": "wdbx-typed-host-config-v1",
-            "namespace": [1; 32],
+            "namespace": vec![1_u8; 32],
             "current": {
-                "policy": [3; 32], "consent": [4; 32],
+                "policy": vec![3_u8; 32], "consent": vec![4_u8; 32],
                 "valid_from": 0, "valid_until": 4_000_000_000_000_i64,
-                "grants": [{ "principal": [5; 32], "role": "service", "writer": [6; 16] }],
+                "grants": [{ "principal": vec![5_u8; 32], "role": "service", "writer": vec![6_u8; 16] }],
             },
             "history": [],
         }));
-        fs::write(host.path("host.bin"), [7; 32]).unwrap();
+        fs::write(host.path("host.bin"), [7_u8; 32]).unwrap();
         host
     }
 
@@ -53,7 +53,7 @@ impl Host {
     }
 
     pub fn root(&self) -> PathBuf {
-        self.path("in voices $(x)")
+        self.path("invoices $(x)")
     }
 
     pub fn configure(&self, config: serde_json::Value) {

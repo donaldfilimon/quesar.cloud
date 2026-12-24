@@ -334,10 +334,10 @@ async fn a_host_configuration_must_be_exact() {
     let good: serde_json::Value =
         serde_json::from_slice(&fs::read(host.path("config.json")).unwrap()).unwrap();
     let mut epoch = good["current"].clone();
-    epoch["grants"][0]["writer"] = json!([9; 16]);
+    epoch["grants"][0]["writer"] = json!(vec![9_u8; 16]);
     for (pointer, value) in [
         ("/schema", json!("v2")),
-        ("/namespace", json!([1; 31])),
+        ("/namespace", json!(vec![1_u8; 31])),
         ("/namespace/0", json!(256)),
         ("/current/grants/0/role", json!("admin")),
         ("/current/grants", json!([])),
