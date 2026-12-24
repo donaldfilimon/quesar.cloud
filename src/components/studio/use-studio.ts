@@ -44,6 +44,12 @@ export function useStudioEditor<K extends DocumentKind>(
   kind: K,
   blank: DocumentContent[K],
   index: StudioIndex,
+  /** Replaces the ordinary save, for a kind whose content the server writes. */
+  submit?: (state: {
+    saved: StudioDocument<K> | null;
+    draft: DocumentContent[K];
+    projectId: string | null;
+  }) => Promise<Result<K>>,
 ) {
   const [saved, setSaved] = useState<StudioDocument<K> | null>(null);
   const [draft, setDraft] = useState<DocumentContent[K]>(blank);
@@ -92,12 +98,18 @@ export function useStudioEditor<K extends DocumentKind>(
     open: (id: string) =>
       run(async () => (await readStudio({ data: { kind, id } })) as unknown as Result<K>),
     save: () =>
-      run(
-        async () =>
-          (await saveStudio({
-            data: { kind, id: saved?.id, head: saved?.head, projectId, content: draft },
-          })) as unknown as Result<K>,
-      ),
+      run(async () => {
+        if (submit) return submit({ saved, draft, projectId });
+        return (await saveStudio({
+          data: {
+            kind: kind as Exclude<K, "experiment">,
+            id: saved?.id,
+            head: saved?.head,
+            projectId,
+            content: draft,
+          },
+        })) as unknown as Result<K>;
+      }),
     step: (direction: "undo" | "redo") =>
       saved
         ? run(

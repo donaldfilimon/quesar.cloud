@@ -83,6 +83,8 @@ export async function listConversations(
   userId: string,
   /** Omit for every surface. */
   surface?: ChatSurface,
+  /** Only these conversations. */
+  ids: string[] | null = null,
 ): Promise<{ ok: true; conversations: ConversationSummary[] } | Failure> {
   if (!encryptionConfigured()) return NO_KEY;
   const actor = { auditId: null, actorUserId: userId, actorType: "user", action: "list" } as const;
@@ -101,6 +103,7 @@ export async function listConversations(
       select id, conversation_id, surface, variant, sealed, created_at, seq from conversation_audits
       where user_id = ${userId}
         and (${surface ?? null}::text is null or surface = ${surface ?? null})
+        and (${ids}::text[] is null or conversation_id = any(${ids}::text[]))
         and conversation_id is not null and expires_at > now()
     ), threads as (
       select conversation_id, count(*)::int as exchanges, max(created_at) as updated_at
@@ -123,6 +126,44 @@ export async function listConversations(
       updatedAt: new Date(row.updated_at as string).toISOString(),
     })),
   };
+}
+
+const SEARCH_AUDITS = 1000;
+
+/**
+ * Conversations whose questions or replies contain `query`, newest first. The text is
+ * sealed, so the database cannot search it: the newest audits are opened here instead.
+ * `complete` is false when older audits were left out.
+ */
+export async function searchConversations(
+  userId: string,
+  surface: ChatSurface,
+  query: string,
+): Promise<{ ok: true; conversations: ConversationSummary[]; complete: boolean } | Failure> {
+  if (!encryptionConfigured()) return NO_KEY;
+  const needle = query.trim().toLowerCase();
+  const actor = { auditId: null, actorUserId: userId, actorType: "user", action: "list" } as const;
+  await accessEvent({ ...actor, outcome: "requested", reason: "history search" });
+  const sql = await getSql();
+  const rows = await sql<SealedRow & { conversation_id: string }>`
+    select id, sealed, conversation_id from conversation_audits
+    where user_id = ${userId} and surface = ${surface}
+      and conversation_id is not null and expires_at > now()
+    order by seq desc limit ${SEARCH_AUDITS + 1}`;
+  const ids = new Set<string>();
+  for (const row of rows.slice(0, SEARCH_AUDITS)) {
+    if (ids.has(row.conversation_id)) continue;
+    try {
+      const content = unseal(row, userId);
+      if (`${question(content)}\n${content.reply}`.toLowerCase().includes(needle))
+        ids.add(row.conversation_id);
+    } catch {
+      // Sealed under a lost key: it cannot match.
+    }
+  }
+  await accessEvent({ ...actor, outcome: "succeeded", reason: "history search" });
+  const list = await listConversations(userId, surface, [...ids]);
+  return list.ok ? { ...list, complete: rows.length <= SEARCH_AUDITS } : list;
 }
 
 export async function readConversation(

@@ -13,7 +13,7 @@ export function ProjectsPanel({ index }: { index: StudioIndex }) {
   return (
     <StudioFrame
       noun="project"
-      empty="None yet. A project groups agents, interfaces and artifacts."
+      empty="None yet. A project groups agents, interfaces, artifacts and experiments."
       index={index}
       editor={editor}
     >
@@ -52,7 +52,7 @@ export function ProjectsPanel({ index }: { index: StudioIndex }) {
             </ul>
           ) : (
             <p className="text-sm text-fg-muted">
-              Nothing yet. Choose this project in an agent, interface or artifact.
+              Nothing yet. Choose this project in an agent, interface, artifact or experiment.
             </p>
           )}
         </div>

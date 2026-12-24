@@ -16,6 +16,7 @@ async function seed(userId: string) {
   const documentId = randomUUID();
   await sql`insert into studio_documents (id, user_id, kind, head) values (${documentId}, ${userId}, 'artifact', 1)`;
   await sql`insert into studio_versions (document_id, version, sealed) values (${documentId}, 1, 'v1.x.y.z')`;
+  await sql`insert into api_keys (id, user_id, name, key_hash, hint, expires_at) values (${randomUUID()}, ${userId}, 'n', ${randomUUID()}, 'abcd', now())`;
   await sql`insert into rate_limits (bucket, subject, window_start, count) values ('llm', ${userId}, now(), 1)`;
   await sql`insert into inquiries (user_id, name, email, message) values (${userId}, 'n', 'e@example.com', 'hello there')`;
   return auditId;
@@ -41,6 +42,7 @@ async function rowsFor(userId: string) {
     studio: await one(
       sql`select count(*)::int as n from studio_documents where user_id = ${userId}`,
     ),
+    keys: await one(sql`select count(*)::int as n from api_keys where user_id = ${userId}`),
     limits: await one(sql`select count(*)::int as n from rate_limits where subject = ${userId}`),
     inquiries: await one(sql`select count(*)::int as n from inquiries where user_id = ${userId}`),
   };
@@ -70,6 +72,7 @@ describe("purgeUserData", () => {
       access: 0,
       connections: 0,
       studio: 0,
+      keys: 0,
       limits: 0,
       inquiries: 0,
     });
@@ -80,6 +83,7 @@ describe("purgeUserData", () => {
       access: 1,
       connections: 1,
       studio: 1,
+      keys: 1,
       limits: 1,
       inquiries: 1,
     });
@@ -121,6 +125,7 @@ it("rolls back local app purges on a later SQL fault, without claiming provider 
       access: 1,
       connections: 1,
       studio: 1,
+      keys: 1,
       limits: 1,
       inquiries: 1,
     });

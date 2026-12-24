@@ -1,5 +1,7 @@
 import { StreamChat } from "@/components/ai-elements/stream-chat";
 import { AiConsentPanel } from "@/components/console/ai-consent-panel";
+import { ConversationHistory } from "@/components/console/conversation-history";
+import { useConversations } from "@/components/console/use-conversations";
 import { useAiConsent } from "@/components/console/use-ai-consent";
 import { useState } from "react";
 import { createFileRoute } from "@/framework/router";
@@ -8,7 +10,7 @@ import { scoreMessage } from "@/components/apps/persona-score";
 import { PageClose, PageHero, Section } from "@/components/site";
 import { StatusBadge } from "@/components/site/status-badge";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
-import type { PersonaId } from "@/lib/chat-surfaces";
+import { PERSONA_IDS, type PersonaId } from "@/lib/chat-surfaces";
 import { pageHead } from "@/lib/seo";
 import { staticSite } from "@/lib/static-site";
 import { ServerOnlyNotice } from "@/components/site/server-only-notice";
@@ -22,12 +24,21 @@ export const Route = createFileRoute("/abbey-bot")({
   component: AbbeyBotPage,
 });
 
+const cap = (id: string) => id.charAt(0).toUpperCase() + id.slice(1);
+
+const personaFor = (alpha: number): PersonaId =>
+  alpha > 0.55 ? "abbey" : alpha < 0.35 ? "aviva" : "abi";
+
 function AbbeyBotPage() {
   const { user } = useCurrentUserState();
   const consent = useAiConsent();
   const [draft, setDraft] = useState("Help me name what the ledger can prove about WDBX.");
   const scores = scoreMessage(draft);
-  const persona: PersonaId = scores.alpha > 0.55 ? "abbey" : scores.alpha < 0.35 ? "aviva" : "abi";
+  const persona = personaFor(scores.alpha);
+  const conversations = useConversations("persona", Boolean(user));
+  const { current } = conversations;
+  // A saved conversation keeps the persona it was held with, whatever the draft scores.
+  const voice = PERSONA_IDS.find((id) => id === current.record?.variant) ?? persona;
 
   return (
     <>
@@ -51,7 +62,12 @@ function AbbeyBotPage() {
             <input
               aria-label="Draft prompt for persona scoring"
               value={draft}
-              onChange={(event) => setDraft(event.target.value.slice(0, 600))}
+              onChange={(event) => {
+                const next = event.target.value.slice(0, 600);
+                setDraft(next);
+                // One conversation has one persona, so another route starts a new one.
+                if (personaFor(scoreMessage(next).alpha) !== voice) conversations.startNew();
+              }}
               className="h-11 rounded-md bg-bg px-3 text-sm shadow-border outline-none"
             />
           </label>
@@ -65,11 +81,17 @@ function AbbeyBotPage() {
               <ServerOnlyNotice feature="Live Abbey bot streaming" />
             </div>
           ) : (
-            <div className="mt-4">
+            <div className="mt-4 grid gap-6">
+              {user ? (
+                <ConversationHistory conversations={conversations} variantName={cap} />
+              ) : null}
               <StreamChat
-                key={persona}
+                key={`${voice}:${current.id}`}
                 surface="persona"
-                persona={persona}
+                persona={voice}
+                conversationId={current.id}
+                history={current.record?.messages}
+                onAudited={() => void conversations.refresh()}
                 ready={Boolean(user) && consent.ready}
                 maxLength={1600}
                 hint="Persona chat uses the audited server path. Persona scoring above stays local."

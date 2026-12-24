@@ -3,7 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { listOwnAudits, sealConversationAudit, type ChatTurn } from "@/lib/console.server";
 import { getSql } from "@/lib/db";
 import { purgeUserData } from "./account-deletion.server";
-import { deleteConversation, listConversations, readConversation } from "./conversations.server";
+import {
+  deleteConversation,
+  listConversations,
+  readConversation,
+  searchConversations,
+} from "./conversations.server";
 
 const newUser = () => `test-${randomUUID()}`;
 beforeEach(() => {
@@ -95,6 +100,20 @@ describe("conversation history", () => {
     delete process.env.APP_ENCRYPTION_KEY;
     expect(await readConversation(owner, id)).toMatchObject({
       reason: "encryption_not_configured",
+    });
+  });
+
+  it("searches questions and replies of the owner's conversations only", async () => {
+    const owner = newUser();
+    const other = newUser();
+    const id = await converse(owner, ["Plan the Heron launch", "And then?"]);
+    await converse(owner, ["something else"]);
+    await converse(other, ["heron too"]);
+    const found = { ok: true, conversations: [{ id, exchanges: 2 }], complete: true };
+    expect(await searchConversations(owner, "desk", " heron ")).toMatchObject(found);
+    expect(await searchConversations(owner, "desk", "re: and then")).toMatchObject(found);
+    expect(await searchConversations(owner, "console", "heron")).toMatchObject({
+      conversations: [],
     });
   });
 

@@ -214,7 +214,12 @@ export async function runChat(
   userId: string,
   input: unknown,
   // Trusted server callers only. No server function accepts these options from clients.
-  options?: { systemPrompt: string; maxTokens: number },
+  options?: {
+    systemPrompt: string;
+    maxTokens: number;
+    /** Owner-written text inside `systemPrompt`, recorded in the audit. */
+    instructions?: string;
+  },
 ): Promise<ChatResult> {
   let size: number;
   try {
@@ -274,7 +279,11 @@ export async function runChat(
   try {
     const audit = await recordAudit(
       userId,
-      { messages, reply: result.text },
+      {
+        messages,
+        reply: result.text,
+        ...(options?.instructions ? { instructions: options.instructions } : {}),
+      },
       result.provider,
       result.model,
     );

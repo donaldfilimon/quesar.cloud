@@ -1,7 +1,9 @@
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AgentsPanel } from "./agents-panel";
+import { ApiKeysPanel } from "./api-keys-panel";
 import { ArtifactsPanel } from "./artifacts-panel";
 import { InterfacesPanel } from "./interfaces-panel";
+import { LabPanel } from "./lab-panel";
 import { ProjectsPanel } from "./projects-panel";
 import { STUDIO_TABS, type StudioTab } from "./tabs";
 import { useStudioIndex } from "./use-studio";
@@ -11,6 +13,8 @@ const PANELS = {
   interfaces: InterfacesPanel,
   artifacts: ArtifactsPanel,
   projects: ProjectsPanel,
+  lab: LabPanel,
+  api: ApiKeysPanel,
 };
 
 export function StudioTabs({ tab, onTab }: { tab: StudioTab; onTab: (tab: StudioTab) => void }) {
@@ -20,7 +24,7 @@ export function StudioTabs({ tab, onTab }: { tab: StudioTab; onTab: (tab: Studio
       <TabsList aria-label="Studio sections" className="mb-8 px-0">
         {STUDIO_TABS.map((id) => (
           <TabsTrigger key={id} value={id} className="capitalize">
-            {id}
+            {id === "api" ? "API keys" : id}
           </TabsTrigger>
         ))}
       </TabsList>

@@ -130,6 +130,8 @@ async fn seed(pool: &PgPool, id: &str) {
         .execute(pool).await.unwrap();
     q("insert into studio_versions (document_id, version, sealed) values ($1 || '-doc', 1, 'v1.x.y.z')")
         .execute(pool).await.unwrap();
+    q("insert into api_keys (id, user_id, name, key_hash, hint, expires_at) values ($1 || '-key', $1, 'n', 'h' || $1, 'abcd', now())")
+        .execute(pool).await.unwrap();
     q("insert into chat_consents (user_id, policy_version, consented_at) values ($1, 'v', now())")
         .execute(pool)
         .await
@@ -156,7 +158,7 @@ async fn seed(pool: &PgPool, id: &str) {
 
 /// Row counts that belong to `id`, by table.
 async fn rows(pool: &PgPool, id: &str) -> Vec<(&'static str, i64)> {
-    let queries: [(&str, &str); 19] = [
+    let queries: [(&str, &str); 20] = [
         ("user", r#"select count(*) from "user" where id = $1"#),
         (
             "account",
@@ -197,6 +199,10 @@ async fn rows(pool: &PgPool, id: &str) -> Vec<(&'static str, i64)> {
         (
             "studio_versions",
             "select count(*) from studio_versions where document_id = $1 || '-doc'",
+        ),
+        (
+            "api_keys",
+            "select count(*) from api_keys where user_id = $1",
         ),
         (
             "chat_consents",
@@ -261,6 +267,7 @@ fn intact(kept: i64) -> Vec<(&'static str, i64)> {
         ("field_notes", 1),
         ("studio_documents", 1),
         ("studio_versions", 1),
+        ("api_keys", 1),
         ("chat_consents", 1),
         ("conversation_audits", 1),
         ("audit events (actor)", 1),
@@ -303,6 +310,7 @@ async fn removes_every_per_user_row_keeps_the_bystander_and_unlinks_inquiries() 
             chat_consents: 1,
             field_notes: 1,
             studio_documents: 1,
+            api_keys: 1,
             rate_limits: 1,
         }
     );

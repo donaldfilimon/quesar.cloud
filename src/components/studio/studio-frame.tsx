@@ -51,6 +51,8 @@ export function StudioFrame<K extends DocumentKind>({
   index,
   editor,
   aside,
+  createLabel = `Create ${noun}`,
+  createBlocked = false,
   children,
 }: {
   noun: string;
@@ -58,6 +60,8 @@ export function StudioFrame<K extends DocumentKind>({
   index: StudioIndex;
   editor: StudioEditor<K>;
   aside?: ReactNode;
+  createLabel?: string;
+  createBlocked?: boolean;
   children: ReactNode;
 }) {
   const documents = index.items?.filter((item) => item.kind === editor.kind) ?? null;
@@ -162,8 +166,8 @@ export function StudioFrame<K extends DocumentKind>({
           }}
         >
           <div className="flex flex-wrap items-center gap-2">
-            <Button type="submit" size="sm" disabled={busy || (saved !== null && !dirty)}>
-              {saved ? "Save version" : `Create ${noun}`}
+            <Button type="submit" size="sm" disabled={busy || (saved ? !dirty : createBlocked)}>
+              {saved ? "Save version" : createLabel}
             </Button>
             <Button
               variant="secondary"

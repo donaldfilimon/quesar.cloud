@@ -1,4 +1,5 @@
-import { Download, Plus, Trash2 } from "lucide-react";
+import { useState } from "react";
+import { Download, Plus, Search, Trash2 } from "lucide-react";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -11,6 +12,7 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { conversationMarkdown } from "@/lib/chat-client";
 import type { ConversationRecord, ConversationSummary } from "@/lib/conversations";
 import { cn } from "@/lib/utils";
@@ -30,7 +32,9 @@ export function ConversationHistory({
   variantName?: (variant: string) => string;
   onOpen?: (record: ConversationRecord) => void;
 }) {
-  const { items, current, error, busy } = conversations;
+  const { items: all, matches, current, error, busy } = conversations;
+  const [query, setQuery] = useState("");
+  const items = matches ? matches.conversations : all;
   return (
     <section aria-label="Conversations" className="grid content-start gap-3">
       <div className="flex items-center justify-between gap-3">
@@ -57,7 +61,42 @@ export function ConversationHistory({
       {items === null && !error ? (
         <p className="text-sm text-fg-muted">Loading conversations…</p>
       ) : null}
-      {items?.length === 0 ? (
+      {all && all.length > 0 ? (
+        <form
+          role="search"
+          aria-label="Search conversations"
+          className="flex gap-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void conversations.search(query);
+          }}
+        >
+          <Input
+            type="search"
+            aria-label="Search your conversations"
+            placeholder="Search text"
+            minLength={2}
+            maxLength={200}
+            required
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
+              conversations.clearSearch();
+            }}
+          />
+          <Button type="submit" variant="secondary" aria-label="Search" disabled={busy}>
+            <Search className="size-4" aria-hidden />
+          </Button>
+        </form>
+      ) : null}
+      <p role="status" className="text-xs text-fg-muted empty:hidden">
+        {matches
+          ? `${items?.length || "No"} matching ${items?.length === 1 ? "conversation" : "conversations"}.${
+              matches.complete ? "" : " Only the most recent messages were searched."
+            }`
+          : ""}
+      </p>
+      {all?.length === 0 ? (
         <p className="text-sm text-fg-muted">
           None yet. A model reply saves its conversation here; catalog-only answers are not saved.
         </p>

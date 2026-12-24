@@ -262,6 +262,7 @@ pub struct DeletedCounts {
     pub field_notes: u64,
     /// Their versions go with them, by cascade.
     pub studio_documents: u64,
+    pub api_keys: u64,
     pub rate_limits: u64,
 }
 
@@ -353,6 +354,11 @@ pub async fn purge_and_delete(
         .execute(&mut *tx)
         .await?
         .rows_affected();
+    let api_keys = sqlx::query("delete from api_keys where user_id = $1")
+        .bind(user_id)
+        .execute(&mut *tx)
+        .await?
+        .rows_affected();
     let rate_limits = sqlx::query("delete from rate_limits where subject = $1")
         .bind(user_id)
         .execute(&mut *tx)
@@ -380,6 +386,7 @@ pub async fn purge_and_delete(
             chat_consents,
             field_notes,
             studio_documents,
+            api_keys,
             rate_limits,
         },
         inquiries_unlinked,
