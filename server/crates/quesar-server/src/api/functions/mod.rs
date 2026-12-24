@@ -2,6 +2,7 @@
 
 mod admin;
 mod billing;
+mod commerce;
 pub mod config;
 mod console;
 mod conversations;
@@ -104,5 +105,6 @@ pub fn register(router: FnRouter) -> FnRouter {
     let router = console::register(router);
     let router = conversations::register(router);
     let router = studio::register(router);
+    let router = commerce::register(router);
     admin::register(router)
 }

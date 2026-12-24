@@ -1,6 +1,6 @@
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
-import type { ProjectDocument } from "@/lib/studio/schemas";
+import type { ProjectDocument } from "@/lib/studio/documents";
 import { ProjectConversations } from "./project-conversations";
 import { Field, StudioFrame } from "./studio-frame";
 import { useStudioEditor, type StudioIndex } from "./use-studio";

@@ -1,6 +1,6 @@
 /**
  * RSS 2.0 feed builder, pure and testable. Ported from mlai `src/lib/feed.ts`;
- * the `/feed.xml` server route is a thin wrapper.
+ * `app/feed.xml/route.ts` is a thin wrapper.
  *
  * Items are every blog post, every research publication and every Rust-era
  * changelog entry, unified and sorted newest first. Human-readable dates ("June 9, 2026", "JUNE 2026") are parsed

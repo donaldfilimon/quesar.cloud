@@ -51,14 +51,16 @@ beforeEach(() => {
 });
 
 describe("AI transmission disclosures", () => {
-  it("distinguishes admission, successful storage, assigned expiry and configured deletion", () => {
+  it("distinguishes admission, successful storage, assigned expiry and automatic deletion", () => {
     fixture.retentionDays = 17;
     const html = renderToStaticMarkup(<AiConsentPanel consent={consent()} />);
     expect(html).toContain("After a model request is admitted");
     expect(html).toContain("content you submit may contain identifying information");
     expect(html).toContain("Successful exchanges are sealed with AES-256-GCM");
     expect(html).toContain("17-day expiry");
-    expect(html).toContain("Automatic deletion requires the configured expiry job");
+    expect(html).toContain(
+      "The server deletes expired audits at startup and every 24 hours while it runs",
+    );
     expect(html).toContain("A model reply is shown only after its sealed audit is stored");
     expect(html).toContain("Withdrawal blocks future admissions");
     expect(html).toContain("does not cancel requests already admitted or sent");

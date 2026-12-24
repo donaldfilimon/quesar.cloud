@@ -49,7 +49,6 @@ vi.mock("@/lib/static-site", () => ({
     return state.staticSite;
   },
 }));
-vi.mock("@/lib/auth/methods", () => ({ getSignInMethods: vi.fn() }));
 vi.mock("@/lib/auth/use-current-user", () => ({
   useCurrentUserState: () => ({ user: null, isPending: false }),
 }));
@@ -76,7 +75,6 @@ vi.mock("@/framework/router", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/framework/router")>()),
   getRouteApi: () => ({
     useSearch: () => ({ mode: state.mode, error: state.error }),
-    useLoaderData: () => state.methods,
     useNavigate: () => state.navigate,
   }),
   Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
@@ -85,7 +83,7 @@ vi.mock("@/framework/router", async (importOriginal) => ({
   ),
 }));
 
-import { LoginForm } from "@/components/auth/login-form";
+import { LoginFields, LoginForm } from "@/components/auth/login-form";
 import { Route as LoginRoute } from "./login";
 import { Route as SignupRoute } from "./signup";
 
@@ -121,7 +119,7 @@ it("validates the account-creation mode and sanitizes the redirect", () => {
 
 it("reports a safe provider callback failure", () => {
   state.error = "cancelled";
-  const form = renderToStaticMarkup(<LoginForm />);
+  const form = renderToStaticMarkup(<LoginFields methods={state.methods} />);
   expect(form).toContain('role="alert"');
   expect(form).toContain("Provider sign-in was cancelled or denied");
 });
@@ -135,7 +133,7 @@ it("guards all auth handler entries synchronously and permits retry after failur
         release = resolve;
       }),
   );
-  renderToStaticMarkup(<LoginForm />);
+  renderToStaticMarkup(<LoginFields methods={state.methods} />);
   state.formSubmit!({ preventDefault: vi.fn() } as unknown as import("react").FormEvent);
   const values = { email: "fixture@example.invalid", password: "synthetic-password" };
   const first = state.submit!(values);
@@ -158,7 +156,7 @@ it("routes /signup straight into account creation, not the sign-in form", () => 
   const html = renderToStaticMarkup(createElement(SignupRoute.options.component!));
   expect(html).toContain('href="/login?next=%2Fconsole&amp;mode=signup"');
   state.mode = "signup";
-  const form = renderToStaticMarkup(<LoginForm />);
+  const form = renderToStaticMarkup(<LoginFields methods={state.methods} />);
   expect(form).toContain("Create an account");
   expect(form).toContain('id="name"');
   expect(form).toContain('autoComplete="new-password"');
@@ -166,7 +164,7 @@ it("routes /signup straight into account creation, not the sign-in form", () => 
 });
 
 it("keeps ordinary login in sign-in mode without unconfigured social buttons", () => {
-  const form = renderToStaticMarkup(<LoginForm />);
+  const form = renderToStaticMarkup(<LoginFields methods={state.methods} />);
   expect(form).toContain("Sign in with email");
   expect(form).toContain("Sign in with a passkey");
   expect(form).toContain('autoComplete="current-password"');
@@ -179,7 +177,7 @@ it("keeps ordinary login in sign-in mode without unconfigured social buttons", (
 it("disables competing methods and mode changes while email auth is submitting", () => {
   state.submitting = true;
   state.methods.social = ["google"];
-  const form = renderToStaticMarkup(<LoginForm />);
+  const form = renderToStaticMarkup(<LoginFields methods={state.methods} />);
   for (const label of [
     "Sign in with a passkey",
     "Continue with Google",
@@ -200,4 +198,13 @@ it("keeps both static auth routes as notices rather than forms or redirects", ()
     expect(html).not.toContain("<form");
     expect(html).not.toContain('href="/login?');
   }
+});
+
+it("offers email until the server names its methods, and says when it offers none", () => {
+  expect(renderToStaticMarkup(<LoginForm />)).toContain("Sign in with email");
+  const none = renderToStaticMarkup(
+    <LoginFields methods={{ email: false, passkey: false, social: [] }} />,
+  );
+  expect(none).toContain("Sign-in is not available on this deployment.");
+  expect(none).not.toContain("<form");
 });

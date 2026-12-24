@@ -4,7 +4,7 @@ import { useAiConsent } from "@/components/console/use-ai-consent";
 import { when } from "@/components/console/format";
 import { Textarea } from "@/components/ui/textarea";
 import { rateLab, runLab, type StudioDocument } from "@/lib/studio";
-import type { ExperimentDocument } from "@/lib/studio/schemas";
+import type { ExperimentDocument } from "@/lib/studio/documents";
 import { Field, StudioFrame } from "./studio-frame";
 import { useStudioEditor, type StudioIndex } from "./use-studio";
 

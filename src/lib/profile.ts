@@ -1,20 +1,19 @@
 /**
  * Profile data for `/profile`, ported from mlai `views/Profile.tsx` and
- * `app/api/profile/route.ts` onto Better Auth.
+ * `app/api/profile/route.ts`.
  *
  * mlai edited WorkOS first/last name (80 characters each), company and use
- * case. Better Auth keeps one `name`, so the display name carries mlai's
+ * case. An account here has one `name`, so the display name carries mlai's
  * per-field 80-character cap. Company and use case were WorkOS metadata and
  * have no column here; they are not ported. The name edit itself goes through
- * `authClient.updateUser` in the browser, and `validateDisplayName` is shared by the client and Better Auth database
- * hooks, including direct signup and update requests.
+ * `authClient.updateUser`; `validateDisplayName` tells the person early, and the
+ * server applies the same rule to sign-up and updates.
  */
-import { createServerFn } from "@/framework/server-fn";
-import { authMiddleware } from "@/lib/auth/middleware";
+import { serverFn } from "@/lib/api/client";
 
 export { DISPLAY_NAME_MAX, validateDisplayName, type NameCheck } from "./profile-name";
 
-/** Human label for a Better Auth `account.providerId`. */
+/** Human label for a linked account's provider id. */
 export function providerLabel(providerId: string): string {
   switch (providerId) {
     case "google":
@@ -43,41 +42,7 @@ export function verificationCopy(
   return "Not verified";
 }
 
-export interface ProfileRecord {
-  name: string | null;
-  email: string | null;
-  image: string | null;
-  emailVerified: boolean;
-  /** Linked sign-in methods (`account.providerId`), de-duplicated. */
-  providers: string[];
-}
+export type { ProfileRecord } from "@/lib/api/generated";
 
-/**
- * The caller's own profile row and linked sign-in methods. Null when the user
- * row does not exist (the disabled-auth dev user has none).
- */
-export const getProfile = createServerFn({ method: "GET" })
-  .middleware([authMiddleware])
-  .handler(async ({ context }): Promise<ProfileRecord | null> => {
-    const { getSql } = await import("@/lib/db");
-    const sql = await getSql();
-    // Explicit columns only: `account` also holds OAuth tokens and the password hash.
-    const users = await sql<{
-      name: string | null;
-      email: string | null;
-      image: string | null;
-      emailVerified: boolean;
-    }>`
-      select "name", "email", "image", "emailVerified" from "user" where "id" = ${context.userId} limit 1`;
-    const user = users[0];
-    if (!user) return null;
-    const accounts = await sql<{ providerId: string }>`
-      select "providerId" from "account" where "userId" = ${context.userId}`;
-    return {
-      name: user.name,
-      email: user.email,
-      image: user.image,
-      emailVerified: Boolean(user.emailVerified),
-      providers: [...new Set(accounts.map((row) => row.providerId))],
-    };
-  });
+/** The caller's own profile and linked sign-in methods. */
+export const getProfile = serverFn("profile.getProfile");

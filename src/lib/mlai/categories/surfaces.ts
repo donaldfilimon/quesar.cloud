@@ -12,7 +12,7 @@ import { abbeyRequirements } from "./product-journeys";
 export const setups = [
   {
     title: "Website (this surface)",
-    body: "From this repository root: formatting, types, lint, tests, and the server build. Publish the static site with a separate build.",
+    body: "From this repository root: formatting, types, lint, tests, the Rust server checks, and the full site build. Publish the static site with a separate build.",
     code: "bun run check\nbun run build:static",
     href: "/docs/deployment",
   },

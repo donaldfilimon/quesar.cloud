@@ -1,5 +1,5 @@
 {
-  "description": "Produced by coerceInquiryInput() and validateInquiry() in src/lib/inquiry-rules.ts. The token has any trailing lone high surrogate removed (tokenPairCut), because JSON cannot carry one and the Rust side drops the whole pair. Regenerate: GEN_CONTRACT_VECTORS=1 bunx vitest run src/lib/server/public-contract.test.ts",
+  "description": "Produced by coerceInquiryInput() and validateInquiry() in src/lib/inquiry-rules.ts. The token has any trailing lone high surrogate removed (tokenPairCut), because JSON cannot carry one and the Rust side drops the whole pair. Regenerate: GEN_CONTRACT_VECTORS=1 bunx vitest run src/lib/contract/public-contract.test.ts",
   "vectors": [
     {
       "name": "complete",

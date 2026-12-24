@@ -41,3 +41,9 @@ tokio = { version = "1", features = ["test-util"] }
 # A software authenticator that signs real attestations and assertions, so the
 # passkey ceremonies are tested end to end.
 webauthn-authenticator-rs = { version = "0.5", default-features = false, features = ["softpasskey"] }
+
+# The stand-in `wdbx` of quesar-services' tests, built for this crate's tests
+# too. An example is never part of a release build.
+[[example]]
+name = "fake_wdbx_server"
+path = "../quesar-services/examples/fake_wdbx.rs"

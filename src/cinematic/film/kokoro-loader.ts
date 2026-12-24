@@ -5,7 +5,7 @@
 // dtype choice, and the ORT log filter. Keeping the runtime a client-only
 // dynamic import means it never enters the server bundle or the initial chunk;
 // it is fetched only when load() first runs, which is the viewer's first Play
-// (requestVoice in speech.ts). src/lib/server/csp.ts allowlists the jsDelivr
+// (requestVoice in speech.ts). The Rust server (csp.rs) allowlists the jsDelivr
 // and Hugging Face origins this needs.
 
 import type { LoadTTS, TTSHandle } from "@/lib/trailer-engine";

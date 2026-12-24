@@ -3,7 +3,7 @@ import { buttonVariants } from "@/components/ui/button-variants";
 import { Link } from "@/framework/router";
 import type { InterfaceData } from "@/lib/studio";
 import { ACTIONS, FEED_SOURCES, METRIC_SOURCES } from "@/lib/studio/registry";
-import type { InterfaceDocument, InterfaceNode } from "@/lib/studio/schemas";
+import type { InterfaceDocument, InterfaceNode } from "@/lib/studio/documents";
 import { cn } from "@/lib/utils";
 
 const PENDING = "Shown after you save";

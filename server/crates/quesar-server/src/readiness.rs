@@ -71,11 +71,8 @@ fn key_state(raw: Option<&str>) -> OptionalState {
     crypto::key_state(raw).into()
 }
 
-/// `PUBLIC_ORIGIN`, or the Node server's `BETTER_AUTH_URL` until that name is retired.
 pub fn public_origin(environment: &Environment) -> Option<&str> {
-    environment
-        .read("PUBLIC_ORIGIN")
-        .or_else(|| environment.read("BETTER_AUTH_URL"))
+    environment.read("PUBLIC_ORIGIN")
 }
 
 pub fn runtime_readiness(environment: &Environment, production: bool) -> Readiness {
@@ -89,10 +86,7 @@ pub fn runtime_readiness(environment: &Environment, production: bool) -> Readine
         }
         // Client subjects are HMACed with this key; the public fallback would
         // leave them as unkeyed, brute-forceable hashes.
-        let secret = resolve_secret(
-            environment.read("APP_ENCRYPTION_KEY"),
-            environment.read("BETTER_AUTH_SECRET"),
-        );
+        let secret = resolve_secret(environment.read("APP_ENCRYPTION_KEY"));
         if secret.is_fallback() {
             reasons.push("rate_limit_secret_missing");
         }
@@ -143,7 +137,7 @@ mod tests {
             &env(&[
                 ("DATABASE_URL", "postgres://u:p@db.internal/quesar"),
                 ("PUBLIC_ORIGIN", "https://quesar.cloud"),
-                ("BETTER_AUTH_SECRET", "a-long-enough-test-secret"),
+                ("APP_ENCRYPTION_KEY", "a-long-enough-test-secret"),
             ]),
             true,
         );
@@ -151,7 +145,7 @@ mod tests {
     }
 
     #[test]
-    fn production_needs_a_rate_limit_secret_but_either_name_will_do() {
+    fn production_needs_a_rate_limit_secret() {
         let base = [
             ("DATABASE_URL", "postgres://u:p@db.internal/quesar"),
             ("PUBLIC_ORIGIN", "https://quesar.cloud"),
@@ -166,15 +160,8 @@ mod tests {
             vec!["rate_limit_secret_missing"]
         );
         assert!(reasons(&[("APP_ENCRYPTION_KEY", &"ab".repeat(32))]).is_empty());
-        assert!(reasons(&[("BETTER_AUTH_SECRET", "s")]).is_empty());
         // Outside production the public fallback is still allowed.
         assert!(runtime_readiness(&Environment::default(), false).ready);
-    }
-
-    #[test]
-    fn the_retired_origin_name_is_still_read() {
-        let environment = env(&[("BETTER_AUTH_URL", "https://quesar.cloud")]);
-        assert_eq!(public_origin(&environment), Some("https://quesar.cloud"));
     }
 
     #[test]

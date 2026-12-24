@@ -6,7 +6,7 @@ import { useConversations } from "@/components/console/use-conversations";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { AGENT_TOOLS, AGENT_TOOL_IDS } from "@/lib/studio/registry";
-import type { AgentDocument } from "@/lib/studio/schemas";
+import type { AgentDocument } from "@/lib/studio/documents";
 import { Field, StudioFrame } from "./studio-frame";
 import { useStudioEditor, type StudioIndex } from "./use-studio";
 

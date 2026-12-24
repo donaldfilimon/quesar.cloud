@@ -6,9 +6,10 @@
  * Claim discipline: mlai described WorkOS, Cloud KMS, Cloud Run, MFA and an
  * invite-only beta. Quesar retired all of those (see AGENTS.md), so each
  * block below is rewritten to what this repository actually implements:
- * Better Auth sessions, `src/lib/server/crypto.server.ts` (AES-256-GCM),
- * `admin.server.ts` (allowlist plus a linked Google or Apple account), the database
- * rate limit, and the `src/lib/server/llm` interface. Anything still being
+ * the Rust server's sessions and admin rule (`server/crates/quesar-auth`: an
+ * allowlist plus a linked Google or Apple account), and its AES-256-GCM sealing,
+ * database rate limit and model interface (`crypto.rs`, `rate_limit.rs` and
+ * `llm.rs` in `server/crates/quesar-services/src`). Anything still being
  * built carries `status: "development"` and is rendered with a status badge,
  * never as shipping.
  */
@@ -28,7 +29,7 @@ export const homeBoundaries: readonly ({
 } & Status)[] = [
   {
     title: "Account-scoped access",
-    body: "Protected console functions use Better Auth sessions and scope per-user records by user id. Admin access requires an allowlisted email and a linked Google or Apple account. Public inquiry and configuration functions have separate controls.",
+    body: "Protected console functions use first-party, database-backed sessions and scope per-user records by user id. Admin access requires an allowlisted email and a linked Google or Apple account. Public inquiry and configuration functions have separate controls.",
     accent: "abi",
     status: "current",
   },
@@ -50,7 +51,7 @@ export const homeRequestPath: readonly ({ n: string; title: string; body: string
   {
     n: "01",
     title: "Authenticate",
-    body: "The protected console Chat function requires a Better Auth session and uses that user's id. This requirement does not apply to every public server function.",
+    body: "The protected console Chat function requires a signed-in session and uses that user's id. This requirement does not apply to every public server function.",
     status: "current",
   },
   {
@@ -319,7 +320,7 @@ export const docsHub = {
   deploymentSteps: [
     {
       title: "Database",
-      body: "Set DATABASE_URL for Postgres. Without it the app runs on in-memory PGLite, and data does not survive a restart or a serverless instance.",
+      body: "Set DATABASE_URL for Postgres. Without it account features answer 503, and with QUESAR_ENV=production every request but the readiness probe does; there is no in-memory fallback.",
     },
     {
       title: "Encryption key",
@@ -342,7 +343,7 @@ export const docsHub = {
   apiSurfaces: [
     {
       name: "/api/auth/*",
-      body: "Better Auth: Google, Apple and X sign-in, passkeys, email and password, session.",
+      body: "First-party sign-in: Google, Apple and X, passkeys, email and password, session.",
       status: "current",
     },
     {
@@ -352,7 +353,7 @@ export const docsHub = {
     },
     {
       name: "askDesk",
-      body: "Server function behind the session: a desk answer from the catalog and, when configured, the model.",
+      body: "Server function behind the session, not called by any page: a desk answer from the catalog and, when configured, the model.",
       status: "current",
     },
     {
@@ -371,8 +372,8 @@ export const docsHub = {
       status: "current",
     },
     {
-      name: "GET /api/cron/audits-expire",
-      body: "Daily expiry of old chat audits. Requires Authorization: Bearer CRON_SECRET; without the secret it answers 503 and is off.",
+      name: "Chat audit expiry",
+      body: "The server deletes expired chat audits at startup and every 24 hours. It is a task inside the server, not an endpoint.",
       status: "current",
     },
     {
@@ -411,7 +412,7 @@ export const linkHub: readonly { kicker: string; title: string; items: readonly 
         },
         {
           title: "This site's source",
-          body: "quesar.cloud: the TanStack Start app serving these pages, content layer and server routes included.",
+          body: "quesar.cloud: the Next.js static export behind these pages, with its content layer and the Rust server source.",
           href: "https://github.com/donaldfilimon/quesar.cloud",
         },
         {
@@ -591,17 +592,17 @@ export const showcaseVoice = {
 export const securitySections = [
   {
     title: "Deployment boundary",
-    body: "The static preview has no server functions, authentication, or database. The source also supports a configured server deployment. DATABASE_URL selects durable Postgres; without it, in-memory PGLite does not survive a process restart. Rate-limit counters use the database.",
+    body: "The static preview has no server functions, authentication, or database. The source also includes a Rust server, which is not deployed. DATABASE_URL names its Postgres database; without it, account features answer 503 and there is no in-memory fallback. Rate-limit counters use the database.",
     status: "current",
   },
   {
     title: "Identity, provider, and sealing controls",
-    body: "Protected console functions use Better Auth sessions. Supported sign-in methods are offered according to configuration. Admin access requires an allowlisted email plus a linked Google or Apple account. Conversation audits and workspace refresh tokens use AES-256-GCM under APP_ENCRYPTION_KEY with owner and purpose binding; inquiry fields are not covered by that application-level sealing.",
+    body: "Protected console functions use first-party, database-backed sessions. Supported sign-in methods are offered according to configuration. Admin access requires an allowlisted email plus a linked Google or Apple account. Conversation audits and workspace refresh tokens use AES-256-GCM under APP_ENCRYPTION_KEY with owner and purpose binding; inquiry fields are not covered by that application-level sealing.",
     status: "current",
   },
   {
     title: "Conversation audits and admin review",
-    body: "Website model requests from Console Chat, the persona chat, the configured desk, and workspace Ask Abbey require current audit consent and audit encryption. Each successful exchange is sealed and stored before its reply returns. Audits have a 365-day expiry; automatic deletion requires the configured expiry endpoint and scheduler. Owners can list, read, export, and delete their audits. Admin audit review requires the admin decision and a stated reason, with access events recorded.",
+    body: "Website model requests from Console Chat, the persona chat, the configured desk, and workspace Ask Abbey require current audit consent and audit encryption. Each successful exchange is sealed and stored before its reply returns. Audits have a 365-day expiry; the server deletes expired audits at startup and every 24 hours while it runs. Owners can list, read, export, and delete their audits. Admin audit review requires the admin decision and a stated reason, with access events recorded.",
     status: "current",
   },
   {
@@ -613,24 +614,24 @@ export const securitySections = [
 
 /* --------------------------------------------------------- Privacy/Terms */
 
-export const LEGAL_UPDATED = "September 22, 2026";
+export const LEGAL_UPDATED = "December 24, 2026";
 
 export const privacyPolicy = [
   {
     title: "Data collection",
-    body: "The static preview stores browser preferences and local preview data. A configured server can store account data, field notes, chat consent and audits, inquiries, telemetry events, and workspace connection records according to the features used. These records have different storage and retention boundaries.",
+    body: "The static preview stores browser preferences and local preview data. A configured server can store account data, field notes, chat consent and audits, studio documents, API keys, inquiries, telemetry events, and workspace connection records according to the features used. These records have different storage and retention boundaries.",
   },
   {
     title: "Account and authentication data",
-    body: "Protected account features use Better Auth. Supported social methods depend on configured credentials; passkey and email/password paths are defined in source. Server model-request builders do not automatically add your account email; content you submit may still contain identifying information.",
+    body: "Protected account features use first-party, database-backed sessions. Supported social methods depend on configured credentials; passkey and email/password paths are defined in source. Server model-request builders do not automatically add your account email; content you submit may still contain identifying information.",
   },
   {
     title: "Model calls",
-    body: "Console Chat, persona chat, configured desk requests, and workspace Ask Abbey can send submitted content to xAI or Gemini through Cloudflare AI Gateway, after the shared consent and audit checks. Desk requests include catalog excerpts. Workspace Ask Abbey sends the document title, its first 800 body characters, and your question; editing alone stays in this browser. An unconfigured desk answers from the catalog without a model call or conversation audit. Static preview functions do not call the website model server. The separate local Quasar service uses its own configured Anthropic provider.",
+    body: "Console Chat, persona chat, configured desk requests, workspace Ask Abbey, and Studio agents, interface drafts, and experiments can send submitted content to xAI or Gemini through Cloudflare AI Gateway, after the shared consent and audit checks. Desk requests include catalog excerpts. Workspace Ask Abbey sends the document title, its first 800 body characters, and your question; editing alone stays in this browser. An unconfigured desk answers from the catalog without a model call or conversation audit. Static preview functions do not call the website model server. The separate local Quasar service uses its own configured Anthropic provider.",
   },
   {
     title: "Security and retention",
-    body: "Conversation audits and workspace refresh tokens are sealed with AES-256-GCM and bound to owner and purpose. The four website model surfaces refuse without audit encryption and current consent, and withhold a model reply if its audit cannot be stored. Audits have a 365-day expiry; automatic deletion requires the configured expiry endpoint and scheduler. Owners can inspect, export, and delete their audits. Contact inquiries are separate unsealed application fields.",
+    body: "Conversation audits and workspace refresh tokens are sealed with AES-256-GCM and bound to owner and purpose. Website model requests are refused without audit encryption and current consent, and a model reply is withheld if its audit cannot be stored. Audits have a 365-day expiry; the server deletes expired audits at startup and every 24 hours while it runs. Owners can inspect, export, and delete their audits. Contact inquiries are separate unsealed application fields.",
   },
   {
     title: "Inquiries, telemetry and connected sources",
@@ -638,7 +639,7 @@ export const privacyPolicy = [
   },
   {
     title: "Deleting your account",
-    body: "You can delete your account from your profile. That removes the account, its sessions, your field notes, chat consents, encrypted audits and workspace connections, and revokes any Google grant it held. Contact inquiries you sent are kept as business records, with your account detached from them.",
+    body: "You can delete your account from your profile. That removes the account, its sessions, your field notes, chat consents, encrypted audits, studio documents, API keys and workspace connections, and attempts to revoke any Google grant it held. Contact inquiries you sent are kept as business records, with your account detached from them.",
   },
   {
     title: "Contact",
@@ -665,7 +666,7 @@ export const termsSections = [
   },
   {
     title: "Conversation audit consent",
-    body: "Console Chat, persona chat, configured desk requests, and workspace Ask Abbey require explicit consent to the current displayed audit policy. Consent is checked when a request is admitted. Withdrawal blocks future admissions; it does not cancel requests already admitted or sent, erase existing audits, or reverse provider processing. You may inspect, export, or delete your available audits.",
+    body: "Console Chat, persona chat, configured desk requests, workspace Ask Abbey, and Studio agents, interface drafts, and experiments require explicit consent to the current displayed audit policy. Consent is checked when a request is admitted. Withdrawal blocks future admissions; it does not cancel requests already admitted or sent, erase existing audits, or reverse provider processing. You may inspect, export, or delete your available audits.",
   },
   {
     title: "Limitation of liability",

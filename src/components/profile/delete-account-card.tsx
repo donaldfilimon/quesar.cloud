@@ -8,7 +8,7 @@ import { confirmationMatches, deletionError } from "./delete-account";
 
 /**
  * Permanently delete the signed-in account. The server purges notes, consents,
- * audits and workspace connections (revoking Google grants) before Better Auth
+ * audits and workspace connections (revoking Google grants) before it
  * removes the user; contact inquiries are kept but unlinked.
  */
 export function DeleteAccountCard({

@@ -39,6 +39,12 @@ pub enum ApiError {
         code: &'static str,
         message: String,
     },
+    /// A refusal outside authentication; the status names it.
+    Refused {
+        status: StatusCode,
+        code: &'static str,
+        message: String,
+    },
     /// 429 `RateLimitedError`; `Retry-After` is the wait rounded up to seconds.
     RateLimited { retry_after_ms: i64 },
     /// 503 `AuthUnavailableError`: no database, or the store failed.
@@ -75,6 +81,14 @@ impl ApiError {
         }
     }
 
+    pub fn refused(status: StatusCode, code: &'static str, message: impl Into<String>) -> Self {
+        Self::Refused {
+            status,
+            code,
+            message: message.into(),
+        }
+    }
+
     /// An unexpected failure inside `function`. Logs `cause` at `error` with the
     /// function name and answers the fixed [`Self::Internal`] message: the cause
     /// is for the log, not for the caller. `cause` must carry no request data
@@ -89,7 +103,7 @@ impl ApiError {
             Self::Unauthorized => StatusCode::UNAUTHORIZED,
             Self::CrossSite => StatusCode::FORBIDDEN,
             Self::Validation { .. } => StatusCode::BAD_REQUEST,
-            Self::Auth { status, .. } => *status,
+            Self::Auth { status, .. } | Self::Refused { status, .. } => *status,
             Self::RateLimited { .. } => StatusCode::TOO_MANY_REQUESTS,
             Self::Unavailable => StatusCode::SERVICE_UNAVAILABLE,
             Self::NotFound => StatusCode::NOT_FOUND,
@@ -107,6 +121,12 @@ impl ApiError {
             Self::CrossSite => "CrossSiteRequestError",
             Self::Validation { .. } => "ValidationError",
             Self::Auth { .. } => "AuthError",
+            Self::Refused { status, .. } => match *status {
+                StatusCode::FORBIDDEN => "ForbiddenError",
+                StatusCode::CONFLICT => "ConflictError",
+                StatusCode::BAD_GATEWAY => "UpstreamError",
+                _ => "UnavailableError",
+            },
             Self::RateLimited { .. } => "RateLimitedError",
             Self::Unavailable => "AuthUnavailableError",
             Self::NotFound => "NotFoundError",
@@ -122,7 +142,9 @@ impl ApiError {
         match self {
             Self::Unauthorized => "UNAUTHORIZED",
             Self::CrossSite => "CROSS_SITE_REQUEST",
-            Self::Validation { code, .. } | Self::Auth { code, .. } => code,
+            Self::Validation { code, .. }
+            | Self::Auth { code, .. }
+            | Self::Refused { code, .. } => code,
             Self::RateLimited { .. } => "RATE_LIMITED",
             Self::Unavailable => "AUTH_UNAVAILABLE",
             Self::NotFound => "NOT_FOUND",
@@ -138,7 +160,9 @@ impl ApiError {
         match self {
             Self::Unauthorized => "Unauthorized",
             Self::CrossSite => CROSS_SITE_MESSAGE,
-            Self::Validation { message, .. } | Self::Auth { message, .. } => message,
+            Self::Validation { message, .. }
+            | Self::Auth { message, .. }
+            | Self::Refused { message, .. } => message,
             Self::RateLimited { .. } => "Too many requests",
             Self::Unavailable => "Authentication is not available",
             Self::NotFound => "Not found",

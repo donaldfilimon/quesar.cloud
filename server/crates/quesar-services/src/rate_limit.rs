@@ -185,40 +185,31 @@ pub struct SecretMissing;
 
 impl fmt::Display for SecretMissing {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        f.write_str("rate limiting needs APP_ENCRYPTION_KEY or BETTER_AUTH_SECRET in production")
+        f.write_str("rate limiting needs APP_ENCRYPTION_KEY in production")
     }
 }
 
 impl std::error::Error for SecretMissing {}
 
-/// The HMAC key as the TypeScript derives it: `APP_ENCRYPTION_KEY`, else
-/// `BETTER_AUTH_SECRET`, else the fixed fallback, reported as
-/// [`RateLimitSecret::Fallback`]. Each is trimmed and an empty value counts as
-/// unset (`env()` in `src/lib/env.server.ts`). The caller reads the two
-/// environment variables and passes them here.
-pub fn resolve_secret(
-    app_encryption_key: Option<&str>,
-    better_auth_secret: Option<&str>,
-) -> RateLimitSecret {
-    fn usable(value: Option<&str>) -> Option<&str> {
-        value.map(str::trim).filter(|v| !v.is_empty())
-    }
-    usable(app_encryption_key)
-        .or_else(|| usable(better_auth_secret))
-        .map_or(RateLimitSecret::Fallback, |secret| {
-            RateLimitSecret::Configured(secret.to_owned())
+/// The HMAC key: `APP_ENCRYPTION_KEY` trimmed, or the fixed fallback, reported
+/// as [`RateLimitSecret::Fallback`], when that is unset or blank. The caller
+/// reads the environment.
+pub fn resolve_secret(app_encryption_key: Option<&str>) -> RateLimitSecret {
+    app_encryption_key
+        .map(str::trim)
+        .filter(|key| !key.is_empty())
+        .map_or(RateLimitSecret::Fallback, |key| {
+            RateLimitSecret::Configured(key.to_owned())
         })
 }
 
 /// [`resolve_secret`] for wiring a limiter: in production the fallback is an
-/// error (unlike the TypeScript, whose readiness check prevents it); elsewhere
-/// it is allowed.
+/// error; elsewhere it is allowed.
 pub fn resolve_secret_for(
     production: bool,
     app_encryption_key: Option<&str>,
-    better_auth_secret: Option<&str>,
 ) -> Result<RateLimitSecret, SecretMissing> {
-    match resolve_secret(app_encryption_key, better_auth_secret) {
+    match resolve_secret(app_encryption_key) {
         RateLimitSecret::Fallback if production => Err(SecretMissing),
         secret => Ok(secret),
     }

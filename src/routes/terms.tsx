@@ -1,10 +1,9 @@
 import { createFileRoute } from "@/framework/router";
 import { PageClose, PageHero, Section, Surface } from "@/components/site";
-import { termsSections } from "@/lib/mlai/pages";
+import { LEGAL_UPDATED, termsSections } from "@/lib/mlai/pages";
 import { extendDescription, pageHead } from "@/lib/seo";
 
-const lede =
-  "Last updated 22 September 2026. These terms cover the public website and in-browser app orientations.";
+const lede = `Last updated ${LEGAL_UPDATED}. These terms cover the public website and in-browser app orientations.`;
 const description = extendDescription(
   "Terms of use for the public Quesar orientation site.",
   lede.replace(/^Last updated[^.]*\.\s*/, ""),

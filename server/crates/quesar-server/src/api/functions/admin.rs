@@ -26,7 +26,7 @@ type Reply = Result<Response, ApiError>;
 const FORBIDDEN: &str = "Admin access required.";
 const PAGE_MAX: u32 = 10_000;
 
-async fn decision<F: ServerFunction>(
+pub(super) async fn decision<F: ServerFunction>(
     services: &AuthServices,
     auth: &AuthUser,
 ) -> Result<AdminDecision, ApiError> {

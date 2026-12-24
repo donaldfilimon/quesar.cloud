@@ -192,7 +192,7 @@ const raw = [
       {
         heading: "What signing in to this site does",
         paragraphs: [
-          "Sign-in is first-party Better Auth: email and password, passkeys, and Google, Apple or X when their credentials are configured. It opens the console, which holds your field notes, a consent-gated model chat, and the audits of those chats. It is not an Abbey session and not a hosted WDBX store.",
+          "Sign-in is first-party: email and password, passkeys, and Google, Apple or X when their credentials are configured. It opens the console, which holds your field notes, a consent-gated model chat, and the audits of those chats. It is not an Abbey session and not a hosted WDBX store.",
           "Chat audits and workspace refresh tokens are sealed with AES-256-GCM under a server key. Without that key those features refuse rather than store plaintext. You can read and delete your audits, and deleting your account removes your per-user rows.",
           "Administrators are an email allowlist plus a linked Google or Apple account. An allowlisted email-and-password account is refused, because sign-up is open and unverified.",
         ],
@@ -445,8 +445,8 @@ const raw = [
         heading: "What this site actually exposes",
         paragraphs: [
           "Sign-in opens /console: per-user field notes on architecture nodes, a consent-gated model chat, and the sealed audits of that chat. Model replies are sign-in-gated, rate-limited per user, and not an Abbey session.",
-          "Every per-user server function runs behind the session middleware and scopes its queries by the signed-in user id, never an id sent by the browser. Without a session the console redirects to sign-in. On the static GitHub Pages build these surfaces render a server-only notice instead.",
-          "The surfaces below are everything the server exposes. There is no hosted assistant API and no platform SDK.",
+          "Every per-user server function requires a session and scopes its queries by the signed-in user id, never an id sent by the browser. Without a session the console redirects to sign-in. On the static GitHub Pages build these surfaces render a server-only notice instead.",
+          "The surfaces below are the main ones, not a complete route list. There is no hosted assistant API and no platform SDK.",
         ],
       },
     ],

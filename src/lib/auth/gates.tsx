@@ -8,7 +8,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { authEnabled, signOut } from "./client";
+import { signOut } from "./client";
 import { ServerOnlyNotice } from "@/components/site/server-only-notice";
 import { staticSite } from "@/lib/static-site";
 import { useCurrentUser, useCurrentUserState, type AppUser } from "./use-current-user";
@@ -16,8 +16,6 @@ import { useCurrentUser, useCurrentUserState, type AppUser } from "./use-current
 /**
  * Auth state components — plain wrappers around `useCurrentUserState()`.
  *
- * With auth on, visitors are signed out until they authenticate. The shared dev
- * user appears only when auth is disabled (`VITE_AUTH_ENABLED=false`).
  * While the session is still resolving, gates that care about signed-out state
  * render nothing so there's no signed-out flash on hard reload.
  */
@@ -25,7 +23,7 @@ import { useCurrentUser, useCurrentUserState, type AppUser } from "./use-current
 /** Where `RedirectToSignIn` sends signed-out visitors. */
 const SIGN_IN_PATH = "/login";
 
-/** Render children only when a user is present (real session, or the disabled-auth dev user). */
+/** Render children only when a user is signed in. */
 export function SignedIn({ children }: { children: ReactNode }) {
   const { user } = useCurrentUserState();
   return user ? <>{children}</> : null;
@@ -95,8 +93,7 @@ export function RequireSession({
 }
 
 /**
- * Signed-in identity chip + sign-out. Sign-out is only shown when auth is
- * enabled: the disabled-auth dev user has nothing to sign out of.
+ * Signed-in identity chip + sign-out.
  */
 export function UserButton() {
   const user = useCurrentUser();
@@ -143,29 +140,25 @@ export function UserButton() {
             Profile
           </Link>
         </DropdownMenuItem>
-        {authEnabled && !user.isDevFallback ? (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem
-              disabled={signingOut}
-              onSelect={(event) => {
-                event.preventDefault();
-                setSigningOut(true);
-                setSignOutFailed(false);
-                void signOut().catch(() => {
-                  setSigningOut(false);
-                  setSignOutFailed(true);
-                });
-              }}
-            >
-              {signingOut ? "Signing out…" : "Sign out"}
-            </DropdownMenuItem>
-            {signOutFailed ? (
-              <p role="alert" className="px-3 py-2 text-sm text-destructive">
-                Sign-out failed. You are still signed in. Try again.
-              </p>
-            ) : null}
-          </>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem
+          disabled={signingOut}
+          onSelect={(event) => {
+            event.preventDefault();
+            setSigningOut(true);
+            setSignOutFailed(false);
+            void signOut().catch(() => {
+              setSigningOut(false);
+              setSignOutFailed(true);
+            });
+          }}
+        >
+          {signingOut ? "Signing out…" : "Sign out"}
+        </DropdownMenuItem>
+        {signOutFailed ? (
+          <p role="alert" className="px-3 py-2 text-sm text-destructive">
+            Sign-out failed. You are still signed in. Try again.
+          </p>
         ) : null}
       </DropdownMenuContent>
     </DropdownMenu>

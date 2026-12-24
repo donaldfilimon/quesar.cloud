@@ -8,7 +8,7 @@
 //!
 //! The route set is the sorted `routeFiles()` of the TypeScript tree, committed
 //! as `server/contract/telemetry-routes.json` and embedded at build time.
-//! `src/lib/server/public-contract.test.ts` fails when a route file is added
+//! `src/lib/contract/public-contract.test.ts` fails when a route file is added
 //! without regenerating it.
 
 use std::collections::HashSet;
@@ -493,7 +493,7 @@ mod tests {
             "/contact",
             "/showcase/film",
             "/blog/wdbx-v2-release",
-            "/quasar/site/site-42",
+            "/quasar/site",
         ] {
             assert_eq!(normalize_path(&json!(path), patterns), path);
         }

@@ -176,11 +176,8 @@ impl AuthConfig {
                 .filter(|value| !value.is_empty())
         };
 
-        // `PUBLIC_ORIGIN`, else `BETTER_AUTH_URL`. A set but invalid value
-        // counts as unset; it does not fall through to the other variable.
-        let public_origin = get("PUBLIC_ORIGIN")
-            .or_else(|| get("BETTER_AUTH_URL"))
-            .and_then(|raw| origin_of(&raw));
+        // A set but invalid value counts as unset.
+        let public_origin = get("PUBLIC_ORIGIN").and_then(|raw| origin_of(&raw));
 
         let dev_origins = || LOCAL_DEV_ORIGINS.iter().map(|origin| (*origin).to_owned());
         let mut trusted_origins: Vec<String> = public_origin.iter().cloned().collect();

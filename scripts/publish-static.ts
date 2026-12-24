@@ -1,14 +1,15 @@
 #!/usr/bin/env node
 /**
- * Publish the static GitHub Pages build (`bun run build:static`).
+ * Publish a finished export: `out/`, after `scripts/next-export.ts` has moved each
+ * page to `<path>/index.html`.
  *
- * Copies the Next.js static export from `out/` (after `scripts/next-export.ts`
- * has moved each page to `<path>/index.html`) into `docs/` (the Pages source:
- * branch `main`, folder `/docs`), then adds what Pages needs: `.nojekyll` (serve
- * the `_next/` directory and `.md` paths verbatim), `CNAME`, and `sitemap.xml` and
- * `llms.txt` generated from the pages (`./sitemap.ts`, `./llms-txt.ts`). The
- * export's own `404.html` is the
- * Pages 404. `docs/` holds ONLY the built site; internal records live in `notes/`.
+ *   node scripts/publish-static.ts          GitHub Pages: docs/ (branch `main`, folder `/docs`)
+ *   node scripts/publish-static.ts server   the Rust server: server/site/ (git-ignored)
+ *
+ * Both get `sitemap.xml` and `llms.txt` generated from the pages (`./sitemap.ts`,
+ * `./llms-txt.ts`). Pages also needs `.nojekyll` (serve the `_next/` directory and
+ * `.md` paths verbatim) and `CNAME`; the export's own `404.html` is the 404 page.
+ * `docs/` holds ONLY the built site; internal records live in `notes/`.
  */
 import { cpSync, existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -19,7 +20,13 @@ import { htmlFiles } from "./static-html-files.ts";
 
 const root = process.cwd();
 const src = join(root, "out");
-const out = join(root, "docs");
+const [target = "pages"] = process.argv.slice(2);
+if (target !== "pages" && target !== "server") {
+  console.error(`[publish-static] unknown target "${target}"; use "pages" or "server".`);
+  process.exit(1);
+}
+const outName = target === "pages" ? "docs" : "server/site";
+const out = join(root, outName);
 const DOMAIN = "quesar.cloud";
 
 if (!existsSync(join(src, "index.html"))) {
@@ -70,8 +77,10 @@ const llmsTxt = buildLlmsTxt(llms, site.name);
 
 rmSync(out, { recursive: true, force: true });
 cpSync(src, out, { recursive: true });
-writeFileSync(join(out, ".nojekyll"), "");
-writeFileSync(join(out, "CNAME"), `${DOMAIN}\n`);
+if (target === "pages") {
+  writeFileSync(join(out, ".nojekyll"), "");
+  writeFileSync(join(out, "CNAME"), `${DOMAIN}\n`);
+}
 writeFileSync(join(out, "sitemap.xml"), sitemapXml);
 writeFileSync(join(out, "llms.txt"), llmsTxt);
 writeFileSync(
@@ -80,4 +89,4 @@ writeFileSync(
 );
 console.log(`[publish-static] sitemap.xml lists ${sitemap.length} pages`);
 console.log(`[publish-static] llms.txt lists ${llms.length} pages`);
-console.log(`[publish-static] docs/ ready for ${DOMAIN}`);
+console.log(`[publish-static] ${outName}/ ready for ${DOMAIN}`);

@@ -28,11 +28,6 @@ use crate::config::Environment;
 use crate::readiness::public_origin;
 use crate::router::AppState;
 
-/// Whether the invoice functions exist. `getCommerceReadiness` answers
-/// `configured: false` while this is false, so the server never says
-/// invoicing is ready while it cannot create an invoice. M6 flips it.
-pub const COMMERCE_FUNCTIONS_AVAILABLE: bool = false;
-
 pub(crate) fn turnstile(environment: &Environment) -> TurnstileConfig {
     TurnstileConfig::from_lookup(|name| environment.read(name).map(str::to_owned))
 }
@@ -65,7 +60,7 @@ pub(crate) fn commerce(environment: &Environment) -> CommerceReadiness {
         encryption_configured: sealing.configured(),
     };
     CommerceReadiness {
-        configured: readiness(&inputs, COMMERCE_FUNCTIONS_AVAILABLE),
+        configured: readiness(&inputs),
         payment_mode: PaymentMode::ManualInvoice,
         storage: CommerceStorage::Wdbx,
     }

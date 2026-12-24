@@ -518,8 +518,12 @@ async fn the_default_workspace_hook_refuses_a_user_with_a_connection() {
     let db = migrated().await;
     seed(&db.pool, "victim").await;
     seed(&db.pool, "bystander").await;
+    let commerce = Arc::new(Commerce {
+        result: Ok(0),
+        calls: AtomicUsize::new(0),
+    });
     let defaults = DeletionHooks {
-        commerce: Arc::new(WdbxConfigGuard::default()),
+        commerce: commerce.clone(),
         workspace: Arc::new(NoWorkspaceRevoker),
     };
 
@@ -531,6 +535,8 @@ async fn the_default_workspace_hook_refuses_a_user_with_a_connection() {
         matches!(error, DeletionError::WorkspaceRevocationUnavailable),
         "{error}"
     );
+    // Unlinking invoices cannot be undone, so it must not have begun.
+    assert_eq!(commerce.calls.load(Ordering::SeqCst), 0);
     assert_eq!(rows(&db.pool, "victim").await, intact(2));
     assert_eq!(rows(&db.pool, "bystander").await, intact(2));
     db.cleanup().await;

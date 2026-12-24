@@ -1,5 +1,7 @@
 # Persistent server artifact and operating boundary
 
+> **History only (2026-12-24).** The Node server this describes was removed; the server is Rust now. For running and deploying it, see [`server/README.md`](../../server/README.md) and [`secrets-checklist.md`](../deploy/secrets-checklist.md).
+
 `bun run build:persistent` selects Nitro's `node-server` preset and produces
 `.output/server/index.mjs`, `.output/public/`, and `.output/nitro.json`. The
 build copies PGLite runtime assets into `.output/server/_libs/`. Start the

@@ -1,72 +1,14 @@
-/** Server functions for the signed-in user's own conversation history. */
-import { createServerFn } from "@/framework/server-fn";
-import { z } from "zod";
-import { authMiddleware } from "@/lib/auth/middleware";
-import { CHAT_SURFACES } from "@/lib/chat-surfaces";
+/** The signed-in user's own conversation history, rebuilt by the server from their audits. */
+import { serverFn } from "@/lib/api/client";
 
 export type {
   ConversationMessage,
   ConversationRecord,
   ConversationSummary,
-} from "./server/conversations.server";
+} from "@/lib/api/generated";
 
-const byId = z.object({ id: z.string().max(64) });
-
-export const listMyConversations = createServerFn({ method: "GET" })
-  .middleware([authMiddleware])
-  .validator((input: unknown) =>
-    z
-      .object({ surface: z.enum(CHAT_SURFACES).optional(), projectId: z.uuid().optional() })
-      .parse(input),
-  )
-  .handler(async ({ context, data }) =>
-    (await import("./server/conversations.server")).listConversations(
-      context.userId,
-      data.surface,
-      {
-        projectId: data.projectId,
-      },
-    ),
-  );
-
-export const readMyConversation = createServerFn({ method: "POST" })
-  .middleware([authMiddleware])
-  .validator((input: unknown) => byId.parse(input))
-  .handler(async ({ context, data }) =>
-    (await import("./server/conversations.server")).readConversation(context.userId, data.id),
-  );
-
-export const fileMyConversation = createServerFn({ method: "POST" })
-  .middleware([authMiddleware])
-  .validator((input: unknown) =>
-    z.object({ id: z.uuid(), projectId: z.uuid().nullable() }).parse(input),
-  )
-  .handler(async ({ context, data }) =>
-    (await import("./server/conversations.server")).fileConversation(
-      context.userId,
-      data.id,
-      data.projectId,
-    ),
-  );
-
-export const deleteMyConversation = createServerFn({ method: "POST" })
-  .middleware([authMiddleware])
-  .validator((input: unknown) => byId.parse(input))
-  .handler(async ({ context, data }) =>
-    (await import("./server/conversations.server")).deleteConversation(context.userId, data.id),
-  );
-
-export const searchMyConversations = createServerFn({ method: "POST" })
-  .middleware([authMiddleware])
-  .validator((input: unknown) =>
-    z
-      .object({ surface: z.enum(CHAT_SURFACES), query: z.string().trim().min(2).max(200) })
-      .parse(input),
-  )
-  .handler(async ({ context, data }) =>
-    (await import("./server/conversations.server")).searchConversations(
-      context.userId,
-      data.surface,
-      data.query,
-    ),
-  );
+export const listMyConversations = serverFn("conversations.listMyConversations");
+export const readMyConversation = serverFn("conversations.readMyConversation");
+export const fileMyConversation = serverFn("conversations.fileMyConversation");
+export const deleteMyConversation = serverFn("conversations.deleteMyConversation");
+export const searchMyConversations = serverFn("conversations.searchMyConversations");

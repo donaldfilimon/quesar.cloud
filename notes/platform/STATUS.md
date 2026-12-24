@@ -16,23 +16,19 @@ the evidence named. Last update: 2026-12-24.
 | Observability (own usage) | verified, first version | Console Usage tab: 30 days of the owner's audited replies by model, place and day, with the provider's token counts and measured time. Unreported counts show as unknown. Failed requests are not recorded, and there is no price or operator-wide view. Tests: `usage.server.test.ts`. |
 | N Chat SDK | blocked | Needs a chosen platform and its bot credentials. |
 | L WDBX, M ABI orchestration | blocked | Need the native binaries and a host that runs them. |
-| V Release | blocked | The live site is a static export; server features need a host for `bun run build`. Migrations 0011 to 0014 must be applied there first (`bun run db:migrate`). |
+| V Release | blocked | The public site is a static export; server features need a host and PostgreSQL for the Rust server (`server/README.md`), migrated with `quesar-server migrate`. |
 | B, C, D, E, F, I, O, T, U | existing, not re-verified in full | Present before this work. The studio, desk and console chat pages had no axe WCAG 2.2 AA violations in light and dark. |
 
-The production build was run against local PostgreSQL with all 14 migrations applied, and the
-studio, lab, API key, persona, usage and project flows were driven in a browser there.
-
-Model behaviour was exercised with a local stand-in for the xAI API, not a live provider.
-
-Decision made 2026-12-24: the live features move to the Rust server in `server/`. Every
-phase above marked verified was verified on the Next.js server, which still serves the
-frontend. Rust port:
+The live features moved to the Rust server in `server/` on 2026-12-24, and the Next.js server
+was removed. The `*.server.test.ts` files named above went with it; the same rules are tested
+in `server/crates/` now:
 
 | Part | State | Evidence or what is missing |
 | --- | --- | --- |
-| Chat, consent, audits, history, usage, admin, audit expiry | ported, tested | `server/crates/quesar-server/tests/api_console.rs`. |
-| Studio, interfaces, experiments, agents, API keys, `/api/v1` | ported, tested | `server/crates/quesar-server/tests/api_studio.rs`. |
-| Workspace connections (M5) | ported, tested | `server/crates/quesar-server/tests/api_workspace.rs`, against an in-process provider. Never run against Google or Microsoft. |
-| Commerce (M6) | not started | Runs the native `wdbx` binary, which this record's environment lacks. |
-| Frontend switch (M7) | not started | No page calls the Rust server yet, so nothing was checked in a browser. |
-| Removal of the Node server (M8) | not started | |
+| Chat, consent, audits, history, usage, admin, audit expiry | tested | `quesar-server/tests/api_console.rs`. |
+| Studio, interfaces, experiments, agents, API keys, `/api/v1` | tested | `quesar-server/tests/api_studio.rs`. |
+| Workspace connections | tested | `quesar-server/tests/api_workspace.rs`, against an in-process provider. Never run against Google or Microsoft. |
+| Commerce | tested | Against a stand-in only; never run with the native `wdbx` binary. |
+| The pages on the Rust server | tested in Chromium | `bun run test:e2e:server`: sign-up, sign-in, passkey, sessions, deletion, notes, chat, history, usage, studio, API key, contact. Workspace connections, invoices, projects and the lab are not driven there. |
+
+Model behaviour was exercised with scripted replies, not a live provider.

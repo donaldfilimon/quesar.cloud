@@ -1,6 +1,6 @@
 //! `normalize_origin` against the vectors the TypeScript `normalizeOrigin`
 //! produced (`server/contract/quasar-origin-vectors.json`, written by
-//! `src/lib/server/public-contract.test.ts`).
+//! `src/lib/contract/public-contract.test.ts`).
 
 use std::path::Path;
 

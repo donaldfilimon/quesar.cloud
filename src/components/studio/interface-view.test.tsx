@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import { parseContent, type InterfaceDocument } from "@/lib/studio/schemas";
+import type { InterfaceDocument } from "@/lib/studio/documents";
 import { InterfaceView } from "./interface-view";
-import { STARTER } from "./interface-starter";
 
 vi.mock("@/framework/router", () => ({
   Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
@@ -33,8 +32,4 @@ it("shows a missing source as unavailable, never as a number", () => {
   const html = renderToStaticMarkup(<InterfaceView document={document} data={data} />);
   expect(html).toContain("Unavailable");
   expect(html).toContain("Nothing yet.");
-});
-
-it("starts from a valid document", () => {
-  expect(parseContent("interface", STARTER)).toEqual({ ok: true, content: STARTER });
 });

@@ -7,7 +7,7 @@ description: Use when republishing docs/ in quesar.cloud, rebuilding the GitHub 
 
 ## Overview
 
-`https://quesar.cloud` is GitHub Pages serving `main:/docs`. `bun run build:static` runs the Next.js static export (`next.config.ts` defines `VITE_STATIC_SITE=true` and `VITE_AUTH_ENABLED=false` for it), `scripts/next-export.ts` moves each page to `<path>/index.html`, and `scripts/publish-static.ts` replaces `docs/` wholesale (plus `.nojekyll`, which Pages needs to serve `_next/`, `CNAME` and the sitemap). The build id is the source commit, so rebuilding unchanged source reproduces `docs/` exactly except `feed.xml`'s `<lastBuildDate>` and the live `github-snapshot.json`. `docs/` is build output: never hand-edit it; change `src/` and rebuild.
+`https://quesar.cloud` is GitHub Pages serving `main:/docs`. `bun run build:static` runs the Next.js static export (`next.config.ts` defines `VITE_STATIC_SITE=true` for it), `scripts/next-export.ts` moves each page to `<path>/index.html`, and `scripts/publish-static.ts` replaces `docs/` wholesale (plus `.nojekyll`, which Pages needs to serve `_next/`, `CNAME` and the sitemap). The build id is the source commit, so rebuilding unchanged source reproduces `docs/` exactly except `feed.xml`'s `<lastBuildDate>` and the live `github-snapshot.json`. `docs/` is build output: never hand-edit it; change `src/` and rebuild.
 
 The site goes live only when a `docs/` rebuild merges to `main`. Follow the recipe below in order; it replaces ad hoc diffing, local servers and browser checks.
 
@@ -15,7 +15,7 @@ The site goes live only when a `docs/` rebuild merges to `main`. Follow the reci
 
 Run from the repo root. Each command on its own line; read the exit code from the command itself, never through a pipe.
 
-**1. Before building, if the change adds server-backed UI:** it must check `staticSite` (`src/lib/static-site.ts`) and render `src/components/site/server-only-notice.tsx`. An unguarded server call ships a dead control (server functions refuse in the export). If the change adds or renames a route, run `bun run routes` and commit the regenerated `app/` files with the source (the build fails on drift). Keep heavy data and schemas out of anything `app/layout.tsx` imports: that is on every page.
+**1. Before building, if the change adds server-backed UI:** it must check `staticSite` (`src/lib/static-site.ts`) and render `src/components/site/server-only-notice.tsx`. An unguarded server call ships a dead control (the static site has no server). If the change adds or renames a route, run `bun run routes` and commit the regenerated `app/` files with the source (the build fails on drift). Keep heavy data and schemas out of anything `app/layout.tsx` imports: that is on every page.
 
 **2. Gate**, each line separately:
 
@@ -24,13 +24,13 @@ bun run check >| "${TMPDIR:-/tmp}"/qs-check.log 2>&1; echo EXIT:$?
 bun run build:static >| "${TMPDIR:-/tmp}"/qs-static.log 2>&1; echo EXIT:$?
 ```
 
-`check` runs format:check, typecheck, lint, test and the server build, stopping at the first failure. Both must print `EXIT:0`, and the static log ends with `[publish-static] docs/ ready for quesar.cloud`. If `check` fails only with `Test timed out` in PGLite-backed tests, check `uptime`; under heavy load re-run `bun run check` and publish only after a clean full run. Any other failure stops the publish.
+`check` runs format:check, typecheck, lint, test, the Rust server checks and the live build, stopping at the first failure. Both must print `EXIT:0`, and the static log ends with `[publish-static] docs/ ready for quesar.cloud`. If `check` fails only with `Test timed out`, check `uptime`; under heavy load re-run `bun run check` and publish only after a clean full run. Any other failure stops the publish.
 
 **3. Classify the docs/ change.** First compare the new site with the committed one page by page (same pages, titles, descriptions, canonical URLs; it names any page that appeared or vanished, and only an intended change should show):
 
 ```bash
 rm -rf "${TMPDIR:-/tmp}"/qs-head && mkdir -p "${TMPDIR:-/tmp}"/qs-head && git archive HEAD docs | tar -x -C "${TMPDIR:-/tmp}"/qs-head
-node scripts/next-check.ts --vite "${TMPDIR:-/tmp}"/qs-head/docs --next docs; echo EXIT:$?
+node scripts/next-check.ts --published "${TMPDIR:-/tmp}"/qs-head/docs --next docs; echo EXIT:$?
 ```
 
 Then:

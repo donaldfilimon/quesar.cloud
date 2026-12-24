@@ -7,13 +7,17 @@ vi.mock("@/framework/router", () => ({
   Link: ({ to, children }: { to: string; children: ReactNode }) => <a href={to}>{children}</a>,
 }));
 
-import { PLANS } from "@/lib/billing";
+import type { BillingPlan } from "@/lib/billing";
 import { verificationCopy } from "@/lib/profile";
 import { AccountCard, NameForm } from "./account-card";
 import { BillingCard } from "./billing-card";
 import { SessionsCard } from "./sessions-card";
 
 const noop = () => {};
+const PLANS: BillingPlan[] = [
+  { id: "pilot", name: "Pilot", price: "$2,500/mo", description: "Self-serve." },
+  { id: "platform", name: "Platform", price: "Custom", description: "Priced individually." },
+];
 
 describe("NameForm", () => {
   // Port of mlai product-forms "limits the profile use case to the server's accepted length".
@@ -93,7 +97,7 @@ describe("BillingCard", () => {
       <BillingCard
         state={{
           kind: "loaded",
-          result: { configured: true, provider: "stripe", plans: [...PLANS] },
+          result: { configured: true, provider: "stripe", plans: PLANS },
         }}
         pendingPlan={null}
         message={{
@@ -116,17 +120,19 @@ describe("SessionsCard", () => {
   const sessions = [
     {
       id: "s1",
-      token: "t1",
       createdAt: "2026-09-22T10:00:00Z",
       expiresAt: "2026-09-29T10:00:00Z",
+      ipAddress: null,
       userAgent: "Safari",
+      current: true,
     },
     {
       id: "s2",
-      token: "t2",
       createdAt: "2026-09-21T10:00:00Z",
       expiresAt: "2026-09-28T10:00:00Z",
+      ipAddress: null,
       userAgent: "Firefox",
+      current: false,
     },
   ];
 
@@ -134,9 +140,7 @@ describe("SessionsCard", () => {
     const html = renderToStaticMarkup(
       <SessionsCard
         state={{ kind: "ready", sessions }}
-        currentSessionId="s1"
         busy={false}
-        canSignOut
         onRevoke={noop}
         onRevokeOthers={noop}
         onSignOutEverywhere={noop}
@@ -149,13 +153,11 @@ describe("SessionsCard", () => {
     expect(html).not.toContain("up to five minutes");
   });
 
-  it("asks for a fresh sign-in when Better Auth refuses to list sessions", () => {
+  it("asks for a fresh sign-in when the server refuses to list sessions", () => {
     const html = renderToStaticMarkup(
       <SessionsCard
         state={{ kind: "stale" }}
-        currentSessionId="s1"
         busy={false}
-        canSignOut
         onRevoke={noop}
         onRevokeOthers={noop}
         onSignOutEverywhere={noop}
@@ -165,20 +167,5 @@ describe("SessionsCard", () => {
     // revoke-other-sessions has no freshness check, so it stays usable here.
     expect(html).toMatch(/<button[^>]*>Sign out other sessions<\/button>/);
     expect(html).not.toMatch(/<button[^>]*disabled=""[^>]*>Sign out other sessions/);
-  });
-
-  it("hides sign out everywhere when there is no session to end (dev user)", () => {
-    const html = renderToStaticMarkup(
-      <SessionsCard
-        state={{ kind: "ready", sessions }}
-        currentSessionId="s1"
-        busy={false}
-        canSignOut={false}
-        onRevoke={noop}
-        onRevokeOthers={noop}
-        onSignOutEverywhere={noop}
-      />,
-    );
-    expect(html).not.toContain("Sign out everywhere");
   });
 });

@@ -259,12 +259,8 @@ mod tests {
     }
 
     #[test]
-    fn the_prompt_is_the_typescript_one_with_every_registered_name() {
+    fn the_prompt_names_the_registered_sources_and_actions() {
         let prompt = system_prompt();
-        let source = include_str!("../../../../../src/lib/server/interface.server.ts");
-        for line in prompt.lines().filter(|line| !line.contains("one of")) {
-            assert!(source.contains(line), "{line}");
-        }
         assert!(prompt.contains(r#""notes.count" (Field notes)}"#));
         assert!(prompt.contains(r#""open.desk" (Open the desk)"#));
     }

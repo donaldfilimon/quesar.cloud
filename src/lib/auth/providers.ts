@@ -1,11 +1,8 @@
 /**
- * The social sign-in providers this app can offer, first-party through Better
- * Auth's `socialProviders` (no broker). Dependency-free so both the server
- * (`server.ts`, `methods.server.ts`) and the client (sign-in buttons) import it.
+ * The social sign-in providers this app can offer, first-party (no broker).
  *
  * A provider only appears on the sign-in page once its credentials are set
- * (see `methods.server.ts`); the ids are Better Auth's own, and each one's
- * OAuth callback is `/api/auth/callback/<id>`.
+ * (`/api/auth/methods` says which); each one's OAuth callback is `/api/auth/callback/<id>`.
  */
 export type SocialProviderId = "google" | "apple" | "twitter";
 

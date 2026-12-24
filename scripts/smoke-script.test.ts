@@ -15,12 +15,12 @@ describe("scripts/smoke.sh", () => {
 
 describe("account deletion docs", () => {
   it.each(["server/README.md"])(
-    "%s says a complete commerce configuration is also unavailable",
+    "%s says when commerce makes account deletion unavailable",
     (path) => {
       const text = read(path);
       expect(text).toContain("DELETION_UNAVAILABLE");
       expect(text).toMatch(/complete/);
-      expect(text).toContain("M6");
+      expect(text).toContain("WDBX_COMMERCE_DIRECTORY");
     },
   );
 });

@@ -393,7 +393,7 @@ async fn an_unavailable_commerce_cleanup_refuses_deletion() {
         ("WDBX_COMMERCE_HOST_KEY", "/srv/wdbx/key"),
     ];
     for (label, variables) in [
-        ("complete", complete.to_vec()),
+        ("complete, but not there", complete.to_vec()),
         (
             "partial",
             vec![("WDBX_COMMERCE_DIRECTORY", "/srv/wdbx/commerce")],

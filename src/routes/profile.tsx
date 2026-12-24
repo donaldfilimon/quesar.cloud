@@ -5,11 +5,7 @@ import { AccountCard, NameForm, type SaveName } from "@/components/profile/accou
 import { DeleteAccountCard } from "@/components/profile/delete-account-card";
 import { PasskeysCard } from "@/components/profile/passkeys-card";
 import { BillingCard, type BillingState } from "@/components/profile/billing-card";
-import {
-  SessionsCard,
-  type SessionRow,
-  type SessionsState,
-} from "@/components/profile/sessions-card";
+import { SessionsCard, type SessionsState } from "@/components/profile/sessions-card";
 import { Button } from "@/components/ui/button";
 import { RequireSession } from "@/lib/auth/gates";
 import { authClient, signOut } from "@/lib/auth/client";
@@ -39,15 +35,12 @@ function ProfilePage() {
 
 function ProfileInner({ user }: { user: AppUser }) {
   const [profile, setProfile] = useState<ProfileRecord | null | "error">(null);
-  const canSignOut = !user.isDevFallback;
 
   const loadProfile = useCallback(() => {
-    // The disabled-auth dev user has no row by construction.
-    if (user.isDevFallback) return;
     getProfile()
       .then((record) => setProfile(record))
       .catch(() => setProfile("error"));
-  }, [user.isDevFallback]);
+  }, []);
   useEffect(loadProfile, [loadProfile]);
 
   const record = profile && profile !== "error" ? profile : null;
@@ -61,8 +54,7 @@ function ProfileInner({ user }: { user: AppUser }) {
 
   const saveName: SaveName = async (name) => {
     const { error } = await authClient.updateUser({ name });
-    if (error)
-      return { ok: false, error: error.message ?? "We couldn't save your name. Try again." };
+    if (error) return { ok: false, error: error.message };
     loadProfile();
     return { ok: true };
   };
@@ -82,43 +74,29 @@ function ProfileInner({ user }: { user: AppUser }) {
         ) : null}
         <div className="grid gap-4 md:grid-cols-2">
           <AccountCard account={account} />
-          {user.isDevFallback ? (
-            <Surface>
-              <p className="text-xs text-fg-subtle">Session</p>
-              <p className="mt-2 text-sm text-fg-muted">
-                Auth is off in this build, so notes use the local fallback account. There is no name
-                to edit and no session to manage.
-              </p>
-            </Surface>
-          ) : (
-            <NameForm initialName={account.name ?? ""} onSave={saveName} />
-          )}
+          <NameForm initialName={account.name ?? ""} onSave={saveName} />
         </div>
-        {user.isDevFallback ? null : (
-          <div className="mt-4 grid gap-4 md:grid-cols-2">
-            <SessionsPanel canSignOut={canSignOut} />
-            <Surface>
-              <p className="text-xs text-fg-subtle">This device</p>
-              <p className="mt-2 text-sm text-fg-muted">
-                Signed in. Notes are queried with your account id, not a client-supplied one.
-              </p>
-              {canSignOut ? <SignOutButton /> : null}
-            </Surface>
-            <PasskeysCard />
-          </div>
-        )}
+        <div className="mt-4 grid gap-4 md:grid-cols-2">
+          <SessionsPanel />
+          <Surface>
+            <p className="text-xs text-fg-subtle">This device</p>
+            <p className="mt-2 text-sm text-fg-muted">
+              Signed in. Notes are queried with your account id, not a client-supplied one.
+            </p>
+            <SignOutButton />
+          </Surface>
+          <PasskeysCard />
+        </div>
       </Section>
       <Section eyebrow="Billing" title="Plans">
         <BillingPanel />
       </Section>
-      {canSignOut ? (
-        <Section eyebrow="Account" title="Delete account">
-          <DeleteAccountCard
-            email={account.email}
-            hasPassword={Boolean(account.providers?.includes("credential"))}
-          />
-        </Section>
-      ) : null}
+      <Section eyebrow="Account" title="Delete account">
+        <DeleteAccountCard
+          email={account.email}
+          hasPassword={Boolean(account.providers?.includes("credential"))}
+        />
+      </Section>
       <PageClose
         primary={{ to: "/console", label: "Field console" }}
         secondary={[{ to: "/console/workspace", label: "Console workspace" }]}
@@ -157,10 +135,7 @@ function SignOutButton() {
   );
 }
 
-/** Mounted only with auth on, so `authClient.useSession()` always runs in the same hook order. */
-function SessionsPanel({ canSignOut }: { canSignOut: boolean }) {
-  const { data } = authClient.useSession();
-  const currentSessionId = data?.session.id ?? null;
+function SessionsPanel() {
   const [state, setState] = useState<SessionsState>({ kind: "loading" });
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
@@ -172,12 +147,12 @@ function SessionsPanel({ canSignOut }: { canSignOut: boolean }) {
       authClient.listSessions().then(
         ({ data: sessions, error }) => {
           if (error) {
-            // `list-sessions` answers 403 SESSION_NOT_FRESH once this sign-in is older than a day.
+            // `/api/auth/sessions` answers 403 SESSION_NOT_FRESH once this sign-in is older than a day.
             const stale = error.status === 403 || error.code === "SESSION_NOT_FRESH";
             setState(stale ? { kind: "stale" } : { kind: "error", message: SESSIONS_FAILED });
             return;
           }
-          setState({ kind: "ready", sessions: (sessions ?? []) as SessionRow[] });
+          setState({ kind: "ready", sessions });
         },
         () => {
           setState({ kind: "error", message: SESSIONS_FAILED });
@@ -189,12 +164,12 @@ function SessionsPanel({ canSignOut }: { canSignOut: boolean }) {
     void load();
   }, [load]);
 
-  async function run(action: () => Promise<{ error: { message?: string } | null }>, done: string) {
+  async function run(action: () => Promise<{ error: Error | null }>, done: string) {
     setBusy(true);
     setNotice(null);
     try {
       const { error } = await action();
-      setNotice(error ? (error.message ?? "That did not work. Try again.") : done);
+      setNotice(error ? error.message : done);
       await load();
     } catch {
       setNotice("That did not work. Try again.");
@@ -235,12 +210,8 @@ function SessionsPanel({ canSignOut }: { canSignOut: boolean }) {
     <div className="grid gap-2">
       <SessionsCard
         state={state}
-        currentSessionId={currentSessionId}
         busy={busy}
-        canSignOut={canSignOut}
-        onRevoke={(token) =>
-          void run(() => authClient.revokeSession({ token }), "Session revoked.")
-        }
+        onRevoke={(id) => void run(() => authClient.revokeSession({ id }), "Session revoked.")}
         onRevokeOthers={() =>
           void run(() => authClient.revokeOtherSessions(), "Other sessions revoked.")
         }

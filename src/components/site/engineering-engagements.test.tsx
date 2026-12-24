@@ -22,8 +22,8 @@ import React from 'react';
 import {createRoot} from 'react-dom/client';
 import {EngineeringEngagements} from '/src/components/site/engineering-engagements.tsx';
 window.requests=[];
-window.user={id:'A',isDevFallback:false};
-window.identity=(id)=>{window.user=id?{id,isDevFallback:false}:null;draw()};
+window.user={id:'A'};
+window.identity=(id)=>{window.user=id?{id}:null;draw()};
 const root=createRoot(document.getElementById('root'));
 function draw(){root.render(React.createElement(EngineeringEngagements))}draw();
 `;
@@ -35,7 +35,8 @@ beforeAll(async () => {
       host: "127.0.0.1",
       port: 0,
       hmr: false,
-      watch: { ignored: ["**/notes/**", "**/public/**", "**/docs/**"] },
+      // Nothing here reloads, and walking the build output blocks the first request.
+      watch: null,
     },
     resolve: {
       alias: [

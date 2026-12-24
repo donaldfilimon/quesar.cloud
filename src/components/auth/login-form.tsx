@@ -10,11 +10,11 @@ import { Label } from "@/components/ui/label";
 import {
   SOCIAL_PROVIDERS,
   authClient,
-  authEnabled,
+  getSignInMethods,
   signInWithPasskey,
   signInWithProvider,
 } from "@/lib/auth/client";
-import type { SocialProviderId } from "@/lib/auth/providers";
+import type { SignInMethods, SocialProviderId } from "@/lib/auth/providers";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { signInFailureCopy } from "@/lib/auth/callback";
 
@@ -33,11 +33,31 @@ const schema = z.object({
 
 type FormValues = z.infer<typeof schema>;
 
+/** Until the server answers, and if it cannot: email sign-in, which says so itself when it fails. */
+const EMAIL_ONLY: SignInMethods = { email: true, passkey: false, social: [] };
+
+/** The page is prerendered, so the deployment's methods load in the browser. */
 export function LoginForm() {
+  const [methods, setMethods] = useState(EMAIL_ONLY);
+  useEffect(() => {
+    let cancelled = false;
+    getSignInMethods().then(
+      (offered) => {
+        if (!cancelled) setMethods(offered);
+      },
+      () => {},
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  return <LoginFields methods={methods} />;
+}
+
+export function LoginFields({ methods }: { methods: SignInMethods }) {
   const { user, isPending } = useCurrentUserState();
   const { next = "/dashboard", mode = "signin", error } = Route.useSearch();
   const navigate = Route.useNavigate();
-  const methods = Route.useLoaderData();
   const [pending, setPending] = useState<SocialProviderId | "passkey" | "email" | null>(null);
   const inFlight = useRef(false);
   const offeredProviders = SOCIAL_PROVIDERS.filter((provider) =>
@@ -91,7 +111,7 @@ export function LoginForm() {
             })
           : await authClient.signIn.email({ email: values.email, password: values.password });
       if (result.error) {
-        const message = result.error.message ?? "Sign-in failed.";
+        const message = result.error.message;
         form.setError("root", { message });
         toast.error(message);
         return;
@@ -163,8 +183,8 @@ export function LoginForm() {
           ) : null}
         </header>
 
-        {!authEnabled ? (
-          <p className="text-sm text-fg-muted">Sign-in is disabled.</p>
+        {!methods.email && !methods.passkey && offeredProviders.length === 0 ? (
+          <p className="text-sm text-fg-muted">Sign-in is not available on this deployment.</p>
         ) : (
           <>
             {methods.passkey || offeredProviders.length > 0 ? (

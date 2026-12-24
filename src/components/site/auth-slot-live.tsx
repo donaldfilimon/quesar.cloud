@@ -5,7 +5,7 @@ import { AuthSlotSkeleton } from "./auth-slot-skeleton";
 
 /**
  * The server-deployment half of the header's auth slot. Loaded lazily from
- * `auth-slot.tsx` so the Better Auth browser client stays out of the main
+ * `auth-slot.tsx` so the auth client stays out of the main
  * bundle (and out of the static build entirely).
  */
 export default function LiveAuthSlot() {

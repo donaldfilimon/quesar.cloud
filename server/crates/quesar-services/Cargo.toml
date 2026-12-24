@@ -26,6 +26,7 @@ http = "1"
 percent-encoding = "2"
 subtle = "2"
 sha2 = "0.10"
+rand = "0.8"
 zeroize = "1"
 sqlx = { version = "0.8", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki", "derive", "time"] }
 url = "2"
@@ -35,11 +36,12 @@ quesar-contract = { path = "../quesar-contract" }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 time = "0.3"
-tokio = { version = "1", features = ["time"] }
+tokio = { version = "1", features = ["io-util", "macros", "process", "rt", "time"] }
 tracing = "0.1"
 uuid = { version = "1", features = ["v4"] }
 
 [dev-dependencies]
 axum = { version = "0.8", default-features = false, features = ["http1", "json", "tokio"] }
 quesar-db = { path = "../quesar-db", features = ["test-support"] }
+tempfile = "3"
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }

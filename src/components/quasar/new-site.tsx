@@ -27,7 +27,7 @@ export function QuasarNewSite() {
     setPending(true);
     setError(null);
     createSite(body).then(
-      (site) => navigate({ to: "/quasar/site/$id", params: { id: site.id } }),
+      (site) => navigate({ to: "/quasar/site", search: { id: site.id } }),
       (err: unknown) => {
         setError(err);
         setUncertain(isUncertain());
