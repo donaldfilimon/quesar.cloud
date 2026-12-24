@@ -97,11 +97,15 @@ macro_rules! literal {
 
 literal!(
     /// The literal `true`: the `ok` of a success.
-    True, true, "true"
+    True,
+    true,
+    "true"
 );
 literal!(
     /// The literal `false`.
-    False, false, "false"
+    False,
+    false,
+    "false"
 );
 
 /// A success (which carries its own `ok: true`) or a refusal.
