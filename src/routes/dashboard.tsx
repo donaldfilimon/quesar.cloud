@@ -1,5 +1,7 @@
 import { StreamChat } from "@/components/ai-elements/stream-chat";
 import { AiConsentPanel } from "@/components/console/ai-consent-panel";
+import { ConversationHistory } from "@/components/console/conversation-history";
+import { useConversations } from "@/components/console/use-conversations";
 import { useAiConsent } from "@/components/console/use-ai-consent";
 import { createFileRoute, Link } from "@/framework/router";
 import { useState } from "react";
@@ -32,6 +34,14 @@ function Desk({ name }: { name: string }) {
   const canAsk =
     consent.ready || Boolean(consent.status && !consent.status.llm.configured && !consent.loading);
   const [desk, setDesk] = useState<DeskId>("abbey");
+  const conversations = useConversations("desk");
+  const { current: conversation } = conversations;
+  // A conversation belongs to one desk, so choosing another starts a new one.
+  const chooseDesk = (next: DeskId) => {
+    if (next === desk) return;
+    setDesk(next);
+    conversations.startNew();
+  };
   const current = desks.find((item) => item.id === desk) ?? desks[0];
 
   return (
@@ -41,8 +51,8 @@ function Desk({ name }: { name: string }) {
           <p className="text-xs text-primary">Signed-in desk</p>
           <h1 className="mt-2 font-display text-3xl tracking-tight sm:text-5xl">Hello, {name}.</h1>
           <p className="mt-3 max-w-[66ch] text-base leading-7 text-fg">
-            Abbey, Aviva, Abi, Quesar, and WDBX answer through one streaming API. WDBX here is
-            lexical catalog retrieval, not the Rust index.
+            Abbey, Aviva, Abi, Quesar, and WDBX answer through one audited API. WDBX here is lexical
+            catalog retrieval, not the Rust index.
           </p>
         </div>
         <Link to="/console" className="text-sm text-primary no-underline hover:underline">
@@ -56,7 +66,7 @@ function Desk({ name }: { name: string }) {
           <button
             key={item.id}
             type="button"
-            onClick={() => setDesk(item.id)}
+            onClick={() => chooseDesk(item.id)}
             className={cn(
               "shrink-0 rounded-full px-4 py-2 text-sm",
               item.id === desk ? "bg-primary text-primary-foreground" : "bg-muted text-fg",
@@ -68,13 +78,13 @@ function Desk({ name }: { name: string }) {
       </div>
 
       <div className="mt-6 grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        <aside className="hidden lg:block">
-          <ul className="space-y-1">
+        <aside className="order-last grid content-start gap-8 lg:order-none">
+          <ul className="hidden space-y-1 lg:block">
             {desks.map((item) => (
               <li key={item.id}>
                 <button
                   type="button"
-                  onClick={() => setDesk(item.id)}
+                  onClick={() => chooseDesk(item.id)}
                   className={cn(
                     "w-full rounded-lg px-3 py-3 text-left",
                     item.id === desk ? "bg-primary/15 text-fg" : "text-fg-muted hover:bg-muted",
@@ -86,6 +96,13 @@ function Desk({ name }: { name: string }) {
               </li>
             ))}
           </ul>
+          <ConversationHistory
+            conversations={conversations}
+            variantName={(variant) => desks.find((item) => item.id === variant)?.name ?? variant}
+            onOpen={(record) =>
+              setDesk(desks.find((item) => item.id === record.variant)?.id ?? "abbey")
+            }
+          />
         </aside>
 
         <section className="min-w-0 rounded-xl border border-border bg-card p-4 sm:p-6">
@@ -93,12 +110,15 @@ function Desk({ name }: { name: string }) {
           <p className="mt-2 text-base leading-7 text-fg">{current.line}</p>
           <div className="mt-6">
             <StreamChat
-              key={desk}
+              key={conversation.id}
+              conversationId={conversation.id}
+              history={conversation.record?.messages}
+              onAudited={() => void conversations.refresh()}
               surface="desk"
               desk={desk}
               ready={canAsk}
               maxLength={1200}
-              hint="Streaming desk chat. Catalog sources appear when retrieval hits."
+              hint="Each reply appears once its audit is stored. Catalog sources appear when retrieval hits."
               placeholder={`Ask ${current.name}`}
               empty={`Ask ${current.name}. Without a model endpoint the desk answers from the on-site catalog.`}
               disabledReason={

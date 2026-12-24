@@ -26,3 +26,6 @@ export const PERSONA_SYSTEM: Record<PersonaId, string> = {
 
 export const CHAT_SURFACES = ["desk", "console", "persona"] as const;
 export type ChatSurface = (typeof CHAT_SURFACES)[number];
+
+/** The model is sent at most this many of the latest messages (mlai's limit). */
+export const CHAT_CONTEXT_MESSAGES = 12;

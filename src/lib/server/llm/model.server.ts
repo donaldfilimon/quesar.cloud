@@ -68,6 +68,7 @@ export function getStreamModel(): StreamModel {
     ok: true,
     provider: "gemini",
     model: GEMINI_MODEL,
-    languageModel: openai(`google/${GEMINI_MODEL}`),
+    // `.chat`: the gateway endpoint is chat completions; the default is the Responses API.
+    languageModel: openai.chat(`google/${GEMINI_MODEL}`),
   };
 }

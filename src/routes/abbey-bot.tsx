@@ -72,7 +72,7 @@ function AbbeyBotPage() {
                 persona={persona}
                 ready={Boolean(user) && consent.ready}
                 maxLength={1600}
-                hint="Streaming persona chat uses the audited server path. Persona scoring above stays local."
+                hint="Persona chat uses the audited server path. Persona scoring above stays local."
                 empty="No turns yet. Local scoring always works; the live model needs sign-in and consent."
                 disabledReason={
                   !user

@@ -1,0 +1,34 @@
+/** Server functions for the signed-in user's own conversation history. */
+import { createServerFn } from "@/framework/server-fn";
+import { z } from "zod";
+import { authMiddleware } from "@/lib/auth/middleware";
+import { CHAT_SURFACES } from "@/lib/chat-surfaces";
+
+export type {
+  ConversationMessage,
+  ConversationRecord,
+  ConversationSummary,
+} from "./server/conversations.server";
+
+const byId = z.object({ id: z.string().max(64) });
+
+export const listMyConversations = createServerFn({ method: "GET" })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => z.object({ surface: z.enum(CHAT_SURFACES) }).parse(input))
+  .handler(async ({ context, data }) =>
+    (await import("./server/conversations.server")).listConversations(context.userId, data.surface),
+  );
+
+export const readMyConversation = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => byId.parse(input))
+  .handler(async ({ context, data }) =>
+    (await import("./server/conversations.server")).readConversation(context.userId, data.id),
+  );
+
+export const deleteMyConversation = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: unknown) => byId.parse(input))
+  .handler(async ({ context, data }) =>
+    (await import("./server/conversations.server")).deleteConversation(context.userId, data.id),
+  );

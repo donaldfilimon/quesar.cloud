@@ -7,12 +7,13 @@ import * as module3 from "@/lib/auth/middleware";
 import * as module4 from "@/lib/billing";
 import * as module5 from "@/lib/commerce";
 import * as module6 from "@/lib/console";
-import * as module7 from "@/lib/github";
-import * as module8 from "@/lib/inquiries";
-import * as module9 from "@/lib/profile";
-import * as module10 from "@/lib/quasar/config";
-import * as module11 from "@/lib/systems";
-import * as module12 from "@/lib/workspace";
+import * as module7 from "@/lib/conversations";
+import * as module8 from "@/lib/github";
+import * as module9 from "@/lib/inquiries";
+import * as module10 from "@/lib/profile";
+import * as module11 from "@/lib/quasar/config";
+import * as module12 from "@/lib/systems";
+import * as module13 from "@/lib/workspace";
 
 export const serverFnModules = [
   module0,
@@ -28,4 +29,5 @@ export const serverFnModules = [
   module10,
   module11,
   module12,
+  module13,
 ];
