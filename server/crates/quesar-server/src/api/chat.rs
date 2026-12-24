@@ -7,6 +7,8 @@
 //! text is held until its sealed audit is stored; only then is any of it sent.
 //! A provider or audit failure is an `error` part in a 200 stream, which is
 //! what the client's transport expects once a request was accepted.
+// The refusals here are whole responses, returned once per request.
+#![allow(clippy::result_large_err)]
 
 use std::fmt::Write as _;
 use std::sync::Arc;

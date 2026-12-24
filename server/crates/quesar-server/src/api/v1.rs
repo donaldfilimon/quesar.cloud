@@ -5,6 +5,8 @@
 //! a bearer token, never from a cookie or the URL, and the responses carry no
 //! CORS headers, so no other site's page can read them. Refusals are
 //! `{"error"}`.
+// The refusals here are whole responses, returned once per request.
+#![allow(clippy::result_large_err)]
 
 use std::sync::Arc;
 

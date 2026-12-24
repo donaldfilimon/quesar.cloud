@@ -16,17 +16,16 @@ pub struct Host {
 impl Host {
     /// `example` is the calling crate's build of `examples/fake_wdbx.rs`.
     pub fn new(example: &str) -> Self {
-        let deps = std::env::current_exe().unwrap();
-        let binary = deps
+        // Cargo has moved test programs deeper into the profile directory over
+        // time, so look upwards for `examples/` instead of counting levels.
+        let test = std::env::current_exe().unwrap();
+        let binary = test
             .ancestors()
-            .nth(2)
-            .unwrap()
-            .join("examples")
-            .join(example);
-        assert!(
-            binary.is_file(),
-            "{example} is missing: run `cargo build --workspace --examples` first"
-        );
+            .map(|folder| folder.join("examples").join(example))
+            .find(|path| path.is_file())
+            .unwrap_or_else(|| {
+                panic!("{example} is missing: run `cargo build --workspace --examples` first")
+            });
         let host = Self {
             dir: tempfile::tempdir().unwrap(),
             binary,
