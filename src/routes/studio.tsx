@@ -32,7 +32,7 @@ function StudioPage() {
           <PageHero
             eyebrow="Studio"
             title="Build your own."
-            lede="Agents, interfaces, artifacts, projects and experiments, private to your account. Each save is a sealed version you can undo."
+            lede="Agents, interfaces, artifacts, projects and experiments, scoped to your account. Each save is a sealed version you can undo."
           />
           <Section>
             <StudioTabs
