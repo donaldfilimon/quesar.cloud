@@ -45,6 +45,10 @@ test("shortcut leaves editable content alone and search supports keyboard naviga
   page,
 }) => {
   await page.goto("/");
+  // Hydration would drop a node added before it, and the editor's focus with it.
+  await page.waitForFunction(() =>
+    Object.keys(document.querySelector("main") ?? {}).some((key) => key.startsWith("__react")),
+  );
   await page.evaluate(() => {
     const editor = document.createElement("div");
     editor.contentEditable = "true";
