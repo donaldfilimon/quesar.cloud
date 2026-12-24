@@ -13,12 +13,18 @@
 //! `turnstile`, `quasar` and `commerce` are the configuration reads behind the
 //! public functions: they take the environment as plain values and return their
 //! own types, not wire types.
+//! `llm` is the single model interface and `desk` the lexical catalog search.
+//! `console` holds chat, consent, audits, history, usage and the admin reads;
+//! it returns the `quesar-contract` types directly.
 
 pub mod billing;
 pub mod catalog;
 pub mod commerce;
+pub mod console;
 pub mod crypto;
+pub mod desk;
 pub mod inquiries;
+pub mod llm;
 pub mod notes;
 pub mod quasar;
 pub mod rate_limit;

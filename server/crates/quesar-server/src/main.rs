@@ -1,7 +1,9 @@
 use std::net::SocketAddr;
 use std::process::ExitCode;
 use std::sync::Arc;
+use std::time::Duration;
 
+use quesar_auth::{Clock, SystemClock};
 use quesar_server::api::PublicServices;
 use quesar_server::auth::{AuthServices, check_schema};
 use quesar_server::config::Environment;
@@ -9,7 +11,9 @@ use quesar_server::readiness::runtime_readiness;
 use quesar_server::trace::request_span;
 use quesar_server::{Config, router_with_public};
 use quesar_services::catalog::Catalog;
+use quesar_services::console::expiry;
 use tokio::net::TcpListener;
+use tokio::time::MissedTickBehavior;
 use tower_http::trace::TraceLayer;
 
 fn init_tracing() {
@@ -43,6 +47,21 @@ async fn shutdown_signal() {
     }
 }
 
+/// Deletes expired audits now and every 24 hours. Each sweep is one
+/// transaction, so stopping the process mid-sweep changes nothing.
+async fn expire_audits(pool: sqlx::PgPool) {
+    let mut daily = tokio::time::interval(Duration::from_secs(24 * 60 * 60));
+    daily.set_missed_tick_behavior(MissedTickBehavior::Delay);
+    loop {
+        daily.tick().await;
+        match expiry::expire(&pool, SystemClock.now()).await {
+            Ok(Some(deleted)) => tracing::info!(deleted, "expired audits deleted"),
+            Ok(None) => tracing::info!("another server is deleting expired audits"),
+            Err(_) => tracing::error!("expired audits could not be deleted"),
+        }
+    }
+}
+
 async fn run() -> Result<(), Box<dyn std::error::Error>> {
     let config = Config::from_env(Environment::from_process())?;
     Catalog::embedded()?;
@@ -57,11 +76,8 @@ async fn run() -> Result<(), Box<dyn std::error::Error>> {
         Some(url) => {
             let pool = quesar_db::connect(url).await?;
             check_schema(&pool).await?;
-            Some(AuthServices::build(
-                pool,
-                &config,
-                Arc::new(quesar_auth::SystemClock),
-            )?)
+            tokio::spawn(expire_audits(pool.clone()));
+            Some(AuthServices::build(pool, &config, Arc::new(SystemClock))?)
         }
         None => {
             tracing::warn!("DATABASE_URL is not set; /api/auth/* answers 503");

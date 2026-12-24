@@ -10,6 +10,8 @@ use ts_rs::TS;
 
 pub mod billing;
 pub mod commerce;
+pub mod console;
+pub mod conversations;
 pub mod export;
 pub mod inquiries;
 pub mod profile;
@@ -22,6 +24,20 @@ pub trait ServerFunction {
     const NAME: &'static str;
     type Input: DeserializeOwned + TS;
     type Output: Serialize + TS;
+}
+
+/// Declares a [`ServerFunction`]: `function!(Name, "module.name", Input => Output)`.
+#[macro_export]
+macro_rules! function {
+    ($name:ident, $wire:literal, $input:ty => $output:ty) => {
+        pub struct $name;
+
+        impl $crate::ServerFunction for $name {
+            const NAME: &'static str = $wire;
+            type Input = $input;
+            type Output = $output;
+        }
+    };
 }
 
 /// The `error` member of a failed reply: `{"ok":false,"error":{...}}`.
@@ -49,6 +65,37 @@ impl<R> Refusal<R> {
             message: message.into(),
         }
     }
+}
+
+/// The literal `true`: the `ok` of a success, so TypeScript can narrow on it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, TS)]
+#[ts(type = "true")]
+pub struct True;
+
+impl Serialize for True {
+    fn serialize<S: serde::Serializer>(&self, serializer: S) -> Result<S::Ok, S::Error> {
+        serializer.serialize_bool(true)
+    }
+}
+
+/// A success (which carries its own `ok: true`) or a refusal.
+#[derive(Debug, Serialize, TS)]
+#[serde(untagged)]
+pub enum Outcome<T, R> {
+    Done(T),
+    Refused(Refusal<R>),
+}
+
+impl<T, R> Outcome<T, R> {
+    pub fn refuse(reason: R, message: impl Into<String>) -> Self {
+        Self::Refused(Refusal::new(reason, message))
+    }
+}
+
+/// A success with nothing else to say.
+#[derive(Debug, Serialize, TS)]
+pub struct Done {
+    pub ok: True,
 }
 
 /// The input of a function that takes no argument. It serialises as `null`,

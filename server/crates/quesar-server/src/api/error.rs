@@ -206,9 +206,16 @@ impl From<RateLimitError> for ApiError {
     }
 }
 
-/// `200 {"ok":true,"result":...}`, never cached.
+#[derive(Serialize)]
+struct Success<T> {
+    ok: bool,
+    result: T,
+}
+
+/// `200 {"ok":true,"result":...}`, never cached. Serialized directly, so an
+/// ordered map in `result` keeps its order.
 pub fn ok<T: Serialize>(result: T) -> Response {
-    let mut response = Json(json!({ "ok": true, "result": result })).into_response();
+    let mut response = Json(Success { ok: true, result }).into_response();
     response
         .headers_mut()
         .insert(CACHE_CONTROL, HeaderValue::from_static("no-store"));

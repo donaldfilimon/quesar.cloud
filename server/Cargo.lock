@@ -1812,6 +1812,7 @@ dependencies = [
  "tracing",
  "tracing-subscriber",
  "url",
+ "uuid",
  "webauthn-authenticator-rs",
  "zeroize",
 ]
@@ -1822,6 +1823,7 @@ version = "0.1.0"
 dependencies = [
  "aes",
  "aes-gcm",
+ "axum",
  "base64 0.22.1",
  "ctr",
  "ghash",
@@ -1829,6 +1831,7 @@ dependencies = [
  "http",
  "polyval",
  "quesar-auth",
+ "quesar-contract",
  "quesar-db",
  "reqwest",
  "serde",
@@ -1839,6 +1842,7 @@ dependencies = [
  "tokio",
  "tracing",
  "url",
+ "uuid",
  "zeroize",
 ]
 

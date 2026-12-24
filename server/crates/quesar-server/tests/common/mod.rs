@@ -2,9 +2,10 @@
 //! counting password hasher, for the `/api/auth` endpoint tests.
 #![allow(dead_code)]
 
+use std::collections::VecDeque;
 use std::path::{Path, PathBuf};
-use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
+use std::sync::{Arc, Mutex};
 
 use axum::Router;
 use axum::body::Body;
@@ -13,12 +14,15 @@ use axum::http::{HeaderMap, Method, Request, StatusCode};
 use http_body_util::BodyExt;
 use quesar_auth::FixedClock;
 use quesar_auth::password::{HashError, Password, PasswordHasher, PhcString};
+use quesar_contract::console::LlmStatus;
 use quesar_db::migrate;
 use quesar_db::test_support::TestDatabase;
-use quesar_server::api::{FnRouter, PublicServices};
+use quesar_server::api::{FnRouter, PublicServices, SignedInServices};
 use quesar_server::auth::{AuthServices, Hashing};
 use quesar_server::config::Environment;
+use quesar_server::router::router_with_services;
 use quesar_server::{Config, router_with_functions};
+use quesar_services::llm::{CompleteRequest, Completion, LlmClient, LlmError};
 use serde_json::Value;
 use time::OffsetDateTime;
 use time::macros::datetime;
@@ -26,6 +30,58 @@ use tower::ServiceExt;
 
 /// A change to the public services before the router is built.
 type PublicEdit = Box<dyn FnOnce(&mut PublicServices)>;
+
+/// A model provider that answers from a script and keeps what it was sent.
+/// With nothing scripted it answers `reply N`.
+#[derive(Default)]
+pub struct Scripted {
+    pub replies: Mutex<VecDeque<Result<Completion, LlmError>>>,
+    pub requests: Mutex<Vec<CompleteRequest>>,
+}
+
+impl Scripted {
+    pub fn text(text: &str) -> Result<Completion, LlmError> {
+        Ok(Completion {
+            provider: "xai",
+            model: "test-model",
+            text: text.to_owned(),
+            input_tokens: Some(11),
+            output_tokens: Some(7),
+        })
+    }
+
+    pub fn push(&self, reply: Result<Completion, LlmError>) {
+        self.replies.lock().unwrap().push_back(reply);
+    }
+
+    pub fn calls(&self) -> usize {
+        self.requests.lock().unwrap().len()
+    }
+}
+
+impl LlmClient for Scripted {
+    fn status(&self) -> LlmStatus {
+        LlmStatus {
+            configured: true,
+            provider: Some("xai"),
+            model: Some("test-model"),
+        }
+    }
+
+    fn complete(
+        &self,
+        request: CompleteRequest,
+    ) -> quesar_auth::deletion::BoxFuture<'_, Result<Completion, LlmError>> {
+        let mut requests = self.requests.lock().unwrap();
+        requests.push(request);
+        let reply = self.replies.lock().unwrap().pop_front();
+        let reply = reply.unwrap_or_else(|| Self::text(&format!("reply {}", requests.len())));
+        Box::pin(async move { reply })
+    }
+}
+
+/// A valid `APP_ENCRYPTION_KEY`.
+pub const KEY: &str = "BAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQ=";
 
 pub const T0: OffsetDateTime = datetime!(2026-11-10 12:00 UTC);
 pub const ORIGIN: &str = "https://quesar.cloud";
@@ -247,7 +303,7 @@ impl Harness {
 
     /// With `functions` mounted at `/api/fn` instead of the production set.
     pub async fn with_functions(extra: &[(&str, &str)], functions: FnRouter) -> Self {
-        Self::build_full(extra, true, Some(functions), None).await
+        Self::build_full(extra, true, Some(functions), None, None).await
     }
 
     /// With `edit` applied to the [`PublicServices`] before the router is built.
@@ -255,11 +311,51 @@ impl Harness {
         extra: &[(&str, &str)],
         edit: impl FnOnce(&mut PublicServices) + 'static,
     ) -> Self {
-        Self::build_full(extra, true, None, Some(Box::new(edit))).await
+        Self::build_full(extra, true, None, Some(Box::new(edit)), None).await
+    }
+
+    /// With `llm` as the model provider.
+    pub async fn with_llm(extra: &[(&str, &str)], llm: Arc<Scripted>) -> Self {
+        Self::build_full(extra, true, None, None, Some(llm)).await
+    }
+
+    /// Calls a function with a session cookie.
+    pub async fn call(&self, cookie: &str, name: &str, input: Value) -> Reply {
+        self.request(
+            Method::POST,
+            &format!("/api/fn/{name}"),
+            &input.to_string(),
+            &[("cookie", cookie)],
+        )
+        .await
+    }
+
+    /// As [`Self::call`], for a call that must succeed.
+    pub async fn result(&self, cookie: &str, name: &str, input: Value) -> Value {
+        let reply = self.call(cookie, name, input).await;
+        assert_eq!(reply.status, StatusCode::OK, "{name}: {}", reply.text());
+        reply.result()
+    }
+
+    /// Signs up and accepts the audit policy; returns the cookie and user id.
+    pub async fn consenting(&self, email: &str) -> (String, String) {
+        let cookie = self.sign_up(email).await.session_cookie().unwrap();
+        self.result(
+            &cookie,
+            "console.acceptConsent",
+            serde_json::json!({ "policyVersion": "2026-09-22.1" }),
+        )
+        .await;
+        let id = sqlx::query_scalar(r#"select id from "user" where email = $1"#)
+            .bind(email)
+            .fetch_one(&self.db.pool)
+            .await
+            .unwrap();
+        (cookie, id)
     }
 
     async fn build(extra: &[(&str, &str)], fake_hasher: bool) -> Self {
-        Self::build_full(extra, fake_hasher, None, None).await
+        Self::build_full(extra, fake_hasher, None, None, None).await
     }
 
     async fn build_full(
@@ -267,6 +363,7 @@ impl Harness {
         fake_hasher: bool,
         functions: Option<FnRouter>,
         edit: Option<PublicEdit>,
+        llm: Option<Arc<Scripted>>,
     ) -> Self {
         let db = migrated().await;
         let config = test_config(extra);
@@ -282,8 +379,12 @@ impl Harness {
             edit(&mut public);
         }
         let functions = functions.unwrap_or_else(quesar_server::api::functions);
+        let mut signed_in = SignedInServices::build(&config);
+        if let Some(llm) = llm {
+            signed_in.llm = llm;
+        }
         Self {
-            app: router_with_functions(&config, Some(services), public, functions),
+            app: router_with_services(&config, Some(services), public, signed_in, functions),
             db,
             clock,
             hasher,
