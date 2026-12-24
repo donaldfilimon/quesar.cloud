@@ -2,7 +2,7 @@ import { createFileRoute, notFound } from "@/framework/router";
 import { ArticleBody, SourceChips } from "@/components/site/article";
 import { Crumbs } from "@/components/site/crumbs";
 import { ResearchSidebar } from "@/components/site/research-nav";
-import { BulletSurface, ChipRow, PageClose, PageHero, Pager, Section } from "@/components/site";
+import { BulletList, ChipRow, PageClose, PageHero, Pager, Section } from "@/components/site";
 import { researchContext } from "@/lib/mlai/categories/research-context";
 import { pageHead } from "@/lib/seo";
 
@@ -44,22 +44,23 @@ function ImplementationPage() {
       <Section className="!pt-10">
         <div className="grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
           <ResearchSidebar current={item.slug} />
-          <div>
+          <div className="flex min-w-0 flex-col gap-10">
             <ChipRow items={item.relatedTopics.map((topic) => topic.toUpperCase())} />
-            <div className="mt-8">
-              <ArticleBody sections={item.sections} />
+            <ArticleBody sections={item.sections} />
+            <div className="flex max-w-3xl flex-col gap-4">
+              <h2 className="text-2xl">Limitations</h2>
+              <BulletList items={item.limitations} columns="" />
             </div>
-            <h3 className="mt-10 text-xl">Limitations</h3>
-            <div className="mt-3">
-              <BulletSurface items={item.limitations} />
+            <div className="flex max-w-3xl flex-col gap-4">
+              <h2 className="text-2xl">Supporting sources</h2>
+              <SourceChips
+                sources={item.sources.map((source) => ({
+                  title: source.title,
+                  url: source.url,
+                  scope: `Revision ${source.revision}`,
+                }))}
+              />
             </div>
-            <SourceChips
-              sources={item.sources.map((source) => ({
-                title: source.title,
-                url: source.url,
-                scope: source.revision,
-              }))}
-            />
             <Pager
               index={{ to: "/research/implementations", label: "All implementations" }}
               prev={

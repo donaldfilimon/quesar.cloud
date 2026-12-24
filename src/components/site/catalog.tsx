@@ -1,92 +1,151 @@
 import type { ReactNode } from "react";
+import { ChevronRightIcon } from "lucide-react";
 import { Link } from "@/framework/router";
 import { AppLink } from "./app-link";
 import { NextUp } from "./lab";
-import { Surface } from "./section";
+import { container } from "./section";
 import { StatusBadge } from "./status-badge";
 import { ProvTag, type Provenance } from "./prov-tag";
-import { integrityRules } from "@/lib/mlai/categories/site-copy";
 import { type StatusKind } from "@/lib/site-identity";
 import { personas } from "@/lib/mlai/categories/personas";
 import { cn } from "@/lib/utils";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 export type CopyItem = {
   title: string;
   body: string;
   status?: StatusKind;
+  /** A short fact about the entry, such as its type or date. Shown under the text. */
   kicker?: string;
   href?: string;
   note?: string;
-  accent?: "accent" | "abi" | "wdbx" | "abbey" | "aviva";
 };
 
+/**
+ * Titled passages. Entries with an `href` are objects to open, so they are drawn as linked
+ * items; entries without one are reading matter and stay on the page with a rule above each.
+ */
 export function CopyGrid({
   items,
   columns = "md:grid-cols-2",
+  heading: Heading = "h3",
 }: {
   items: readonly CopyItem[];
   columns?: string;
+  /** "h2" where the section around the grid has no title of its own. */
+  heading?: "h2" | "h3";
 }) {
+  if (items.some((item) => item.href)) {
+    return (
+      <ul className={cn("grid gap-3", columns)}>
+        {items.map((item) => (
+          <li key={item.title} className="flex">
+            <LinkItem
+              heading={Heading}
+              to={item.href}
+              title={item.title}
+              body={item.body}
+              status={item.status}
+            >
+              {[item.kicker, item.note].filter(Boolean).join(" · ")}
+            </LinkItem>
+          </li>
+        ))}
+      </ul>
+    );
+  }
   return (
-    <div className={cn("grid gap-4", columns)}>
-      {items.map((item) => {
-        const inner = (
-          <Surface className="h-full">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                {item.kicker ? (
-                  <p className="text-xs text-muted-foreground">{item.kicker}</p>
-                ) : null}
-                <h3 className={cn("text-xl", item.kicker && "mt-1")}>{item.title}</h3>
-              </div>
-              {item.status ? <StatusBadge status={item.status} /> : null}
-            </div>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
-            {item.note ? <p className="mt-3 text-xs text-muted-foreground">{item.note}</p> : null}
-          </Surface>
-        );
-        if (!item.href) return <div key={item.title}>{inner}</div>;
-        return (
-          <AppLink key={item.title} to={item.href} className="no-underline">
-            {inner}
-          </AppLink>
-        );
-      })}
-    </div>
-  );
-}
-
-export function NamedGrid({
-  items,
-  nameClass,
-  columns = "sm:grid-cols-2",
-}: {
-  items: readonly { name: string; body: string }[];
-  nameClass?: string;
-  columns?: string;
-}) {
-  return (
-    <ul className={cn("grid gap-3", columns)}>
+    <ul className={cn("grid gap-x-10 gap-y-8", columns)}>
       {items.map((item) => (
-        <li key={item.name}>
-          <Surface>
-            <p className={cn("font-mono text-sm", nameClass)}>{item.name}</p>
-            <p className="mt-2 text-sm text-muted-foreground">{item.body}</p>
-          </Surface>
+        <li key={item.title} className="flex flex-col gap-2 border-t pt-4">
+          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+            <Heading className="text-lg">{item.title}</Heading>
+            {item.status ? <StatusBadge status={item.status} /> : null}
+          </div>
+          <p className="text-muted-foreground">{item.body}</p>
+          {item.kicker || item.note ? (
+            <p className="text-sm text-muted-foreground">
+              {[item.kicker, item.note].filter(Boolean).join(" · ")}
+            </p>
+          ) : null}
         </li>
       ))}
     </ul>
   );
 }
 
+/** One thing to open: a heading, what it is, and an optional line of facts (`children`). */
+export function LinkItem({
+  to,
+  title,
+  body,
+  status,
+  heading: Heading = "h3",
+  children,
+}: {
+  to?: string;
+  title: string;
+  body?: string;
+  status?: StatusKind;
+  heading?: "h2" | "h3" | "h4";
+  children?: ReactNode;
+}) {
+  const inner = (
+    <>
+      <ItemContent className="gap-1.5 self-start">
+        <ItemTitle className="line-clamp-none flex-wrap text-base">
+          <Heading className="text-base font-medium">{title}</Heading>
+          {status ? <StatusBadge status={status} /> : null}
+        </ItemTitle>
+        {body ? <ItemDescription className="line-clamp-none">{body}</ItemDescription> : null}
+        {children ? <div className="text-sm text-muted-foreground">{children}</div> : null}
+      </ItemContent>
+      {to ? (
+        <ItemActions className="self-start pt-1">
+          <ChevronRightIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+        </ItemActions>
+      ) : null}
+    </>
+  );
+  if (!to) return <Item variant="outline">{inner}</Item>;
+  return (
+    <Item asChild variant="outline" className="flex-nowrap p-4">
+      <AppLink to={to}>{inner}</AppLink>
+    </Item>
+  );
+}
+
+/** Names from code, commands or formulas, each with what it means. */
+export function NamedGrid({
+  items,
+  columns = "sm:grid-cols-2",
+}: {
+  items: readonly { name: string; body: string }[];
+  columns?: string;
+}) {
+  return (
+    <dl className={cn("grid gap-x-10 gap-y-6", columns)}>
+      {items.map((item) => (
+        <div key={item.name} className="flex flex-col gap-1.5 border-t pt-3">
+          <dt className="font-mono text-sm font-medium break-words">{item.name}</dt>
+          <dd className="text-sm text-muted-foreground">{item.body}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
 export function CommandList({ rows }: { rows: readonly { cmd: string; note: string }[] }) {
   return (
-    <ul className="divide-y divide-border overflow-hidden rounded-xl ring-1 ring-border">
+    <ul className="divide-y rounded-xl border">
       {rows.map((row) => (
-        <li key={row.cmd} className="bg-card px-5 py-4">
-          <p className="font-mono text-xs text-foreground">{row.cmd}</p>
-          <p className="mt-1 text-sm text-muted-foreground">{row.note}</p>
+        <li key={row.cmd} className="flex flex-col gap-1 px-4 py-3">
+          <code className="font-mono text-sm break-words">{row.cmd}</code>
+          <p className="text-sm text-muted-foreground">{row.note}</p>
         </li>
       ))}
     </ul>
@@ -104,152 +163,66 @@ export function DataTable<T>({
   rowKey: (row: T) => string;
   minWidth?: string;
 }) {
+  // `Table` brings its own scroll box, which the keyboard could not reach. This one can be
+  // focused, so it holds the table element itself.
   return (
     <div
       tabIndex={0}
       role="region"
       aria-label="Scrollable data table"
-      className="overflow-x-auto rounded-xl ring-1 ring-border focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
+      className="overflow-x-auto rounded-xl border"
     >
-      <table className="w-full text-left text-sm" style={{ minWidth }}>
-        <thead className="bg-card text-muted-foreground">
-          <tr>
+      <table data-slot="table" className="w-full text-left text-sm" style={{ minWidth }}>
+        <TableHeader className="bg-muted/50">
+          <TableRow className="hover:bg-transparent">
             {columns.map((col) => (
-              <th key={col.header} className="px-4 py-3 font-medium">
+              <TableHead key={col.header} className="px-4">
                 {col.header}
-              </th>
+              </TableHead>
             ))}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-border bg-background">
+          </TableRow>
+        </TableHeader>
+        <TableBody>
           {rows.map((row) => (
-            <tr key={rowKey(row)}>
+            <TableRow key={rowKey(row)}>
               {columns.map((col) => (
-                <td key={col.header} className={cn("px-4 py-3", col.className)}>
+                <TableCell
+                  key={col.header}
+                  className={cn("px-4 py-3 align-top whitespace-normal", col.className)}
+                >
                   {col.cell(row)}
-                </td>
+                </TableCell>
               ))}
-            </tr>
+            </TableRow>
           ))}
-        </tbody>
+        </TableBody>
       </table>
     </div>
   );
 }
 
-const personaDot: Record<string, string> = {
-  abbey: "bg-persona-abbey",
-  aviva: "bg-persona-aviva",
-  abi: "bg-persona-abi",
-};
+const personaTone = {
+  abbey: "text-persona-abbey",
+  aviva: "text-persona-aviva",
+  abi: "text-persona-abi",
+} as const;
 
-export function PersonaGrid({
-  items = personas,
-}: {
-  items?: readonly {
-    id: string;
-    name: string;
-    role: string;
-    color: "abbey" | "aviva" | "abi";
-    body: string;
-  }[];
-}) {
+/** The three persona roles, each in its own color. */
+export function PersonaGrid() {
   return (
-    <div className="grid gap-4 md:grid-cols-3">
-      {items.map((item) => (
-        <Surface key={item.id} className="p-7">
-          <h3 className="flex items-center gap-2.5 text-2xl">
-            <span className={cn("size-2.5 rounded-full", personaDot[item.id])} aria-hidden="true" />
-            {item.name}
-          </h3>
-          <p className="mt-1 text-xs text-muted-foreground">{item.role}</p>
-          <p className="mt-4 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
-        </Surface>
-      ))}
-    </div>
-  );
-}
-
-export function StatGrid({
-  cells,
-  columns = "sm:grid-cols-2 lg:grid-cols-4",
-}: {
-  cells: readonly { k: string; v: string; tag?: Provenance }[];
-  columns?: string;
-}) {
-  return (
-    <div className={cn("grid gap-4", columns)}>
-      {cells.map((cell) => (
-        <div key={cell.k} className="surface p-4 text-center">
-          <p className="text-3xl tabular">{cell.v}</p>
-          <p className="mt-1 text-xs text-muted-foreground">{cell.k}</p>
-          {cell.tag ? (
-            <div className="mt-2 flex justify-center">
-              <ProvTag tag={cell.tag} />
-            </div>
-          ) : null}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export function ClaimList({ items }: { items: readonly string[] }) {
-  return (
-    <ul className="grid gap-2 text-sm text-muted-foreground sm:grid-cols-2">
-      {items.map((item) => (
-        <li key={item} className="flex gap-2">
-          <span className="text-muted-foreground" aria-hidden="true">
-            ○
-          </span>
-          {item}
+    <ul className="grid gap-x-10 gap-y-8 md:grid-cols-3">
+      {personas.map((item) => (
+        <li key={item.id} className="flex flex-col gap-2 border-t pt-4">
+          <h3 className={cn("text-2xl", personaTone[item.color])}>{item.name}</h3>
+          <p className="font-medium">{item.role}</p>
+          <p className="text-muted-foreground">{item.body}</p>
         </li>
       ))}
     </ul>
   );
 }
 
-export function IntegrityList({
-  rules = integrityRules,
-}: {
-  rules?: readonly { title: string; body: string }[];
-}) {
-  return (
-    <ul className="grid gap-3 md:grid-cols-2">
-      {rules.map((rule) => (
-        <li key={rule.title} className="surface p-4">
-          <p className="text-xs text-link">{rule.title}</p>
-          <p className="mt-2 text-sm text-muted-foreground">{rule.body}</p>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-export function TruthList({
-  items,
-}: {
-  items: readonly { n?: string; title: string; body: string }[];
-}) {
-  return (
-    <div>
-      {items.map((item, index) => (
-        <article key={item.title} className="truth-row">
-          <span className="font-mono text-sm text-link">
-            {item.n ?? String(index + 1).padStart(2, "0")}
-          </span>
-          <div>
-            <h3 className="text-2xl tracking-tight">{item.title}</h3>
-            <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground sm:text-base">
-              {item.body}
-            </p>
-          </div>
-        </article>
-      ))}
-    </div>
-  );
-}
-
+/** One figure with its label and, where it has one, its provenance. */
 export function MetricCard({
   k,
   v,
@@ -264,59 +237,65 @@ export function MetricCard({
   children?: ReactNode;
 }) {
   return (
-    <Surface>
-      <p className="text-xs text-muted-foreground">{k}</p>
-      <p className="mt-2 text-3xl tabular">{v}</p>
-      {sub ? <p className="mt-1 font-mono text-sm text-muted-foreground">{sub}</p> : null}
-      {note ? <p className="mt-2 text-sm text-muted-foreground">{note}</p> : null}
-      {children ? <div className="mt-3">{children}</div> : null}
-    </Surface>
+    <div className="flex flex-col gap-2 border-t pt-4">
+      <p className="text-sm text-muted-foreground">{k}</p>
+      <p className="text-2xl font-semibold tracking-tight tabular-nums">{v}</p>
+      {sub ? <p className="text-sm font-medium tabular-nums">{sub}</p> : null}
+      {note ? <p className="text-sm text-muted-foreground">{note}</p> : null}
+      {children}
+    </div>
   );
 }
 
-function Actions({ children }: { children: ReactNode }) {
-  return <div className="flex flex-wrap gap-3">{children}</div>;
-}
-
-export function PageClose({
-  primary,
-  secondary,
-  next,
+export function StatGrid({
+  cells,
+  columns = "sm:grid-cols-2 lg:grid-cols-4",
 }: {
-  primary?: { to: string; label: string };
-  secondary?: { to: string; label: string }[];
-  next?: { to: string; label: string; body: string }[];
+  cells: readonly { k: string; v: string; tag?: Provenance }[];
+  columns?: string;
 }) {
   return (
-    <section className="mx-auto max-w-6xl px-4 py-16 sm:px-6">
-      {primary || secondary?.length ? (
-        <Actions>
-          {primary ? (
-            <Button asChild>
-              <Link to={primary.to as never}>{primary.label}</Link>
-            </Button>
-          ) : null}
-          {secondary?.map((item) => (
-            <Button key={item.to} asChild variant="outline">
-              <Link to={item.to as never}>{item.label}</Link>
-            </Button>
-          ))}
-        </Actions>
-      ) : null}
-      {next ? (
-        <div className={primary || secondary?.length ? "mt-10" : undefined}>
-          <NextUp items={next} />
-        </div>
-      ) : null}
-    </section>
+    <div className={cn("grid gap-x-8 gap-y-6", columns)}>
+      {cells.map((cell) => (
+        <MetricCard key={cell.k} k={cell.k} v={cell.v}>
+          {cell.tag ? <ProvTag tag={cell.tag} /> : null}
+        </MetricCard>
+      ))}
+    </div>
   );
 }
 
-export function BulletSurface({ items }: { items: readonly string[] }) {
+/** Statements that are longer than a label: the claim on the left, its evidence beside it. */
+export function TruthList({
+  items,
+  heading: Heading = "h3",
+}: {
+  items: readonly { title: string; body: string }[];
+  heading?: "h2" | "h3";
+}) {
   return (
-    <ul className="grid gap-3 text-sm text-muted-foreground sm:grid-cols-2">
+    <ul className="divide-y border-y">
       {items.map((item) => (
-        <li key={item} className="surface px-4 py-3">
+        <li key={item.title} className="grid gap-x-10 gap-y-2 py-6 md:grid-cols-[2fr_3fr]">
+          <Heading className="text-lg">{item.title}</Heading>
+          <p className="max-w-2xl text-muted-foreground">{item.body}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function BulletList({
+  items,
+  columns = "sm:grid-cols-2",
+}: {
+  items: readonly string[];
+  columns?: string;
+}) {
+  return (
+    <ul className={cn("grid list-disc gap-x-10 gap-y-2 pl-5 marker:text-input", columns)}>
+      {items.map((item) => (
+        <li key={item} className="pl-1">
           {item}
         </li>
       ))}
@@ -333,18 +312,31 @@ export function HeroStatus({ status, note }: { status: StatusKind; note?: string
   );
 }
 
+/** The hero's plain statement of what exists today, with the source that supports it. */
+export function HeroAvailability({ children, source }: { children: ReactNode; source?: string }) {
+  return (
+    <div className="mt-6 flex max-w-[62ch] flex-col items-start gap-1 border-l-2 pl-4">
+      <p>{children}</p>
+      {source ? (
+        <Button asChild variant="link" className="px-0 text-link">
+          <a href={source} target="_blank" rel="noreferrer">
+            Inspect the source behind this page
+          </a>
+        </Button>
+      ) : null}
+    </div>
+  );
+}
+
 export function ChipRow({ items }: { items: readonly string[] }) {
   return (
-    <div className="flex flex-wrap gap-2">
+    <ul className="flex flex-wrap gap-2">
       {items.map((item) => (
-        <span
-          key={item}
-          className="rounded-full bg-muted px-3 py-1 font-mono text-xs text-muted-foreground"
-        >
-          {item}
-        </span>
+        <li key={item} className="flex">
+          <Badge variant="secondary">{item}</Badge>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
@@ -360,27 +352,24 @@ export function FilterChips<T extends string>({
   label: string;
 }) {
   return (
-    <div className="flex flex-wrap gap-2" role="group" aria-label={label}>
-      {options.map((option) => {
-        const active = option.value === value;
-        return (
-          <button
-            key={option.value}
-            type="button"
-            aria-pressed={active}
-            onClick={() => onChange(option.value)}
-            className={cn(
-              "h-9 rounded-full px-3 font-mono text-xs tracking-wide",
-              active
-                ? "bg-primary text-primary-foreground"
-                : "bg-muted text-muted-foreground hover:text-foreground",
-            )}
-          >
-            {option.label}
-          </button>
-        );
-      })}
-    </div>
+    <ToggleGroup
+      type="single"
+      variant="outline"
+      spacing={1.5}
+      value={value}
+      onValueChange={(next) => {
+        // Radix clears the value when the pressed option is pressed again; one is always on.
+        if (next) onChange(next as T);
+      }}
+      aria-label={label}
+      className="flex-wrap"
+    >
+      {options.map((option) => (
+        <ToggleGroupItem key={option.value} value={option.value}>
+          {option.label}
+        </ToggleGroupItem>
+      ))}
+    </ToggleGroup>
   );
 }
 
@@ -394,22 +383,51 @@ export function Pager({
   next?: { to: string; label: string };
 }) {
   return (
-    <div className="mt-12 flex flex-wrap gap-4 text-sm">
-      {index ? (
-        <Link to={index.to as never} className="text-link">
-          {index.label}
-        </Link>
-      ) : null}
-      {prev ? (
-        <Link to={prev.to as never} className="text-muted-foreground hover:text-foreground">
-          {prev.label}
-        </Link>
-      ) : null}
-      {next ? (
-        <Link to={next.to as never} className="text-muted-foreground hover:text-foreground">
-          {next.label}
-        </Link>
-      ) : null}
+    <div className="mt-12 flex flex-col items-start gap-2 border-t pt-6">
+      {[prev, next, index].map((item) =>
+        item ? (
+          <Button
+            key={item.to}
+            asChild
+            variant="link"
+            className="h-auto px-0 text-left whitespace-normal"
+          >
+            <Link to={item.to as never}>{item.label}</Link>
+          </Button>
+        ) : null,
+      )}
     </div>
+  );
+}
+
+export function PageClose({
+  primary,
+  secondary,
+  next,
+}: {
+  primary?: { to: string; label: string };
+  secondary?: { to: string; label: string }[];
+  next?: { to: string; label: string; body: string }[];
+}) {
+  return (
+    <section className={cn(container, "pt-4 pb-16 sm:pb-24")}>
+      <div className="flex flex-col gap-8 border-t pt-10">
+        {primary || secondary?.length ? (
+          <div className="flex flex-wrap gap-3">
+            {primary ? (
+              <Button asChild>
+                <Link to={primary.to as never}>{primary.label}</Link>
+              </Button>
+            ) : null}
+            {secondary?.map((item) => (
+              <Button key={item.to} asChild variant="outline">
+                <Link to={item.to as never}>{item.label}</Link>
+              </Button>
+            ))}
+          </div>
+        ) : null}
+        {next ? <NextUp items={next} /> : null}
+      </div>
+    </section>
   );
 }

@@ -1,10 +1,20 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from "react";
-import { createFileRoute, Link, useHydrated } from "@/framework/router";
+import { createFileRoute, useHydrated } from "@/framework/router";
 import { toast } from "sonner";
-import { NextUp, PageHero, Section, Surface } from "@/components/site";
+import { LinkItem, NextUp, PageHero, Section } from "@/components/site";
+import { CircleAlertIcon, CircleCheckIcon } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Field,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Textarea } from "@/components/ui/textarea";
 import { Turnstile, type TurnstileHandle } from "@/components/turnstile";
@@ -111,6 +121,15 @@ function ContactPage() {
     (typeof turnstile === "object" && turnstile.state === "misconfigured") ||
     (needsToken && !turnstileToken);
 
+  const blockedReason =
+    typeof turnstile === "object" && turnstile.state === "misconfigured"
+      ? "Bot verification is misconfigured on this site, so inquiries cannot be sent right now."
+      : turnstile === "unreachable"
+        ? "The server is unreachable, so inquiries cannot be sent right now. Reload to retry."
+        : needsToken && turnstileFailed
+          ? "The bot check could not load. Allow challenges.cloudflare.com, then reload the page."
+          : null;
+
   function keepReceipt(receipt: InquiryReceipt) {
     const result = saveContactReceipt(receipt, saved, (receipts) => writeStore(KEY, receipts));
     setSaved(result.receipts);
@@ -193,189 +212,197 @@ function ContactPage() {
       />
       <Section>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)]">
-          <form onSubmit={onSubmit} className="surface p-6">
-            <div className="grid gap-4 sm:grid-cols-2">
-              <div>
-                <Label htmlFor="contact-name">Name</Label>
-                <Input
-                  id="contact-name"
-                  disabled={status === "saving"}
-                  required
-                  minLength={INQUIRY_LIMITS.nameMin}
-                  maxLength={INQUIRY_LIMITS.nameMax}
-                  value={name}
-                  onChange={(event) => setName(event.target.value)}
-                  autoComplete="name"
-                  className="mt-1 bg-background"
-                />
-              </div>
-              <div>
-                <Label htmlFor="contact-email">Email</Label>
-                <Input
-                  id="contact-email"
-                  disabled={status === "saving"}
-                  type="email"
-                  required
-                  maxLength={INQUIRY_LIMITS.emailMax}
-                  value={email}
-                  onChange={(event) => setEmail(event.target.value)}
-                  autoComplete="email"
-                  className="mt-1 bg-background"
-                />
-              </div>
-            </div>
-            <div className="mt-4">
-              <Label htmlFor="contact-service">Service or project context (optional)</Label>
-              <Input
-                id="contact-service"
-                disabled={status === "saving"}
-                value={selectedService}
-                maxLength={120}
-                onChange={(event) => setSelectedService(event.target.value)}
-                className="mt-1 bg-background"
-              />
-              <p className="mt-2 text-sm text-muted-foreground">
-                Edit this context to describe the scope you need. It is included with your message.
-              </p>
-            </div>
-            <fieldset className="mt-4">
-              <legend className="text-sm">Topic</legend>
-              <RadioGroup
-                disabled={status === "saving"}
-                className="mt-2 flex flex-wrap gap-2"
-                value={topic}
-                onValueChange={(value) => setTopic(value as (typeof TOPICS)[number])}
-                aria-label="Topic"
-              >
-                {TOPICS.map((item) => (
-                  <RadioGroupItem key={item} value={item}>
-                    {item}
-                  </RadioGroupItem>
-                ))}
-              </RadioGroup>
-            </fieldset>
-            <div className="mt-4">
-              <Label htmlFor="contact-message">Message</Label>
-              <Textarea
-                id="contact-message"
-                disabled={status === "saving"}
-                required
-                minLength={INQUIRY_LIMITS.messageMin}
-                maxLength={INQUIRY_LIMITS.messageMax}
-                value={message}
-                onChange={(event) =>
-                  setMessage(event.target.value.slice(0, INQUIRY_LIMITS.messageMax))
-                }
-                rows={7}
-                className="mt-1 bg-background"
-              />
-            </div>
-            {needsToken ? (
-              <div className="mt-4">
-                <Turnstile
-                  ref={turnstileRef}
-                  siteKey={turnstile.siteKey}
-                  action="inquiry"
-                  onTokenChange={setTurnstileToken}
-                  onLoadError={onTurnstileError}
-                />
-                {turnstileFailed ? (
-                  <p role="alert" className="mt-2 text-sm text-muted-foreground">
-                    The bot check could not load. Allow challenges.cloudflare.com, then reload the
-                    page.
-                  </p>
-                ) : null}
-              </div>
-            ) : null}
-            {typeof turnstile === "object" && turnstile.state === "misconfigured" ? (
-              <p role="alert" className="mt-4 text-sm text-muted-foreground">
-                Bot verification is misconfigured on this site, so inquiries cannot be sent right
-                now.
-              </p>
-            ) : null}
-            {turnstile === "unreachable" ? (
-              <p role="alert" className="mt-4 text-sm text-muted-foreground">
-                The server is unreachable, so inquiries cannot be sent right now. Reload to retry.
-              </p>
-            ) : null}
-            <div className="mt-5 flex flex-wrap items-center gap-3">
-              <Button
-                type="submit"
-                className="hover:bg-primary hover:underline motion-reduce:transition-none"
-                disabled={status === "saving" || blocked}
-              >
-                {status === "saving"
-                  ? "Sending…"
-                  : staticSite
-                    ? "Open email draft"
-                    : "Send inquiry"}
-              </Button>
-              {status === "done" ? (
-                <p role="status" className="text-sm text-muted-foreground">
-                  {contactOutcomeMessage(staticSite ? "draft" : "accepted", receiptPersisted)}
-                </p>
-              ) : null}
-              {status === "error" && error ? (
-                <p role="alert" className="text-sm text-muted-foreground">
-                  {error}
-                </p>
-              ) : null}
-            </div>
-          </form>
-          <div>
-            <Surface>
-              <h2 className="text-2xl">Direct paths</h2>
-              <ul className="mt-4 space-y-3 text-sm">
+          <Card className="text-base [--card-spacing:--spacing(6)]">
+            <CardContent>
+              <form onSubmit={onSubmit}>
+                <FieldGroup>
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <Field>
+                      <FieldLabel htmlFor="contact-name">Name</FieldLabel>
+                      <Input
+                        id="contact-name"
+                        disabled={status === "saving"}
+                        required
+                        minLength={INQUIRY_LIMITS.nameMin}
+                        maxLength={INQUIRY_LIMITS.nameMax}
+                        value={name}
+                        onChange={(event) => setName(event.target.value)}
+                        autoComplete="name"
+                      />
+                    </Field>
+                    <Field>
+                      <FieldLabel htmlFor="contact-email">Email</FieldLabel>
+                      <Input
+                        id="contact-email"
+                        disabled={status === "saving"}
+                        type="email"
+                        required
+                        maxLength={INQUIRY_LIMITS.emailMax}
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                        autoComplete="email"
+                      />
+                    </Field>
+                  </div>
+                  <Field>
+                    <FieldLabel htmlFor="contact-service">
+                      Service or project context (optional)
+                    </FieldLabel>
+                    <Input
+                      id="contact-service"
+                      disabled={status === "saving"}
+                      value={selectedService}
+                      maxLength={120}
+                      onChange={(event) => setSelectedService(event.target.value)}
+                      aria-describedby="contact-service-hint"
+                    />
+                    <FieldDescription id="contact-service-hint">
+                      Edit this context to describe the scope you need. It is included with your
+                      message.
+                    </FieldDescription>
+                  </Field>
+                  <FieldSet>
+                    <FieldLegend variant="label">Topic</FieldLegend>
+                    <RadioGroup
+                      disabled={status === "saving"}
+                      className="flex flex-wrap gap-x-6 gap-y-3"
+                      value={topic}
+                      onValueChange={(value) => setTopic(value as (typeof TOPICS)[number])}
+                      aria-label="Topic"
+                    >
+                      {TOPICS.map((item) => {
+                        const id = `contact-topic-${item.toLowerCase().replaceAll(/\W+/g, "-")}`;
+                        return (
+                          <Field key={item} orientation="horizontal" className="w-auto">
+                            <RadioGroupItem id={id} value={item} />
+                            <FieldLabel htmlFor={id} className="font-normal">
+                              {item}
+                            </FieldLabel>
+                          </Field>
+                        );
+                      })}
+                    </RadioGroup>
+                  </FieldSet>
+                  <Field>
+                    <FieldLabel htmlFor="contact-message">Message</FieldLabel>
+                    <Textarea
+                      id="contact-message"
+                      disabled={status === "saving"}
+                      required
+                      minLength={INQUIRY_LIMITS.messageMin}
+                      maxLength={INQUIRY_LIMITS.messageMax}
+                      value={message}
+                      onChange={(event) =>
+                        setMessage(event.target.value.slice(0, INQUIRY_LIMITS.messageMax))
+                      }
+                      className="min-h-40"
+                    />
+                  </Field>
+                  {needsToken ? (
+                    <Turnstile
+                      ref={turnstileRef}
+                      siteKey={turnstile.siteKey}
+                      action="inquiry"
+                      onTokenChange={setTurnstileToken}
+                      onLoadError={onTurnstileError}
+                    />
+                  ) : null}
+                  {blockedReason ? (
+                    <Alert variant="destructive">
+                      <CircleAlertIcon />
+                      <AlertDescription>{blockedReason}</AlertDescription>
+                    </Alert>
+                  ) : null}
+                  {status === "error" && error ? (
+                    <Alert variant="destructive">
+                      <CircleAlertIcon />
+                      <AlertDescription>{error}</AlertDescription>
+                    </Alert>
+                  ) : null}
+                  {status === "done" ? (
+                    <Alert role="status">
+                      <CircleCheckIcon />
+                      <AlertDescription>
+                        {contactOutcomeMessage(staticSite ? "draft" : "accepted", receiptPersisted)}
+                      </AlertDescription>
+                    </Alert>
+                  ) : null}
+                  <Button
+                    type="submit"
+                    size="lg"
+                    className="self-start"
+                    disabled={status === "saving" || blocked}
+                  >
+                    {status === "saving"
+                      ? "Sending…"
+                      : staticSite
+                        ? "Open email draft"
+                        : "Send inquiry"}
+                  </Button>
+                </FieldGroup>
+              </form>
+            </CardContent>
+          </Card>
+          <div className="flex flex-col gap-10">
+            <div className="flex flex-col gap-4">
+              <h2 className="text-xl">Direct paths</h2>
+              <ul className="flex flex-col gap-2 text-lg">
                 <li>
-                  <a href={`mailto:${site.contact.email}`} className="break-words text-link">
+                  <a
+                    href={`mailto:${site.contact.email}`}
+                    className="break-words text-link underline underline-offset-4"
+                  >
                     {site.contact.email}
                   </a>
                 </li>
                 <li>
-                  <a href={`tel:${site.contact.phoneInternational}`} className="text-link">
+                  <a
+                    href={`tel:${site.contact.phoneInternational}`}
+                    className="text-link underline underline-offset-4"
+                  >
                     {site.contact.phone}
                   </a>
                 </li>
+              </ul>
+              <ul className="flex flex-col gap-3">
                 <li>
-                  <Link to="/services" className="text-link">
-                    Services
-                  </Link>
-                  <p className="text-muted-foreground">
-                    Audit, design, build, harden — engagement first.
-                  </p>
+                  <LinkItem
+                    to="/services"
+                    title="Services"
+                    body="Audit, design, build, harden — engagement first."
+                  />
                 </li>
                 <li>
-                  <Link to="/source" className="text-link">
-                    Source catalog
-                  </Link>
-                  <p className="text-muted-foreground">
-                    Selected repositories and source references, described on this site.
-                  </p>
+                  <LinkItem
+                    to="/source"
+                    title="Source catalog"
+                    body="Selected repositories and source references, described on this site."
+                  />
                 </li>
                 <li>
-                  <Link to="/apps" className="text-link">
-                    Apps
-                  </Link>
-                  <p className="text-muted-foreground">
-                    Preview app surfaces and inspect their setup requirements.
-                  </p>
+                  <LinkItem
+                    to="/apps"
+                    title="Apps"
+                    body="Preview app surfaces and inspect their setup requirements."
+                  />
                 </li>
               </ul>
-            </Surface>
+            </div>
             {saved.length ? (
-              <ul className="mt-4 space-y-3">
-                {saved.slice(0, 5).map((item) => (
-                  <li key={item.id} className="surface p-4">
-                    <p className="font-mono text-xs text-muted-foreground">
-                      {receiptLabel(item.delivery)} · {item.topic} ·{" "}
-                      {new Date(item.created).toISOString().slice(0, 10)}
-                    </p>
-                    <p className="mt-2 line-clamp-3 text-sm text-muted-foreground">
-                      {item.message}
-                    </p>
-                  </li>
-                ))}
-              </ul>
+              <div className="flex flex-col gap-3">
+                <h2 className="text-xl">Kept on this device</h2>
+                <ul className="divide-y border-y">
+                  {saved.slice(0, 5).map((item) => (
+                    <li key={item.id} className="flex flex-col gap-1 py-3">
+                      <p className="text-sm text-muted-foreground">
+                        {receiptLabel(item.delivery)} · {item.topic} ·{" "}
+                        {new Date(item.created).toISOString().slice(0, 10)}
+                      </p>
+                      <p className="line-clamp-3">{item.message}</p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
             ) : null}
           </div>
         </div>

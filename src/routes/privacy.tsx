@@ -1,5 +1,5 @@
 import { createFileRoute } from "@/framework/router";
-import { PageClose, PageHero, Section, Surface } from "@/components/site";
+import { CopyGrid, PageClose, PageHero, Section } from "@/components/site";
 import { LEGAL_UPDATED, privacyPolicy } from "@/lib/mlai/pages";
 import { pageHead } from "@/lib/seo";
 
@@ -20,14 +20,14 @@ function PrivacyPage() {
         lede="The static preview stores browser preferences and local copies; its contact form requests an email draft without confirming delivery. A configured server can store accounts, inquiries, field notes, and consent-gated model exchanges. It is not a hosted Abbey session or WDBX store."
       />
       <Section title="What this website collects">
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+        <p className="max-w-[68ch] leading-7">
           This product site stores browser preferences and local preview data. A configured server
           stores account-scoped records and accepted inquiries according to the policy below; model
           exchanges require current audit consent and encryption. If you click through to GitHub,
           GitHub's own policies apply. Repository metadata is requested from GitHub's public API;
           unavailable data may use a labelled build-time snapshot.
         </p>
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+        <p className="mt-4 max-w-[68ch] leading-7">
           We do not invent a hosted analytics program here. If this deployment injects platform
           tooling outside MLAI's source, that tooling is not an MLAI product claim.
         </p>
@@ -36,16 +36,13 @@ function PrivacyPage() {
         title="What is collected, and how it is handled."
         lede={`Last updated ${LEGAL_UPDATED}.`}
       >
-        <ol className="grid max-w-3xl gap-4">
+        <ol className="flex max-w-3xl flex-col gap-10">
           {privacyPolicy.map((section, index) => (
-            <li key={section.title}>
-              <Surface>
-                <h2 className="text-xl">
-                  <span className="mr-2 font-mono text-sm text-link">{index + 1}.</span>
-                  {section.title}
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{section.body}</p>
-              </Surface>
+            <li key={section.title} className="flex flex-col gap-3">
+              <h2 className="text-xl">
+                {index + 1}. {section.title}
+              </h2>
+              <p className="leading-7">{section.body}</p>
             </li>
           ))}
         </ol>
@@ -54,8 +51,8 @@ function PrivacyPage() {
         title="Mechanisms, with scope."
         lede="Privacy in Quesar is a set of placement and inspection choices — not a promise that a system is unhackable."
       >
-        <ul className="grid gap-3 md:grid-cols-2">
-          {[
+        <CopyGrid
+          items={[
             {
               title: "Local processing",
               body: "ABI, Abbey, and WDBX are built to run on operator-owned machines. Cloud backends are optional.",
@@ -80,13 +77,8 @@ function PrivacyPage() {
               title: "Model selection",
               body: "Local models are optional. Live providers require stored credentials. This website does not broker them.",
             },
-          ].map((item) => (
-            <li key={item.title} className="rounded-lg bg-card p-5 ring-1 ring-border">
-              <h3 className="text-base font-semibold">{item.title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{item.body}</p>
-            </li>
-          ))}
-        </ul>
+          ]}
+        />
       </Section>
       <PageClose
         primary={{ to: "/security", label: "Security" }}

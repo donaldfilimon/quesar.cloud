@@ -1,5 +1,5 @@
 import { createFileRoute } from "@/framework/router";
-import { PageClose, PageHero, Section, Surface } from "@/components/site";
+import { PageClose, PageHero, Section } from "@/components/site";
 import { StatusBadge } from "@/components/site/status-badge";
 import { LEGAL_UPDATED, securitySections } from "@/lib/mlai/pages";
 import { pageHead } from "@/lib/seo";
@@ -24,27 +24,22 @@ function SecurityPage() {
         title="Controls, as implemented."
         lede={`Last updated ${LEGAL_UPDATED}. Each control is labeled with its status; nothing below is a certification claim.`}
       >
-        <ol className="grid gap-4">
+        <ol className="flex max-w-3xl flex-col gap-10">
           {securitySections.map((section, index) => (
-            <li key={section.title}>
-              <Surface>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <h2 className="text-xl">
-                    <span className="mr-2 font-mono text-sm text-link">{index + 1}.</span>
-                    {section.title}
-                  </h2>
-                  <StatusBadge status={section.status} />
-                </div>
-                <p className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground">
-                  {section.body}
-                </p>
-              </Surface>
+            <li key={section.title} className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <h2 className="text-xl">
+                  {index + 1}. {section.title}
+                </h2>
+                <StatusBadge status={section.status} />
+              </div>
+              <p className="leading-7">{section.body}</p>
             </li>
           ))}
         </ol>
       </Section>
       <Section title="What we will say">
-        <ul className="max-w-2xl space-y-3 text-sm leading-relaxed text-muted-foreground">
+        <ul className="flex max-w-[68ch] list-disc flex-col gap-3 pl-5 leading-7 marker:text-input">
           <li>
             Ed25519 signatures and SHA-256 content addressing are used on WDBX transaction and
             segment objects where implemented.
@@ -64,7 +59,7 @@ function SecurityPage() {
         </ul>
       </Section>
       <Section title="What we will not say">
-        <ul className="max-w-2xl space-y-3 text-sm leading-relaxed text-muted-foreground">
+        <ul className="flex max-w-[68ch] list-disc flex-col gap-3 pl-5 leading-7 marker:text-input">
           <li>That the reference cluster protocol is production sharding.</li>
           <li>That FHE reference paths, AES/RBAC, or key rotation are complete products.</li>
           <li>That the local site builder is safe to expose beyond a trusted LAN.</li>

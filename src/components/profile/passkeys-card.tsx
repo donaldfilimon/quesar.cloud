@@ -1,6 +1,24 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import { Surface } from "@/components/site";
+import { KeyRoundIcon } from "lucide-react";
+import { Confirm } from "@/components/app/confirm";
+import { ErrorNote, LoadingRows } from "@/components/app/states";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  Item,
+  ItemActions,
+  ItemContent,
+  ItemDescription,
+  ItemMedia,
+  ItemTitle,
+} from "@/components/ui/item";
 import { Button } from "@/components/ui/button";
 import { authClient, type PasskeyRow } from "@/lib/auth/client";
 
@@ -63,57 +81,60 @@ export function PasskeysCard() {
   }
 
   return (
-    <Surface>
-      <p className="text-xs text-muted-foreground">Passkeys</p>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Sign in with Face ID, Touch ID, Windows Hello or a security key instead of a password.
-      </p>
-      {state.kind === "loading" ? (
-        <p className="mt-3 text-sm text-muted-foreground">Loading passkeys…</p>
-      ) : null}
-      {state.kind === "error" ? (
-        <p className="mt-3 text-sm text-destructive" role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.kind === "ready" ? (
-        state.passkeys.length === 0 ? (
-          <p className="mt-3 text-sm text-muted-foreground">No passkeys yet.</p>
-        ) : (
-          <ul className="mt-3 grid gap-2">
-            {state.passkeys.map((key) => (
-              <li key={key.id} className="flex items-center justify-between gap-3 text-sm">
-                <span>
-                  {key.name || "Passkey"}
-                  <span className="text-muted-foreground">
-                    {" "}
-                    · added {when(key.createdAt)}
-                    {key.backedUp ? " · synced" : ""}
-                  </span>
-                </span>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  disabled={busy}
-                  onClick={() => void remove(key.id)}
-                >
-                  Remove
-                </Button>
-              </li>
-            ))}
-          </ul>
-        )
-      ) : null}
-      <Button
-        type="button"
-        className="mt-4"
-        variant="outline"
-        disabled={busy}
-        onClick={() => void add()}
-      >
-        Add a passkey
-      </Button>
-    </Surface>
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h2>Passkeys</h2>
+        </CardTitle>
+        <CardDescription>
+          Sign in with Face ID, Touch ID, Windows Hello or a security key instead of a password.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {state.kind === "loading" ? <LoadingRows label="Loading passkeys…" rows={1} /> : null}
+        {state.kind === "error" ? <ErrorNote>{state.message}</ErrorNote> : null}
+        {state.kind === "ready" ? (
+          state.passkeys.length === 0 ? (
+            <p className="text-muted-foreground">No passkeys yet.</p>
+          ) : (
+            <ul className="divide-y border-y">
+              {state.passkeys.map((key) => (
+                <li key={key.id}>
+                  <Item className="px-0">
+                    <ItemMedia variant="icon">
+                      <KeyRoundIcon aria-hidden="true" />
+                    </ItemMedia>
+                    <ItemContent>
+                      <ItemTitle>{key.name || "Passkey"}</ItemTitle>
+                      <ItemDescription>
+                        Added {when(key.createdAt)}
+                        {key.backedUp ? ", synced" : ""}
+                      </ItemDescription>
+                    </ItemContent>
+                    <ItemActions>
+                      <Confirm
+                        title="Remove this passkey?"
+                        description="It can no longer sign in to this account. The device may keep its own copy until you delete it there."
+                        action="Remove passkey"
+                        onConfirm={() => void remove(key.id)}
+                      >
+                        <Button type="button" variant="outline" size="sm" disabled={busy}>
+                          Remove
+                        </Button>
+                      </Confirm>
+                    </ItemActions>
+                  </Item>
+                </li>
+              ))}
+            </ul>
+          )
+        ) : null}
+      </CardContent>
+      <CardFooter className="justify-end">
+        <Button type="button" variant="outline" disabled={busy} onClick={() => void add()}>
+          Add a passkey
+        </Button>
+      </CardFooter>
+    </Card>
   );
 }

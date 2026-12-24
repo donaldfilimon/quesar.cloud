@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
 import {
   attachIntervalGate,
   readReducedMotion,
@@ -82,37 +83,39 @@ export function CellMachine() {
   }, [grid]);
 
   return (
-    <div className="surface overflow-hidden p-4">
-      <div className="mb-3 flex flex-wrap gap-2">
-        <Button type="button" size="sm" onClick={() => setChoice(!running)}>
-          {running ? "Pause" : "Run"}
-        </Button>
-        <Button type="button" size="sm" variant="outline" onClick={() => setGrid(seed())}>
-          Reseed
-        </Button>
-        <Button type="button" size="sm" variant="ghost" onClick={() => setGrid(empty())}>
-          Clear
-        </Button>
-      </div>
-      <canvas
-        ref={ref}
-        width={768}
-        height={448}
-        className="h-auto w-full rounded-md bg-background"
-        onClick={(event) => {
-          const rect = event.currentTarget.getBoundingClientRect();
-          const x = Math.floor(((event.clientX - rect.left) / rect.width) * COLS);
-          const y = Math.floor(((event.clientY - rect.top) / rect.height) * ROWS);
-          setGrid((g) =>
-            g.map((row, yy) =>
-              row.map((cell, xx) => (xx === x && yy === y ? (cell ? 0 : 1) : cell)),
-            ),
-          );
-        }}
-      />
-      <p className="mt-3 text-xs text-muted-foreground">
-        Founder research. Not a Quesar product. Click a cell to toggle.
-      </p>
-    </div>
+    <Card>
+      <CardContent className="flex flex-col gap-4">
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" onClick={() => setChoice(!running)}>
+            {running ? "Pause" : "Run"}
+          </Button>
+          <Button type="button" variant="outline" onClick={() => setGrid(seed())}>
+            Reseed
+          </Button>
+          <Button type="button" variant="ghost" onClick={() => setGrid(empty())}>
+            Clear
+          </Button>
+        </div>
+        <canvas
+          ref={ref}
+          width={768}
+          height={448}
+          className="h-auto w-full rounded-lg bg-black"
+          onClick={(event) => {
+            const rect = event.currentTarget.getBoundingClientRect();
+            const x = Math.floor(((event.clientX - rect.left) / rect.width) * COLS);
+            const y = Math.floor(((event.clientY - rect.top) / rect.height) * ROWS);
+            setGrid((g) =>
+              g.map((row, yy) =>
+                row.map((cell, xx) => (xx === x && yy === y ? (cell ? 0 : 1) : cell)),
+              ),
+            );
+          }}
+        />
+        <p className="text-muted-foreground">
+          Founder research. Not a Quesar product. Click a cell to toggle.
+        </p>
+      </CardContent>
+    </Card>
   );
 }

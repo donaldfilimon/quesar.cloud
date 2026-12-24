@@ -1,6 +1,8 @@
+import { BookmarkIcon } from "lucide-react";
 import { useState } from "react";
 import { unexpected } from "@/components/console/format";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { Link } from "@/framework/router";
 import { saveStudio } from "@/lib/studio";
 
@@ -35,7 +37,7 @@ export function SaveReply({ text, conversationId }: { text: string; conversation
   }
 
   return (
-    <div className="text-xs text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
       {state === "saved" ? (
         <p role="status">
           Saved.{" "}
@@ -48,10 +50,15 @@ export function SaveReply({ text, conversationId }: { text: string; conversation
           type="button"
           variant="ghost"
           size="sm"
-          className="-ml-3"
+          className="px-0 hover:bg-transparent has-data-[icon=inline-start]:pl-0 dark:hover:bg-transparent"
           disabled={state === "saving"}
           onClick={() => void save()}
         >
+          {state === "saving" ? (
+            <Spinner data-icon="inline-start" />
+          ) : (
+            <BookmarkIcon data-icon="inline-start" />
+          )}
           Save as artifact
         </Button>
       )}

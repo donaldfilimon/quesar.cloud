@@ -72,7 +72,16 @@ export function MobileSheet({
       <SheetTrigger className={mobileTriggerClass} {...{ [TRIGGER_ATTR]: "menu" }}>
         {children}
       </SheetTrigger>
-      <SheetContent aria-describedby={undefined} className="gap-0 lg:hidden">
+      <SheetContent
+        aria-describedby={undefined}
+        className="gap-0 outline-none lg:hidden"
+        // Radix skips links and would focus the theme button at the foot, whose
+        // tooltip then takes the first Escape. Start on the sheet itself.
+        onOpenAutoFocus={(event) => {
+          event.preventDefault();
+          (event.currentTarget as HTMLElement).focus();
+        }}
+      >
         <SheetHeader className="h-16 justify-center border-b">
           <SheetTitle>Menu</SheetTitle>
         </SheetHeader>

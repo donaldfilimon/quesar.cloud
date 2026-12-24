@@ -1,5 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
+import { ActivityIcon } from "lucide-react";
+import { EmptyNote, ErrorNote, LoadingRows } from "@/components/app/states";
 import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { adminTelemetry, type TelemetrySummary } from "@/lib/console";
 import { unexpected } from "../format";
 
@@ -35,26 +45,17 @@ export function TelemetrySummaryPanel() {
 
   const entries = summary ? Object.entries(summary.events) : [];
   return (
-    <div className="grid gap-6">
-      <p className="max-w-3xl text-sm text-muted-foreground">
+    <div className="flex flex-col gap-6">
+      <p className="max-w-3xl text-muted-foreground">
         Raw counts from the <code className="font-mono text-xs">telemetry_events</code> table since
         it was created. No user id and no IP address are stored. These are site-usage counts, not a
         benchmark.
       </p>
-      {error ? (
-        <p role="alert" className="text-sm text-warning">
-          {error}{" "}
-          <button type="button" className="underline" onClick={load}>
-            Retry
-          </button>
-        </p>
-      ) : null}
-      {!summary && !error ? (
-        <p className="text-sm text-muted-foreground">Loading usage data…</p>
-      ) : null}
+      {error ? <ErrorNote onRetry={load}>{error}</ErrorNote> : null}
+      {!summary && !error ? <LoadingRows label="Loading usage data…" /> : null}
       {summary ? (
         <>
-          <dl className="grid gap-3 sm:grid-cols-3">
+          <dl className="grid divide-y rounded-xl border sm:grid-cols-3 sm:divide-x sm:divide-y-0">
             {[
               ["Inquiry opens", String(summary.conversion.opens)],
               ["Inquiry successes", String(summary.conversion.successes)],
@@ -65,38 +66,35 @@ export function TelemetrySummaryPanel() {
                   : `${(summary.conversion.rate * 100).toFixed(2)}%`,
               ],
             ].map(([label, value]) => (
-              <div key={label} className="rounded-lg bg-card p-4 ring-1 ring-border">
-                <dt className="text-xs text-muted-foreground">{label}</dt>
-                <dd className="mt-2 text-2xl text-foreground tabular-nums">{value}</dd>
+              <div key={label} className="flex flex-col gap-1 p-4">
+                <dt className="text-sm text-muted-foreground">{label}</dt>
+                <dd className="text-xl font-medium tabular-nums">{value}</dd>
               </div>
             ))}
           </dl>
           {entries.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No telemetry events recorded yet.</p>
+            <EmptyNote icon={ActivityIcon} title="No telemetry events recorded yet." />
           ) : (
-            <table className="w-full max-w-xl text-sm">
-              <caption className="sr-only">Events by name</caption>
-              <thead>
-                <tr className="border-b border-border text-left text-xs text-muted-foreground">
-                  <th scope="col" className="py-2">
-                    Event
-                  </th>
-                  <th scope="col" className="py-2 text-right">
-                    Count
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                {entries.map(([event, count]) => (
-                  <tr key={event} className="border-b border-border/60">
-                    <td className="py-2 font-mono text-xs text-foreground">{event}</td>
-                    <td className="py-2 text-right tabular-nums text-muted-foreground">{count}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <div className="max-w-xl">
+              <Table aria-label="Events by name">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Event</TableHead>
+                    <TableHead className="text-right">Count</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {entries.map(([event, count]) => (
+                    <TableRow key={event}>
+                      <TableCell className="font-mono text-xs">{event}</TableCell>
+                      <TableCell className="text-right tabular-nums">{count}</TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
           )}
-          <Button variant="outline" className="w-fit" onClick={load}>
+          <Button variant="outline" className="self-start" onClick={load}>
             Refresh
           </Button>
         </>

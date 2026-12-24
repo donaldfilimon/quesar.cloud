@@ -1,9 +1,9 @@
 import type { ReactNode } from "react";
-import { AppLink } from "./app-link";
+import { LinkItem } from "./catalog";
 import { CodeBlock } from "./lab";
 import { headingId } from "@/lib/utils";
 
-type Section = {
+export type ArticleSection = {
   heading?: string;
   paragraphs?: string[];
   list?: string[];
@@ -12,61 +12,66 @@ type Section = {
   note?: string;
 };
 
+function PlainMath({ tex }: { tex: string }) {
+  return (
+    <pre
+      tabIndex={0}
+      className="overflow-x-auto rounded-xl bg-muted p-4 font-mono text-sm leading-7"
+    >
+      {tex}
+    </pre>
+  );
+}
+
+/** Long-form text at reading measure. `math` draws equations; without it the TeX source shows. */
 export function ArticleBody({
   sections,
+  math: Math = PlainMath,
   children,
 }: {
-  sections: readonly Section[];
+  sections: readonly ArticleSection[];
+  math?: (props: { tex: string }) => ReactNode;
   children?: ReactNode;
 }) {
   return (
-    <div className="max-w-3xl space-y-10">
+    <div className="flex max-w-3xl flex-col gap-12">
       {sections.map((section, index) => (
-        <article key={`${section.heading ?? "block"}-${index}`}>
+        <article key={`${section.heading ?? "block"}-${index}`} className="flex flex-col gap-5">
           {section.heading ? (
-            <h2
-              id={headingId(section.heading)}
-              className="scroll-mt-24 text-[1.65rem] leading-tight tracking-tight text-foreground"
-            >
+            <h2 id={headingId(section.heading)} className="scroll-mt-20 text-2xl">
               {section.heading}
             </h2>
           ) : null}
           {section.paragraphs?.map((p) => (
-            <p
-              key={p.slice(0, 48)}
-              className="mt-4 max-w-[66ch] text-base leading-8 text-foreground"
-            >
+            <p key={p.slice(0, 48)} className="max-w-[68ch] leading-7">
               {p}
             </p>
           ))}
           {section.list?.length ? (
-            <ul className="mt-5 max-w-[66ch] space-y-3">
+            <ul className="flex max-w-[68ch] list-disc flex-col gap-2 pl-5 marker:text-input">
               {section.list.map((item) => (
-                <li key={item} className="flex gap-3 text-base leading-8 text-foreground">
-                  <span
-                    className="mt-3 size-1.5 shrink-0 rounded-full bg-primary"
-                    aria-hidden="true"
-                  />
+                <li key={item} className="pl-1 leading-7">
                   {item}
                 </li>
               ))}
             </ul>
           ) : null}
-          {section.math?.map((tex) => (
-            <pre
-              key={tex}
-              className="mt-4 overflow-x-auto rounded-lg border border-border bg-muted px-4 py-3 font-mono text-xs leading-7 text-foreground"
-            >
-              {tex}
-            </pre>
-          ))}
-          {section.code?.map((block, i) => (
-            <div key={`${block.file ?? block.lang ?? "code"}-${i}`} className="mt-4">
-              <CodeBlock code={block.code} label={block.file ?? block.lang ?? "source"} />
+          {section.math?.length ? (
+            <div className="flex flex-col gap-3">
+              {section.math.map((tex) => (
+                <Math key={tex} tex={tex} />
+              ))}
             </div>
+          ) : null}
+          {section.code?.map((block, i) => (
+            <CodeBlock
+              key={`${block.file ?? block.lang ?? "code"}-${i}`}
+              code={block.code}
+              label={block.file ?? block.lang ?? "source"}
+            />
           ))}
           {section.note ? (
-            <p className="mt-5 max-w-[66ch] border-l-2 border-primary/50 bg-muted/50 px-4 py-3 text-base leading-7 text-foreground">
+            <p role="note" className="max-w-[68ch] rounded-xl bg-muted px-5 py-4 leading-7">
               {section.note}
             </p>
           ) : null}
@@ -84,18 +89,10 @@ export function SourceChips({
 }) {
   if (!sources.length) return null;
   return (
-    <ul className="mt-8 space-y-3">
+    <ul className="flex flex-col gap-3">
       {sources.map((source) => (
-        <li key={source.title} className="surface p-4">
-          <AppLink
-            to={source.url}
-            className="text-sm font-medium text-link no-underline hover:underline"
-          >
-            {source.title}
-          </AppLink>
-          {source.scope ? (
-            <p className="mt-1 text-xs text-muted-foreground">{source.scope}</p>
-          ) : null}
+        <li key={source.title}>
+          <LinkItem to={source.url} title={source.title} body={source.scope} />
         </li>
       ))}
     </ul>

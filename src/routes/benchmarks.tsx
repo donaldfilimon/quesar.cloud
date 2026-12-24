@@ -39,17 +39,17 @@ function BenchmarksPage() {
             },
             {
               header: "WDBX implementation",
-              className: "font-mono text-xs text-foreground",
+              className: "font-medium",
               cell: (row) => row.value,
             },
           ]}
         />
-        <div className="mt-8 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-x-8 gap-y-6 md:grid-cols-2 lg:grid-cols-3">
           {wdbxFacts.map((row) => (
             <MetricCard key={row.k} k={row.k} v={row.v} />
           ))}
         </div>
-        <p className="mt-8 max-w-2xl text-sm text-muted-foreground">
+        <p className="mt-8 max-w-[68ch] text-muted-foreground">
           Reproduce on your hardware. Record commit, toolchain, and output. A green web check is not
           GPU evidence.
         </p>

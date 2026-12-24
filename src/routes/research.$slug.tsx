@@ -1,15 +1,17 @@
 import { Badge } from "@/components/ui/badge";
 import { createFileRoute, Link, notFound } from "@/framework/router";
 import { MathArticleBody } from "@/components/site/math-article";
-import { AppLink } from "@/components/site/app-link";
 import { Crumbs } from "@/components/site/crumbs";
 import { ResearchSidebar } from "@/components/site/research-nav";
-import { BulletSurface, PageClose, PageHero, Section, Surface } from "@/components/site";
+import { BulletList, LinkItem, PageClose, PageHero, Section } from "@/components/site";
 import { productJourneys } from "@/lib/mlai/categories/product-journeys";
 import { research } from "@/lib/mlai/categories/research";
 import { researchContext } from "@/lib/mlai/categories/research-context";
 import { jsonLdScript, researchArticleLd } from "@/lib/mlai/structured-data";
+import { DownloadIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Item, ItemActions, ItemContent, ItemTitle } from "@/components/ui/item";
+import { sentenceCase } from "@/lib/utils";
 import { extendDescription, pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/research/$slug")({
@@ -62,69 +64,66 @@ function ResearchPaper() {
       />
       <PageHero title={paper.title} lede={paper.abstract} compact>
         <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-muted-foreground">
-          <Badge variant="secondary">{paper.tag}</Badge>
+          <Badge variant="secondary">{sentenceCase(paper.tag)}</Badge>
           <Badge variant="outline">{paper.status}</Badge>
           <span>{paper.authors}</span>
-          <span>{paper.date}</span>
+          <span>{sentenceCase(paper.date)}</span>
           <span>{paper.readTime}</span>
-          <span className="capitalize">{paper.documentType.replaceAll("-", " ")}</span>
+          {sentenceCase(paper.documentType.replaceAll("-", " ")) ===
+          sentenceCase(paper.tag) ? null : (
+            <span>{sentenceCase(paper.documentType.replaceAll("-", " "))}</span>
+          )}
         </div>
       </PageHero>
       <Section className="!pt-10">
         <div className="grid gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
           <ResearchSidebar current={paper.slug} />
-          <div>
-            <div className="mb-8 grid gap-4 md:grid-cols-2">
-              <Surface>
-                <p className="text-xs text-link">Practical summary</p>
-                <p className="mt-2 text-sm text-muted-foreground">{paper.practicalSummary}</p>
-              </Surface>
-              <Surface>
-                <p className="text-xs text-link">Status</p>
-                <p className="mt-2 text-sm text-muted-foreground">{paper.statusNote}</p>
-                <p className="mt-2 font-mono text-xs text-muted-foreground">
-                  Reviewed {paper.reviewedAt}
-                </p>
-              </Surface>
-            </div>
-            <nav aria-label="Related products" className="mb-8 flex flex-wrap gap-4 text-sm">
-              {relatedProducts.map((product) => (
-                <Link
-                  key={product.slug}
-                  to="/products/$slug"
-                  params={{ slug: product.slug }}
-                  className="text-link"
-                >
-                  Explore {product.name}
-                </Link>
-              ))}
-              <Link to="/products" className="text-link">
-                All products
-              </Link>
-            </nav>
+          <div className="flex min-w-0 max-w-3xl flex-col gap-12">
+            <dl className="grid gap-x-10 gap-y-6 border-y py-6 md:grid-cols-2">
+              <div className="flex flex-col gap-1.5">
+                <dt className="font-medium">Practical summary</dt>
+                <dd className="text-muted-foreground">{paper.practicalSummary}</dd>
+              </div>
+              <div className="flex flex-col gap-1.5">
+                <dt className="font-medium">Status</dt>
+                <dd className="text-muted-foreground">
+                  {paper.statusNote} Reviewed {paper.reviewedAt}.
+                </dd>
+              </div>
+            </dl>
             <MathArticleBody sections={paper.body} />
-            <h3 className="mt-10 text-xl">Limitations</h3>
-            <div className="mt-3">
-              <BulletSurface items={paper.limitations} />
-            </div>
+            <section className="flex flex-col gap-4">
+              <h2 className="text-2xl">Limitations</h2>
+              <BulletList items={paper.limitations} columns="" />
+            </section>
             <Evidence paper={paper} />
             <Related paper={paper} />
-            <div className="mt-14 flex flex-wrap items-center justify-between gap-6 border-t border-border pt-8">
+            <nav aria-label="Related products" className="flex flex-wrap gap-2">
+              {relatedProducts.map((product) => (
+                <Button key={product.slug} asChild variant="outline">
+                  <Link to="/products/$slug" params={{ slug: product.slug }}>
+                    Explore {product.name}
+                  </Link>
+                </Button>
+              ))}
+              <Button asChild variant="outline">
+                <Link to="/products">All products</Link>
+              </Button>
+            </nav>
+            <div className="flex flex-col items-start gap-6 border-t pt-8">
+              {next && next.slug !== paper.slug ? (
+                <LinkItem
+                  to={`/research/${next.slug}`}
+                  title={next.title}
+                  body={next.practicalSummary}
+                  heading="h2"
+                >
+                  Next article
+                </LinkItem>
+              ) : null}
               <Button asChild>
                 <Link to="/contact">Work with our research team</Link>
               </Button>
-              {next && next.slug !== paper.slug ? (
-                <Link
-                  to="/research/$slug"
-                  params={{ slug: next.slug }}
-                  className="text-right no-underline"
-                >
-                  <span className="block text-xs text-muted-foreground">Next article</span>
-                  <span className="mt-1 block text-lg text-foreground hover:underline">
-                    {next.title}
-                  </span>
-                </Link>
-              ) : null}
             </div>
           </div>
         </div>
@@ -146,95 +145,84 @@ function Related({ paper }: { paper: (typeof research.publications)[number] }) {
     .slice(0, 3);
   if (!siblings.length && !cases.length) return null;
   return (
-    <div className="mt-12 grid gap-8">
+    <>
       {siblings.length ? (
-        <div>
-          <h3 className="text-xl">More on this track</h3>
-          <ul className="mt-3 grid gap-3">
+        <section className="flex flex-col gap-4">
+          <h2 className="text-2xl">More on this track</h2>
+          <ul className="flex flex-col gap-3">
             {siblings.map((item) => (
               <li key={item.slug}>
-                <Link
-                  to="/research/$slug"
-                  params={{ slug: item.slug }}
-                  className="text-sm text-link no-underline hover:underline"
-                >
-                  {item.title}
-                </Link>
+                <LinkItem to={`/research/${item.slug}`} title={item.title} />
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       ) : null}
       {cases.length ? (
-        <div>
-          <h3 className="text-xl">Nested implementations</h3>
-          <ul className="mt-3 grid gap-3">
+        <section className="flex flex-col gap-4">
+          <h2 className="text-2xl">Nested implementations</h2>
+          <ul className="flex flex-col gap-3">
             {cases.map((item) => (
               <li key={item.slug}>
-                <Link
-                  to="/research/implementations/$slug"
-                  params={{ slug: item.slug }}
-                  className="text-sm text-link no-underline hover:underline"
-                >
-                  {item.title}
-                </Link>
+                <LinkItem to={`/research/implementations/${item.slug}`} title={item.title} />
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       ) : null}
-    </div>
+    </>
   );
 }
 
 /** Sources with their revisions, and downloads with page counts and hashes (mlai ResearchArticleEvidence). */
 function Evidence({ paper }: { paper: (typeof research.publications)[number] }) {
   return (
-    <div className="mt-10 grid gap-8">
-      <div>
-        <h3 className="text-xl">Supporting sources</h3>
-        <ul className="mt-3 space-y-3">
+    <>
+      <section className="flex flex-col gap-4">
+        <h2 className="text-2xl">Supporting sources</h2>
+        <ul className="flex flex-col gap-3">
           {paper.sources.map((source) => (
-            <li key={`${source.url}-${source.title}`} className="surface p-4">
-              <AppLink
-                to={source.url}
-                className="text-sm font-medium text-link no-underline hover:underline"
-              >
-                {source.title}
-              </AppLink>
-              <p className="mt-1 text-xs text-muted-foreground">
+            <li key={`${source.url}-${source.title}`}>
+              <LinkItem to={source.url} title={source.title}>
                 {source.kind} · revision{" "}
-                <code className="break-all font-mono">{source.revision}</code>
-              </p>
+                <code className="font-mono break-all">{source.revision}</code>
+              </LinkItem>
             </li>
           ))}
         </ul>
-      </div>
+      </section>
       {paper.attachments.length ? (
-        <div>
-          <h3 className="text-xl">Downloads</h3>
-          <ul className="mt-3 space-y-3">
+        <section className="flex flex-col gap-4">
+          <h2 className="text-2xl">Downloads</h2>
+          <ul className="flex flex-col gap-3">
             {paper.attachments.map((attachment) => (
-              <li key={attachment.url} className="surface p-4">
-                <a
-                  href={attachment.url}
-                  download
-                  className="text-sm font-medium text-link no-underline hover:underline"
-                >
-                  {attachment.title} (PDF)
-                </a>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {attachment.edition === "historical" ? "Historical edition" : "Current edition"} ·{" "}
-                  {attachment.date} · {attachment.pages} pages
-                </p>
-                <p className="mt-1 break-all font-mono text-xs text-muted-foreground">
-                  SHA-256: {attachment.sha256}
-                </p>
+              <li key={attachment.url}>
+                <Item asChild variant="outline" className="flex-nowrap p-4">
+                  <a href={attachment.url} download>
+                    <ItemContent className="gap-1.5">
+                      <ItemTitle className="line-clamp-none text-base">
+                        {attachment.title} (PDF)
+                      </ItemTitle>
+                      <span className="text-sm text-muted-foreground">
+                        {attachment.edition === "historical"
+                          ? "Historical edition"
+                          : "Current edition"}{" "}
+                        · {attachment.date} · {attachment.pages} pages
+                      </span>
+                      <span className="text-sm break-all text-muted-foreground">
+                        SHA-256: <code className="font-mono">{attachment.sha256}</code>
+                      </span>
+                    </ItemContent>
+                    <ItemActions className="self-start pt-1">
+                      <DownloadIcon className="size-4 text-muted-foreground" aria-hidden="true" />
+                    </ItemActions>
+                  </a>
+                </Item>
               </li>
             ))}
           </ul>
-        </div>
+        </section>
       ) : null}
-    </div>
+    </>
   );
 }

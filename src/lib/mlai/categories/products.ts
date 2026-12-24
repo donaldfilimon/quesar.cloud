@@ -311,7 +311,7 @@ export const products: Products = productJourneys.map((product) => ({
   sections: [
     {
       eyebrow: "Availability",
-      title: "What you can use today",
+      title: "What is available today",
       paragraphs: [product.availability, product.limitation],
     },
     { eyebrow: "Setup", title: "Prepare your environment", paragraphs: [product.prerequisites] },

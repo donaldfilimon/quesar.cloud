@@ -1,17 +1,21 @@
-import { ArrowDown, ArrowUp, X } from "lucide-react";
+import { ArrowDownIcon, ArrowUpIcon, XIcon } from "lucide-react";
 import { useEffect, useState } from "react";
+import { ErrorNote } from "@/components/app/states";
 import { AiConsentPanel } from "@/components/console/ai-consent-panel";
 import { unexpected } from "@/components/console/format";
 import { useAiConsent } from "@/components/console/use-ai-consent";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { FieldLegend, FieldSet } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
+import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { draftInterface, readInterfaceData, type InterfaceData } from "@/lib/studio";
 import { ACTIONS, FEED_SOURCES, METRIC_SOURCES } from "@/lib/studio/registry";
 import type { InterfaceDocument, InterfaceNode } from "@/lib/studio/documents";
 import { InterfaceView } from "./interface-view";
 import { STARTER } from "./interface-starter";
-import { Field, StudioFrame } from "./studio-frame";
+import { StudioField, StudioFrame } from "./studio-frame";
 import { useStudioEditor, type StudioIndex } from "./use-studio";
 
 const summary = (node: InterfaceNode) =>
@@ -41,43 +45,46 @@ function Blocks({
     onChange({ ...document, root: next });
   };
   return (
-    <ol className="grid gap-1" aria-label="Components">
-      {root.map((node, index) => (
-        <li key={index} className="flex items-center gap-1 rounded-md bg-muted pl-3">
-          <span className="min-w-0 flex-1 truncate text-sm text-foreground">{summary(node)}</span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            aria-label={`Move component ${index + 1} up`}
-            disabled={disabled || index === 0}
-            onClick={() => swap(index, index - 1)}
-          >
-            <ArrowUp className="size-4" aria-hidden />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            aria-label={`Move component ${index + 1} down`}
-            disabled={disabled || index === root.length - 1}
-            onClick={() => swap(index, index + 1)}
-          >
-            <ArrowDown className="size-4" aria-hidden />
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            size="sm"
-            aria-label={`Remove component ${index + 1}`}
-            disabled={disabled || root.length === 1}
-            onClick={() => onChange({ ...document, root: root.filter((_, at) => at !== index) })}
-          >
-            <X className="size-4" aria-hidden />
-          </Button>
-        </li>
-      ))}
-    </ol>
+    <FieldSet className="min-w-0 gap-2">
+      <FieldLegend variant="label">Components</FieldLegend>
+      <ol className="flex flex-col divide-y rounded-lg border" aria-label="Components">
+        {root.map((node, index) => (
+          <li key={index} className="flex items-center gap-0.5 py-1 pr-1 pl-3">
+            <span className="min-w-0 flex-1 truncate text-sm">{summary(node)}</span>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Move component ${index + 1} up`}
+              disabled={disabled || index === 0}
+              onClick={() => swap(index, index - 1)}
+            >
+              <ArrowUpIcon aria-hidden />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Move component ${index + 1} down`}
+              disabled={disabled || index === root.length - 1}
+              onClick={() => swap(index, index + 1)}
+            >
+              <ArrowDownIcon aria-hidden />
+            </Button>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-sm"
+              aria-label={`Remove component ${index + 1}`}
+              disabled={disabled || root.length === 1}
+              onClick={() => onChange({ ...document, root: root.filter((_, at) => at !== index) })}
+            >
+              <XIcon aria-hidden />
+            </Button>
+          </li>
+        ))}
+      </ol>
+    </FieldSet>
   );
 }
 
@@ -131,46 +138,44 @@ export function InterfacesPanel({ index }: { index: StudioIndex }) {
       empty="None yet. Start from the overview on this page, or describe one."
       index={index}
       editor={editor}
-      aside={<AiConsentPanel consent={consent} busy={drafting} />}
     >
       <InterfaceView
         document={draft}
         data={!dirty && loaded?.key === key && saved ? loaded.data : null}
       />
-      <div className="grid gap-3 rounded-xl bg-card p-5 ring-1 ring-border">
-        <Field
-          label="Describe a change"
-          hint="A model drafts it from a fixed set of components. The draft is checked and previewed here, and is not saved as an interface until you save it. The request and reply are kept in the sealed audit."
-        >
-          {(ids) => (
-            <Textarea
-              {...ids}
-              value={request}
-              maxLength={2000}
-              disabled={!consent.ready || drafting}
-              placeholder="Add my recent notes and a link to the docs"
-              onChange={(event) => setRequest(event.target.value)}
-            />
-          )}
-        </Field>
-        <div>
+      <AiConsentPanel consent={consent} busy={drafting} />
+      <Card>
+        <CardContent className="flex flex-col gap-4">
+          <StudioField
+            label="Describe a change"
+            hint="A model drafts it from a fixed set of components. The draft is checked and previewed here, and is not saved as an interface until you save it. The request and reply are kept in the sealed audit."
+          >
+            {(ids) => (
+              <Textarea
+                {...ids}
+                value={request}
+                maxLength={2000}
+                disabled={!consent.ready || drafting}
+                placeholder="Add my recent notes and a link to the docs"
+                onChange={(event) => setRequest(event.target.value)}
+              />
+            )}
+          </StudioField>
           <Button
             type="button"
             variant="outline"
             size="sm"
+            className="self-start"
             disabled={!consent.ready || drafting || busy || !request.trim()}
             onClick={() => void propose()}
           >
+            {drafting ? <Spinner data-icon="inline-start" /> : null}
             {drafting ? "Drafting…" : "Draft with the model"}
           </Button>
-        </div>
-        {error ? (
-          <p role="alert" className="text-sm text-destructive">
-            {error}
-          </p>
-        ) : null}
-      </div>
-      <Field label="Title">
+          {error ? <ErrorNote>{error}</ErrorNote> : null}
+        </CardContent>
+      </Card>
+      <StudioField label="Title">
         {(ids) => (
           <Input
             {...ids}
@@ -180,7 +185,7 @@ export function InterfacesPanel({ index }: { index: StudioIndex }) {
             onChange={(event) => setDraft({ ...draft, title: event.target.value })}
           />
         )}
-      </Field>
+      </StudioField>
       <Blocks document={draft} disabled={busy || drafting} onChange={setDraft} />
     </StudioFrame>
   );

@@ -4,9 +4,26 @@ import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import { z } from "zod";
+import { InfoIcon } from "lucide-react";
+import { ErrorNote } from "@/components/app/states";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import {
+  Field,
+  FieldDescription,
+  FieldError,
+  FieldGroup,
+  FieldLabel,
+  FieldSeparator,
+} from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  InputGroup,
+  InputGroupAddon,
+  InputGroupButton,
+  InputGroupInput,
+} from "@/components/ui/input-group";
+import { Spinner } from "@/components/ui/spinner";
 import {
   SOCIAL_PROVIDERS,
   authClient,
@@ -138,161 +155,123 @@ export function LoginFields({ methods }: { methods: SignInMethods }) {
 
   if (!isPending && user) {
     return (
-      <p className="mx-auto max-w-md px-4 py-16 text-sm text-muted-foreground">
+      <div className="flex min-h-[60dvh] items-center justify-center gap-2.5 px-4 text-sm text-muted-foreground">
+        <Spinner />
         Continuing to field notes…
-      </p>
+      </div>
     );
   }
 
+  const { errors } = form.formState;
+  const alternatives = methods.passkey || offeredProviders.length > 0;
+
   return (
-    <div className="mx-auto grid max-w-6xl items-start gap-10 px-4 py-10 sm:px-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:py-16">
-      <aside className="order-2 lg:order-1">
-        <p className="text-xs text-primary">After sign-in</p>
-        <h2 className="mt-3 text-3xl tracking-tight sm:text-4xl">One desk. Five systems.</h2>
-        <ul className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-2">
-          {[
-            ["Abbey", "Care first"],
-            ["Aviva", "Clarity always"],
-            ["Abi", "Competence"],
-            ["Quesar", "Inspect the stack"],
-            ["WDBX", "Retrieve, then cite"],
-          ].map(([title, line]) => (
-            <li key={title} className="rounded-xl border border-border bg-card p-4">
-              <p className="text-lg">{title}</p>
-              <p className="mt-1 text-sm leading-6 text-foreground">{line}</p>
-            </li>
-          ))}
-        </ul>
-      </aside>
-      <div className="order-1 grid gap-8 lg:order-2">
-        <header>
-          <p className="text-xs text-link">Quesar desk</p>
-          <h1 className="mt-3 text-4xl tracking-tight">
-            {mode === "signup" ? "Create an account" : "Sign in"}
-          </h1>
-          <p className="mt-3 max-w-[66ch] text-base leading-7 text-foreground">
-            The desk calls Abbey, Aviva, Abi, Quesar, and WDBX through the site API. Field notes
-            stay on the same account.
-          </p>
-          {error ? (
-            <p role="alert" className="mt-3 text-sm text-destructive">
-              {signInFailureCopy[error]}
-            </p>
-          ) : null}
-        </header>
+    <div className="mx-auto flex w-full max-w-sm flex-col gap-8 px-4 py-14 sm:py-20">
+      <header className="flex flex-col gap-3">
+        <h1 className="text-3xl">{mode === "signup" ? "Create an account" : "Sign in"}</h1>
+        <p className="text-muted-foreground">
+          The desk calls Abbey, Aviva, Abi, Quesar, and WDBX through the site API. Field notes stay
+          on the same account.
+        </p>
+      </header>
 
-        {!methods.email && !methods.passkey && offeredProviders.length === 0 ? (
-          <p className="text-sm text-muted-foreground">
-            Sign-in is not available on this deployment.
-          </p>
-        ) : (
-          <>
-            {methods.passkey || offeredProviders.length > 0 ? (
-              <>
-                <div className="flex flex-col gap-2">
-                  {methods.passkey && mode === "signin" ? (
-                    <Button
-                      type="button"
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => void continueWithPasskey()}
-                    >
-                      {pending === "passkey"
-                        ? "Waiting for your passkey…"
-                        : "Sign in with a passkey"}
-                    </Button>
-                  ) : null}
-                  {offeredProviders.map((provider) => (
-                    <Button
-                      key={provider.id}
-                      type="button"
-                      variant="outline"
-                      disabled={busy}
-                      onClick={() => void continueWith(provider.id)}
-                    >
-                      {pending === provider.id
-                        ? `Opening ${provider.label}…`
-                        : `Continue with ${provider.label}`}
-                    </Button>
-                  ))}
-                </div>
+      {error ? <ErrorNote>{signInFailureCopy[error]}</ErrorNote> : null}
 
-                <p className="text-center text-xs text-muted-foreground">or email</p>
-              </>
-            ) : null}
-
-            <form
-              onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}
-              className="flex flex-col gap-3"
-            >
-              {mode === "signup" ? (
-                <div>
-                  <Label htmlFor="name">Name</Label>
-                  <Input
-                    id="name"
-                    autoComplete="name"
-                    className="mt-1"
-                    {...form.register("name")}
-                  />
-                </div>
+      {!methods.email && !alternatives ? (
+        <Alert role="note">
+          <InfoIcon />
+          <AlertDescription>Sign-in is not available on this deployment.</AlertDescription>
+        </Alert>
+      ) : (
+        <div className="flex flex-col gap-5">
+          {alternatives ? (
+            <>
+              <div className="flex flex-col gap-2">
+                {methods.passkey && mode === "signin" ? (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => void continueWithPasskey()}
+                  >
+                    {pending === "passkey" ? "Waiting for your passkey…" : "Sign in with a passkey"}
+                  </Button>
+                ) : null}
+                {offeredProviders.map((provider) => (
+                  <Button
+                    key={provider.id}
+                    type="button"
+                    variant="outline"
+                    disabled={busy}
+                    onClick={() => void continueWith(provider.id)}
+                  >
+                    {pending === provider.id
+                      ? `Opening ${provider.label}…`
+                      : `Continue with ${provider.label}`}
+                  </Button>
+                ))}
+              </div>
+              {mode === "signin" || offeredProviders.length > 0 ? (
+                <FieldSeparator>or email</FieldSeparator>
               ) : null}
-              <div>
-                <Label htmlFor="email">Email</Label>
+            </>
+          ) : null}
+
+          <form onSubmit={(event) => void form.handleSubmit(onSubmit)(event)}>
+            <FieldGroup>
+              {mode === "signup" ? (
+                <Field>
+                  <FieldLabel htmlFor="name">Name</FieldLabel>
+                  <Input id="name" autoComplete="name" {...form.register("name")} />
+                </Field>
+              ) : null}
+              <Field data-invalid={errors.email ? true : undefined}>
+                <FieldLabel htmlFor="email">Email</FieldLabel>
                 <Input
                   id="email"
                   type="email"
                   required
                   autoComplete="username webauthn"
-                  className="mt-1"
-                  aria-invalid={form.formState.errors.email ? true : undefined}
-                  aria-describedby={form.formState.errors.email ? "email-error" : undefined}
+                  aria-invalid={errors.email ? true : undefined}
+                  aria-describedby={errors.email ? "email-error" : undefined}
                   {...form.register("email")}
                 />
-                {form.formState.errors.email ? (
-                  <p id="email-error" className="mt-1 text-sm text-destructive">
-                    {form.formState.errors.email.message}
-                  </p>
+                {errors.email ? (
+                  <FieldError id="email-error">{errors.email.message}</FieldError>
                 ) : null}
-              </div>
-              <div>
-                <div className="flex items-center justify-between gap-3">
-                  <Label htmlFor="password">Password</Label>
-                  <button
-                    type="button"
-                    className="text-xs text-muted-foreground hover:text-foreground"
-                    aria-controls="password"
-                    aria-pressed={showPassword}
-                    onClick={() => setShowPassword((value) => !value)}
-                  >
-                    {showPassword ? "Hide" : "Show"}
-                  </button>
-                </div>
-                <Input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  required
-                  minLength={8}
-                  autoComplete={mode === "signup" ? "new-password" : "current-password"}
-                  className="mt-1"
-                  aria-invalid={form.formState.errors.password ? true : undefined}
-                  aria-describedby={form.formState.errors.password ? "password-error" : undefined}
-                  {...form.register("password")}
-                />
-                {form.formState.errors.password ? (
-                  <p id="password-error" className="mt-1 text-sm text-destructive">
-                    {form.formState.errors.password.message}
-                  </p>
+              </Field>
+              <Field data-invalid={errors.password ? true : undefined}>
+                <FieldLabel htmlFor="password">Password</FieldLabel>
+                <InputGroup>
+                  <InputGroupInput
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    required
+                    minLength={8}
+                    autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                    aria-invalid={errors.password ? true : undefined}
+                    aria-describedby={errors.password ? "password-error" : undefined}
+                    {...form.register("password")}
+                  />
+                  <InputGroupAddon align="inline-end">
+                    <InputGroupButton
+                      aria-controls="password"
+                      aria-pressed={showPassword}
+                      onClick={() => setShowPassword((value) => !value)}
+                    >
+                      {showPassword ? "Hide" : "Show"}
+                    </InputGroupButton>
+                  </InputGroupAddon>
+                </InputGroup>
+                {errors.password ? (
+                  <FieldError id="password-error">{errors.password.message}</FieldError>
                 ) : mode === "signup" ? (
-                  <p className="mt-1 text-xs text-muted-foreground">
+                  <FieldDescription>
                     At least 8 characters. Stored as a hash, not the password itself.
-                  </p>
+                  </FieldDescription>
                 ) : null}
-              </div>
-              {form.formState.errors.root ? (
-                <p className="text-sm text-destructive" role="alert">
-                  {form.formState.errors.root.message}
-                </p>
-              ) : null}
+              </Field>
+              {errors.root ? <FieldError>{errors.root.message}</FieldError> : null}
               <Button type="submit" disabled={busy}>
                 {form.formState.isSubmitting
                   ? "Working…"
@@ -300,40 +279,38 @@ export function LoginFields({ methods }: { methods: SignInMethods }) {
                     ? "Create account"
                     : "Sign in with email"}
               </Button>
-            </form>
+            </FieldGroup>
+          </form>
 
-            <button
-              type="button"
-              disabled={busy}
-              className="text-sm text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
-              onClick={() => {
-                if (inFlight.current) return;
-                form.clearErrors();
-                void navigate({
-                  search: (previous) => ({
-                    ...previous,
-                    mode: mode === "signup" ? "signin" : "signup",
-                    error: undefined,
-                  }),
-                  replace: true,
-                });
-              }}
-            >
-              {mode === "signup"
-                ? "Already have an account? Sign in"
-                : "Need an account? Create one"}
-            </button>
-          </>
-        )}
+          <Button
+            type="button"
+            variant="ghost"
+            disabled={busy}
+            onClick={() => {
+              if (inFlight.current) return;
+              form.clearErrors();
+              void navigate({
+                search: (previous) => ({
+                  ...previous,
+                  mode: mode === "signup" ? "signin" : "signup",
+                  error: undefined,
+                }),
+                replace: true,
+              });
+            }}
+          >
+            {mode === "signup" ? "Already have an account? Sign in" : "Need an account? Create one"}
+          </Button>
+        </div>
+      )}
 
-        <p className="text-sm leading-6 text-foreground">
-          After sign-in you land on the desk. Field notes stay at{" "}
-          <Link to="/console" className="text-primary">
-            the console
-          </Link>
-          .
-        </p>
-      </div>
+      <p className="text-sm text-muted-foreground">
+        After sign-in you land on the desk. Field notes stay at{" "}
+        <Link to="/console" className="text-link">
+          the console
+        </Link>
+        .
+      </p>
     </div>
   );
 }

@@ -1,15 +1,15 @@
 import { createFileRoute } from "@/framework/router";
 import {
-  ClaimList,
+  BulletList,
   CodeBlock,
   CommandList,
   CopyGrid,
+  HeroStatus,
   NamedGrid,
   PageClose,
   PageHero,
   Section,
 } from "@/components/site";
-import { StatusBadge } from "@/components/site/status-badge";
 import { abiCli, abiCrates, mcpTools } from "@/lib/mlai/categories/abi-runtime";
 import { abiDuties, abiNotClaimed } from "@/lib/mlai/categories/abi";
 import { ogImage } from "@/lib/og-image";
@@ -32,16 +32,11 @@ function AbiPage() {
         title="Orchestration you can inspect on your machine."
         lede="ABI routes requests, assembles context, and coordinates tools. The public GitHub tree is nightly Rust. The Zig tree has been removed. WDBX is a required sibling. Follow the repository README — do not mix toolchains. Local template completion does not establish model quality."
       >
-        <div className="mt-6 flex flex-wrap gap-3">
-          <StatusBadge status="current" />
-          <span className="text-sm text-muted-foreground">
-            Requires the sibling WDBX workspace.
-          </span>
-        </div>
+        <HeroStatus status="current" note="Requires the sibling WDBX workspace." />
       </PageHero>
 
       <Section title="What ABI actually does.">
-        <CopyGrid items={abiDuties.map((item) => ({ ...item, accent: "abi" as const }))} />
+        <CopyGrid items={abiDuties} />
       </Section>
 
       <Section
@@ -57,7 +52,7 @@ cd abi
 ./tools/check.sh
 ./tools/cargo.sh build -p abi-cli`}
         />
-        <p className="mt-4 text-sm text-muted-foreground">
+        <p className="mt-6 max-w-[68ch] text-muted-foreground">
           GPU reporting returns <code className="font-mono">accelerated=false</code> when native
           kernels are not linked. Persistence defaults to{" "}
           <code className="font-mono">$HOME/.abi/wdbx</code>. Disable with{" "}
@@ -66,14 +61,14 @@ cd abi
       </Section>
 
       <Section title="What the workspace actually ships.">
-        <NamedGrid items={abiCrates} nameClass="text-persona-abi" />
+        <NamedGrid items={abiCrates} />
       </Section>
 
       <Section
         title="Contract-covered tools, not a hosted SDK."
         lede="stdio is the default. The optional loopback listener serves MCP 2024-11-05 HTTP+SSE sessions with bearer auth; it is not Streamable HTTP. Tool names are from the ABI README."
       >
-        <NamedGrid items={mcpTools} nameClass="text-persona-abi" />
+        <NamedGrid items={mcpTools} />
       </Section>
 
       <Section
@@ -98,7 +93,7 @@ $ABI help --json`}
         title="Do not cite what the ledger does not prove."
         lede="External collateral should cite a repository test, a benchmark artifact, or a documented source file before making a performance or capability claim."
       >
-        <ClaimList items={abiNotClaimed} />
+        <BulletList items={abiNotClaimed} />
       </Section>
 
       <PageClose

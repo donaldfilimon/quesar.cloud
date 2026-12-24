@@ -1,27 +1,18 @@
-import { Plus, Redo2, Trash2, Undo2 } from "lucide-react";
+import { PlusIcon, Redo2Icon, Undo2Icon } from "lucide-react";
 import { useId, type ReactNode } from "react";
+import { ErrorNote, LoadingRows } from "@/components/app/states";
 import { when } from "@/components/console/format";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { ItemGroup } from "@/components/ui/item";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import { Spinner } from "@/components/ui/spinner";
 import type { DocumentKind } from "@/lib/studio/documents";
-import { cn } from "@/lib/utils";
+import { DeleteRecord, RecordRow } from "./record-row";
 import type { StudioEditor, StudioIndex } from "./use-studio";
 
-export const nativeSelect =
-  "h-11 w-full rounded-md border border-input bg-background px-3 text-sm text-foreground focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring";
-
-export function Field({
+/** A `Field` that wires its label and hint to the control it wraps. */
+export function StudioField({
   label,
   hint,
   children,
@@ -32,15 +23,11 @@ export function Field({
 }) {
   const id = useId();
   return (
-    <div className="grid gap-2">
-      <Label htmlFor={id}>{label}</Label>
+    <Field>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
       {children({ id, ...(hint ? { "aria-describedby": `${id}-hint` } : {}) })}
-      {hint ? (
-        <p id={`${id}-hint`} className="text-xs text-muted-foreground">
-          {hint}
-        </p>
-      ) : null}
-    </div>
+      {hint ? <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription> : null}
+    </Field>
   );
 }
 
@@ -69,105 +56,72 @@ export function StudioFrame<K extends DocumentKind>({
   const { saved, busy, dirty } = editor;
   const mayLeave = () => !dirty || window.confirm("Discard your unsaved changes?");
   return (
-    <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)]">
-      <aside className="grid content-start gap-6">
-        <section aria-label={`Your ${noun}s`} className="grid gap-3">
-          <div className="flex items-center justify-between gap-3">
-            <h2 className="text-sm font-medium text-foreground">Your {noun}s</h2>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={busy}
-              aria-label={`New ${noun}`}
-              onClick={() => mayLeave() && editor.startNew()}
-            >
-              <Plus className="size-4" aria-hidden />
-              New
-            </Button>
-          </div>
-          {index.error ? (
-            <p role="alert" className="text-sm text-warning">
-              {index.error}{" "}
-              <button type="button" className="underline" onClick={() => void index.refresh()}>
-                Retry
-              </button>
-            </p>
-          ) : null}
-          {documents === null && !index.error ? (
-            <p className="text-sm text-muted-foreground">Loading…</p>
-          ) : null}
-          {documents?.length === 0 ? (
-            <p className="text-sm text-muted-foreground">{empty}</p>
-          ) : null}
-          <ul className="grid max-h-96 gap-1 overflow-y-auto">
-            {documents?.map((item) => {
+    // On a phone the editor comes before `aside`; on wide screens both lists share one column.
+    <div className="grid gap-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:grid-rows-[auto_1fr]">
+      <section aria-label={`Your ${noun}s`} className="flex min-w-0 flex-col gap-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-sm font-medium">Your {noun}s</h2>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            disabled={busy}
+            aria-label={`New ${noun}`}
+            onClick={() => mayLeave() && editor.startNew()}
+          >
+            <PlusIcon data-icon="inline-start" aria-hidden />
+            New
+          </Button>
+        </div>
+        {index.error ? (
+          <ErrorNote onRetry={() => void index.refresh()}>{index.error}</ErrorNote>
+        ) : null}
+        {documents === null && !index.error ? <LoadingRows label="Loading…" rows={2} /> : null}
+        {documents?.length === 0 ? <p className="text-sm text-muted-foreground">{empty}</p> : null}
+        {documents && documents.length > 0 ? (
+          <ItemGroup className="max-h-96 gap-0.5 overflow-y-auto has-data-[size=xs]:gap-0.5">
+            {documents.map((item) => {
               const title = item.title ?? `This ${noun} cannot be decrypted`;
               return (
-                <li
+                <RecordRow
                   key={item.id}
-                  className={cn(
-                    "flex items-center gap-1 rounded-lg",
-                    item.id === saved?.id ? "bg-primary/15" : "hover:bg-muted",
-                  )}
+                  title={title}
+                  detail={when(item.updatedAt)}
+                  current={item.id === saved?.id}
+                  disabled={busy}
+                  onOpen={() => {
+                    if (mayLeave()) void editor.open(item.id);
+                  }}
                 >
-                  <button
-                    type="button"
-                    className="min-w-0 flex-1 px-3 py-2 text-left"
-                    aria-current={item.id === saved?.id ? "true" : undefined}
+                  <DeleteRecord
+                    label={`Delete ${title}`}
                     disabled={busy}
-                    onClick={() => {
-                      if (mayLeave()) void editor.open(item.id);
-                    }}
-                  >
-                    <span className="block truncate text-sm text-foreground">{title}</span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">
-                      {when(item.updatedAt)}
-                    </span>
-                  </button>
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        aria-label={`Delete ${title}`}
-                        disabled={busy}
-                      >
-                        <Trash2 className="size-4" aria-hidden />
-                      </Button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Delete this {noun}?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          {editor.kind === "project"
-                            ? "The project is deleted. Its documents are kept, without a project."
-                            : "All its versions are deleted. This site cannot restore them."}
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Keep</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => void editor.remove(item.id)}>
-                          Delete
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
-                </li>
+                    title={`Delete this ${noun}?`}
+                    description={
+                      editor.kind === "project"
+                        ? "The project is deleted. Its documents are kept, without a project."
+                        : "All its versions are deleted. This site cannot restore them."
+                    }
+                    onDelete={() => void editor.remove(item.id)}
+                  />
+                </RecordRow>
               );
             })}
-          </ul>
-        </section>
-        {aside}
-      </aside>
-      <section aria-label={`${noun} editor`} className="grid min-w-0 content-start gap-5">
+          </ItemGroup>
+        ) : null}
+      </section>
+      <section
+        aria-label={`${noun} editor`}
+        className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1"
+      >
         <form
-          className="grid gap-5"
+          className="flex flex-col gap-6"
           onSubmit={(event) => {
             event.preventDefault();
             void editor.save();
           }}
         >
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 border-b pb-4">
             <Button type="submit" size="sm" disabled={busy || (saved ? !dirty : createBlocked)}>
               {saved ? "Save version" : createLabel}
             </Button>
@@ -178,7 +132,7 @@ export function StudioFrame<K extends DocumentKind>({
               disabled={busy || dirty || !saved?.canUndo}
               onClick={() => void editor.step("undo")}
             >
-              <Undo2 className="size-4" aria-hidden />
+              <Undo2Icon data-icon="inline-start" aria-hidden />
               Undo
             </Button>
             <Button
@@ -188,43 +142,45 @@ export function StudioFrame<K extends DocumentKind>({
               disabled={busy || dirty || !saved?.canRedo}
               onClick={() => void editor.step("redo")}
             >
-              <Redo2 className="size-4" aria-hidden />
+              <Redo2Icon data-icon="inline-start" aria-hidden />
               Redo
             </Button>
-            <p role="status" className="text-xs text-muted-foreground">
-              {busy ? "Working…" : dirty ? "Unsaved changes" : saved ? "Saved" : ""}
-            </p>
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              {busy ? <Spinner role="presentation" aria-hidden /> : null}
+              <p role="status">
+                {busy ? "Working…" : dirty ? "Unsaved changes" : saved ? "Saved" : ""}
+              </p>
+            </div>
           </div>
-          {editor.error ? (
-            <p role="alert" className="text-sm text-destructive">
-              {editor.error}
-            </p>
-          ) : null}
+          {editor.error ? <ErrorNote>{editor.error}</ErrorNote> : null}
           {/* Disabled while a request runs: its result replaces the draft. */}
-          <fieldset disabled={busy} className="grid min-w-0 gap-5">
-            {children}
-            {editor.kind === "project" || projects.length === 0 ? null : (
-              <Field label="Project">
-                {(ids) => (
-                  <select
-                    {...ids}
-                    className={nativeSelect}
-                    value={editor.projectId ?? ""}
-                    onChange={(event) => editor.setProjectId(event.target.value || null)}
-                  >
-                    <option value="">None</option>
-                    {projects.map((project) => (
-                      <option key={project.id} value={project.id}>
-                        {project.title ?? "Cannot be decrypted"}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </Field>
-            )}
+          <fieldset disabled={busy} className="min-w-0">
+            <FieldGroup>
+              {children}
+              {editor.kind === "project" || projects.length === 0 ? null : (
+                <StudioField label="Project">
+                  {(ids) => (
+                    <NativeSelect
+                      {...ids}
+                      className="w-full max-w-sm"
+                      value={editor.projectId ?? ""}
+                      onChange={(event) => editor.setProjectId(event.target.value || null)}
+                    >
+                      <NativeSelectOption value="">None</NativeSelectOption>
+                      {projects.map((project) => (
+                        <NativeSelectOption key={project.id} value={project.id}>
+                          {project.title ?? "Cannot be decrypted"}
+                        </NativeSelectOption>
+                      ))}
+                    </NativeSelect>
+                  )}
+                </StudioField>
+              )}
+            </FieldGroup>
           </fieldset>
         </form>
       </section>
+      {aside ? <aside className="min-w-0 lg:col-start-1">{aside}</aside> : null}
     </div>
   );
 }

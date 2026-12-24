@@ -1,5 +1,5 @@
 import { createFileRoute } from "@/framework/router";
-import { PageClose, PageHero, Section, Surface } from "@/components/site";
+import { PageClose, PageHero, Section } from "@/components/site";
 import { LEGAL_UPDATED, termsSections } from "@/lib/mlai/pages";
 import { extendDescription, pageHead } from "@/lib/seo";
 
@@ -19,7 +19,7 @@ function TermsPage() {
     <>
       <PageHero title="This site orients. It does not host your sessions." lede={lede} />
       <Section>
-        <div className="max-w-3xl space-y-6 text-sm leading-relaxed text-muted-foreground">
+        <div className="flex max-w-[68ch] flex-col gap-5 leading-7">
           <p>
             Machine Learning Advanced Innovations, Inc. (“MLAI”) provides this website as
             orientation for Quesar, ABI, WDBX, Abbey, and related public work. It is not a hosted
@@ -43,16 +43,13 @@ function TermsPage() {
         </div>
       </Section>
       <Section title="Use, accounts, and limits.">
-        <ol className="grid max-w-3xl gap-4">
+        <ol className="flex max-w-3xl flex-col gap-10">
           {termsSections.map((section, index) => (
-            <li key={section.title}>
-              <Surface>
-                <h2 className="text-xl">
-                  <span className="mr-2 font-mono text-sm text-link">{index + 1}.</span>
-                  {section.title}
-                </h2>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{section.body}</p>
-              </Surface>
+            <li key={section.title} className="flex flex-col gap-3">
+              <h2 className="text-xl">
+                {index + 1}. {section.title}
+              </h2>
+              <p className="leading-7">{section.body}</p>
             </li>
           ))}
         </ol>

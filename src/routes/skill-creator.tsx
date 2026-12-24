@@ -1,16 +1,9 @@
 import { useMemo, useState } from "react";
 import { createFileRoute } from "@/framework/router";
 import { CodeBlock } from "@/components/site/lab";
-import {
-  HeroStatus,
-  IntegrityList,
-  PageClose,
-  PageHero,
-  Section,
-  Surface,
-} from "@/components/site";
+import { HeroStatus, TruthList, PageClose, PageHero, Section, Surface } from "@/components/site";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { integrityRules } from "@/lib/mlai/categories/site-copy";
 import { pageHead } from "@/lib/seo";
@@ -59,28 +52,31 @@ ${purpose}
       <Section title="A skill file, in the browser.">
         <div className="grid gap-4 lg:grid-cols-2">
           <Surface>
-            <Label htmlFor="skill-name">Name</Label>
-            <Input
-              id="skill-name"
-              className="mt-1"
-              value={name}
-              onChange={(event) => setName(event.target.value.slice(0, 64))}
-            />
-            <Label htmlFor="skill-purpose" className="mt-4">
-              Purpose
-            </Label>
-            <Textarea
-              id="skill-purpose"
-              className="mt-1 bg-background"
-              value={purpose}
-              onChange={(event) => setPurpose(event.target.value.slice(0, 280))}
-            />
+            <FieldGroup>
+              <Field>
+                <FieldLabel htmlFor="skill-name">Name</FieldLabel>
+                <Input
+                  id="skill-name"
+                  value={name}
+                  onChange={(event) => setName(event.target.value.slice(0, 64))}
+                />
+              </Field>
+              <Field>
+                <FieldLabel htmlFor="skill-purpose">Purpose</FieldLabel>
+                <Textarea
+                  id="skill-purpose"
+                  className="min-h-28"
+                  value={purpose}
+                  onChange={(event) => setPurpose(event.target.value.slice(0, 280))}
+                />
+              </Field>
+            </FieldGroup>
           </Surface>
           <CodeBlock code={skill} label="SKILL.md" />
         </div>
       </Section>
       <Section title="Site integrity rules.">
-        <IntegrityList rules={integrityRules} />
+        <TruthList items={integrityRules} />
       </Section>
       <PageClose
         primary={{ to: "/plugins", label: "Plugins" }}

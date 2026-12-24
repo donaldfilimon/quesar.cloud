@@ -52,13 +52,15 @@ function DocArticle() {
       <Section className="!pt-8">
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[16rem_minmax(0,1fr)] xl:grid-cols-[16rem_minmax(0,1fr)_14rem]">
           <DocSidebar current={doc.slug} />
-          <div>
+          <div className="min-w-0">
             <MathArticleBody sections={doc.body}>
-              <SourceChips sources={doc.sources} />
-              <p className="mt-4 text-xs text-muted-foreground">
-                Checked against these sources on{" "}
-                <time dateTime={doc.reviewedAt}>{doc.reviewedAt}</time>.
-              </p>
+              <div className="flex flex-col gap-4">
+                <SourceChips sources={doc.sources} />
+                <p className="text-muted-foreground">
+                  Checked against these sources on{" "}
+                  <time dateTime={doc.reviewedAt}>{doc.reviewedAt}</time>.
+                </p>
+              </div>
             </MathArticleBody>
             <DocReference slug={doc.slug} />
             <Pager

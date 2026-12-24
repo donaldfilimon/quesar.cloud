@@ -4,21 +4,14 @@ import { PersonaRouter } from "@/components/apps/persona-router";
 import { CosineSimDemo } from "@/components/demos/cosine-sim-demo";
 import { ShardingLatencyDemo } from "@/components/demos/sharding-latency-demo";
 import { BlockMath } from "@/components/math/math";
-import {
-  ChipRow,
-  NamedGrid,
-  PageClose,
-  PageHero,
-  Section,
-  Surface,
-  TruthList,
-} from "@/components/site";
+import { ChipRow, NamedGrid, PageClose, PageHero, Section } from "@/components/site";
 import { AbbeyBetaButton } from "@/components/site/abbey-beta";
-import { NextUp } from "@/components/site/lab";
+import { NextUp, StepList } from "@/components/site/lab";
 import { productJourneys } from "@/lib/mlai/categories/product-journeys";
 import { products as productPages } from "@/lib/mlai/categories/products";
 import { research } from "@/lib/mlai/categories/research";
 import { jsonLdScript, softwareApplicationLd } from "@/lib/mlai/structured-data";
+import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/products/$slug")({
@@ -83,22 +76,17 @@ function ProductPage(): ReactNode {
       {product.sections.map((section) => (
         <Section key={section.title} title={section.title} lede={section.sub}>
           {section.paragraphs.map((p) => (
-            <p
-              key={p.slice(0, 40)}
-              className="mt-3 max-w-3xl text-sm leading-relaxed text-muted-foreground sm:text-base"
-            >
+            <p key={p.slice(0, 40)} className="mb-4 max-w-[68ch] leading-7">
               {p}
             </p>
           ))}
           {section.equations?.length ? (
             <div className="mt-6 grid gap-4 md:grid-cols-2">
               {section.equations.map((eq) => (
-                <Surface key={eq.tex} className="h-full text-foreground">
-                  <div className="overflow-x-auto">
-                    <BlockMath tex={eq.tex} />
-                  </div>
-                  <p className="mt-3 text-xs leading-relaxed text-muted-foreground">{eq.note}</p>
-                </Surface>
+                <figure key={eq.tex} className="flex min-w-0 flex-col gap-3">
+                  <BlockMath tex={eq.tex} />
+                  <figcaption className="text-muted-foreground">{eq.note}</figcaption>
+                </figure>
               ))}
             </div>
           ) : null}
@@ -111,36 +99,29 @@ function ProductPage(): ReactNode {
             </div>
           ) : null}
           {section.pillars ? (
-            <div
-              className={
-                section.pillars.length === 4
-                  ? "mt-6 grid gap-4 sm:grid-cols-2"
-                  : "mt-6 grid gap-4 md:grid-cols-3"
-              }
+            <ul
+              className={cn(
+                "mt-6 grid gap-x-10 gap-y-8",
+                section.pillars.length === 4 ? "sm:grid-cols-2" : "md:grid-cols-3",
+              )}
             >
               {section.pillars.map((pillar) => (
-                <Surface key={pillar.title} className="flex h-full flex-col">
-                  <h3 className="text-xl">{pillar.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {pillar.description}
-                  </p>
+                <li key={pillar.title} className="flex min-w-0 flex-col gap-2 border-t pt-4">
+                  <h3 className="text-lg">{pillar.title}</h3>
+                  <p className="text-muted-foreground">{pillar.description}</p>
                   {pillar.eq ? (
-                    <div className="mt-auto overflow-x-auto pt-4 text-foreground">
+                    <div className="mt-auto pt-3">
                       <BlockMath tex={pillar.eq} />
                     </div>
                   ) : null}
-                </Surface>
+                </li>
               ))}
-            </div>
+            </ul>
           ) : null}
           {section.steps ? (
             <div className="mt-6">
-              <TruthList
-                items={section.steps.map((step) => ({
-                  n: step.n,
-                  title: step.title,
-                  body: step.description,
-                }))}
+              <StepList
+                steps={section.steps.map((step) => ({ title: step.title, body: step.description }))}
               />
             </div>
           ) : null}

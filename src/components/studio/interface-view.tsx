@@ -1,5 +1,8 @@
+import { InfoIcon, TriangleAlertIcon } from "lucide-react";
 import { when } from "@/components/console/format";
-import { buttonVariants } from "@/components/ui/button";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Link } from "@/framework/router";
 import type { InterfaceData } from "@/lib/studio";
 import { ACTIONS, FEED_SOURCES, METRIC_SOURCES } from "@/lib/studio/registry";
@@ -21,24 +24,28 @@ function Node({ node, data }: { node: InterfaceNode; data: InterfaceData | null 
         />
       );
     case "heading":
-      return <h4 className="text-lg text-foreground">{node.text}</h4>;
+      return <h4 className="font-heading text-base font-medium">{node.text}</h4>;
     case "text":
-      return <p className="whitespace-pre-wrap text-sm text-muted-foreground">{node.text}</p>;
-    case "callout":
       return (
-        <p
-          className={cn(
-            "rounded-md border-l-4 bg-muted px-4 py-3 text-sm text-foreground",
-            node.tone === "warning" ? "border-warning" : "border-primary",
-          )}
-        >
-          {node.tone === "warning" ? <strong>Warning: </strong> : null}
+        <p className="max-w-[75ch] text-sm whitespace-pre-wrap text-muted-foreground">
           {node.text}
         </p>
       );
+    case "callout": {
+      const warning = node.tone === "warning";
+      return (
+        <Alert role="note">
+          {warning ? <TriangleAlertIcon className="text-warning!" /> : <InfoIcon />}
+          <AlertDescription className="text-foreground">
+            {warning ? <strong className="font-medium">Warning: </strong> : null}
+            {node.text}
+          </AlertDescription>
+        </Alert>
+      );
+    }
     case "list":
       return (
-        <ul className="grid list-disc gap-1 pl-5 text-sm text-muted-foreground">
+        <ul className="flex list-disc flex-col gap-1 pl-5 text-sm text-muted-foreground">
           {node.items.map((item, index) => (
             <li key={index}>{item}</li>
           ))}
@@ -46,11 +53,13 @@ function Node({ node, data }: { node: InterfaceNode; data: InterfaceData | null 
       );
     case "metric":
       return (
-        <div className="rounded-lg bg-muted p-4">
-          <p className="text-xs text-muted-foreground">{METRIC_SOURCES[node.source]}</p>
+        <div className="flex flex-col gap-1 rounded-lg border p-4">
+          <p className="text-sm text-muted-foreground">{METRIC_SOURCES[node.source]}</p>
           <p
             className={
-              data ? "mt-1 text-2xl text-foreground" : "mt-1 text-sm text-muted-foreground"
+              data
+                ? "font-heading text-2xl font-medium tabular-nums"
+                : "text-sm text-muted-foreground"
             }
           >
             {data ? (data.metrics[node.source] ?? "Unavailable") : PENDING}
@@ -60,19 +69,19 @@ function Node({ node, data }: { node: InterfaceNode; data: InterfaceData | null 
     case "feed": {
       const rows = data?.feeds[node.source];
       return (
-        <div className="rounded-lg bg-muted p-4">
-          <p className="text-xs text-muted-foreground">{FEED_SOURCES[node.source]}</p>
+        <div className="flex flex-col gap-3 rounded-lg border p-4">
+          <p className="text-sm font-medium">{FEED_SOURCES[node.source]}</p>
           {rows && rows.length > 0 ? (
-            <ul className="mt-2 grid gap-2">
+            <ul className="flex flex-col gap-3">
               {rows.slice(0, node.limit).map((row) => (
-                <li key={row.id} className="text-sm text-foreground">
+                <li key={row.id} className="text-sm break-words">
                   {row.label}
-                  <span className="block text-xs text-muted-foreground">{when(row.at)}</span>
+                  <span className="block text-muted-foreground">{when(row.at)}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className="mt-1 text-sm text-muted-foreground">
+            <p className="text-sm text-muted-foreground">
               {!data ? PENDING : rows ? "Nothing yet." : "Unavailable"}
             </p>
           )}
@@ -82,11 +91,9 @@ function Node({ node, data }: { node: InterfaceNode; data: InterfaceData | null 
     case "action": {
       const { label, to } = ACTIONS[node.action];
       return (
-        <div>
-          <Link to={to} className={buttonVariants({ variant: "outline", size: "sm" })}>
-            {label}
-          </Link>
-        </div>
+        <Button asChild variant="outline" size="sm" className="justify-self-start">
+          <Link to={to}>{label}</Link>
+        </Button>
       );
     }
   }
@@ -119,9 +126,15 @@ export function InterfaceView({
   data: InterfaceData | null;
 }) {
   return (
-    <article className="rounded-xl bg-card p-5 ring-1 ring-border sm:p-6">
-      <h3 className="mb-5 text-xl text-foreground">{document.title}</h3>
-      <Nodes nodes={document.root} data={data} className="grid gap-4" />
-    </article>
+    <Card role="article">
+      <CardHeader>
+        <CardTitle>
+          <h3>{document.title}</h3>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        <Nodes nodes={document.root} data={data} className="grid gap-4" />
+      </CardContent>
+    </Card>
   );
 }

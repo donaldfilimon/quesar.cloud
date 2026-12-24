@@ -1,7 +1,11 @@
 import { useState } from "react";
-import { Play, ArrowDownToLine } from "lucide-react";
+import { CircleAlertIcon, DownloadIcon, FileTextIcon, PlayIcon } from "lucide-react";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Toggle } from "@/components/ui/toggle";
 import { trailerEditions, type TrailerEdition } from "@/lib/trailer-editions";
-import "./trailer-editions.css";
+import { cn } from "@/lib/utils";
 
 const defaultFilm =
   trailerEditions.find((film) => film.id === "quesar-architecture-60") ?? trailerEditions[0];
@@ -13,7 +17,7 @@ function FilmPlayer({ film }: { film: TrailerEdition }) {
   const [opened, setOpened] = useState(false);
   const [failed, setFailed] = useState(false);
   return (
-    <div className="edition-screen">
+    <>
       {opened && !failed ? (
         <video
           controls
@@ -21,6 +25,7 @@ function FilmPlayer({ film }: { film: TrailerEdition }) {
           preload="none"
           poster={film.poster}
           aria-label={film.title}
+          className="aspect-video w-full bg-black"
           onError={() => setFailed(true)}
         >
           <source src={film.video} type="video/mp4" />
@@ -35,38 +40,58 @@ function FilmPlayer({ film }: { film: TrailerEdition }) {
       ) : (
         <button
           type="button"
-          className="edition-play"
+          className="group relative block w-full bg-black focus-visible:-outline-offset-4"
           aria-label={`${failed ? "Retry" : "Open"} player for ${film.title}`}
           onClick={() => {
             setFailed(false);
             setOpened(true);
           }}
         >
-          <img src={film.poster} width={1920} height={1080} alt="" decoding="async" />
-          <span className="edition-play-label">
-            <Play size={22} aria-hidden="true" /> {failed ? "Retry player" : "Open player"}
+          <img
+            src={film.poster}
+            width={1920}
+            height={1080}
+            alt=""
+            decoding="async"
+            className="aspect-video w-full object-cover"
+          />
+          <span className="absolute bottom-4 left-4 inline-flex h-11 items-center gap-2 rounded-lg bg-black/75 px-4 font-medium text-white transition-colors group-hover:bg-black">
+            <PlayIcon className="size-4" aria-hidden="true" />{" "}
+            {failed ? "Retry player" : "Open player"}
           </span>
         </button>
       )}
-      {failed && (
-        <p className="edition-error" role="alert">
-          The film could not load. Retry playback or use the transcript and download links.
-        </p>
-      )}
-      {opened && (
-        <div className="edition-resources">
-          <a href={film.captions} download>
-            Download captions
-          </a>
-          <a href={film.transcript} target="_blank" rel="noreferrer">
-            Read transcript
-          </a>
-          <a href={film.video} download>
-            <ArrowDownToLine size={16} aria-hidden="true" /> Download MP4
-          </a>
+      {failed ? (
+        <Alert variant="destructive" className="mx-4 w-auto">
+          <CircleAlertIcon />
+          <AlertDescription>
+            The film could not load. Retry playback or use the transcript and download links.
+          </AlertDescription>
+        </Alert>
+      ) : null}
+      {opened ? (
+        <div className="flex flex-wrap gap-2 px-4">
+          <Button asChild variant="outline" size="sm">
+            <a href={film.video} download>
+              <DownloadIcon data-icon="inline-start" />
+              Download MP4
+            </a>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <a href={film.captions} download>
+              <DownloadIcon data-icon="inline-start" />
+              Download captions
+            </a>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <a href={film.transcript} target="_blank" rel="noreferrer">
+              <FileTextIcon data-icon="inline-start" />
+              Read transcript
+            </a>
+          </Button>
         </div>
-      )}
-    </div>
+      ) : null}
+    </>
   );
 }
 
@@ -77,23 +102,24 @@ export function TrailerEditions() {
   const selected = visible.find((film) => film.id === selectedId) ?? visible[0];
   if (!selected) return null;
   return (
-    <div id="editions" className="edition-gallery scroll-mt-28">
-      <div className="edition-intro">
-        <p className="eyebrow">The film library</p>
-        <h2>One ecosystem. {trailerEditions.length} perspectives.</h2>
-        <p>
+    <div id="editions" className="flex scroll-mt-20 flex-col gap-8">
+      <div className="flex max-w-3xl flex-col gap-4">
+        <h2 className="text-2xl sm:text-3xl">
+          One ecosystem. {trailerEditions.length} perspectives.
+        </h2>
+        <p className="text-lg text-muted-foreground">
           Four running times. Neural editions feature browser neural performances. Native30 Quesar
           editions pair native 30 fps motion with macOS Samantha narration. These films describe
           vision and roadmap; current capabilities are documented on the product pages.
         </p>
       </div>
-      <div role="group" aria-label="Filter films by duration" className="edition-filters">
+      <div role="group" aria-label="Filter films by duration" className="flex flex-wrap gap-1.5">
         {[null, ...durations].map((duration) => (
-          <button
+          <Toggle
             key={duration ?? "all"}
-            type="button"
-            aria-pressed={seconds === duration}
-            onClick={() => {
+            variant="outline"
+            pressed={seconds === duration}
+            onPressedChange={() => {
               setSeconds(duration);
               if (duration !== null && selected.seconds !== duration) {
                 setSelectedId(trailerEditions.find((film) => film.seconds === duration)?.id ?? "");
@@ -103,40 +129,48 @@ export function TrailerEditions() {
             {duration === null
               ? `All ${trailerEditions.length} films`
               : `${duration / 60} min · ${trailerEditions.filter((film) => film.seconds === duration).length}`}
-          </button>
+          </Toggle>
         ))}
       </div>
-      <div className="edition-layout">
-        <div className="edition-feature" aria-live="polite">
-          <div className="edition-feature-topline">
-            <span>
-              {selected.brand} / {selected.style} / {editionLabel(selected)}
-            </span>
-            <span>{selected.seconds / 60} min · 1080p</span>
-          </div>
+      <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+        <Card aria-live="polite" className="pt-0">
           <FilmPlayer key={selected.id} film={selected} />
-          <div className="edition-feature-copy">
-            <h3>{selected.title}</h3>
+          <CardHeader>
+            <CardTitle>
+              <h3 className="text-xl">{selected.title}</h3>
+            </CardTitle>
+            <CardDescription>
+              {selected.brand} / {selected.style} / {editionLabel(selected)} ·{" "}
+              {selected.seconds / 60} min · 1080p
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-col gap-3 text-base">
             <p>{selected.description}</p>
-            <p className="edition-access-note">
+            <p className="text-sm text-muted-foreground">
               English captions and transcript available when you open the player. Playback begins
               only when you press play.
             </p>
-          </div>
-        </div>
-        <div className="edition-index">
-          <h3>
-            Choose a film <span>{visible.length} shown</span>
+          </CardContent>
+        </Card>
+        <div className="flex min-w-0 flex-col gap-3">
+          <h3 className="flex items-baseline justify-between gap-3 text-lg">
+            Choose a film{" "}
+            <span className="text-sm font-normal tracking-normal text-muted-foreground">
+              {visible.length} shown
+            </span>
           </h3>
-          <ul>
-            {visible.map((film, index) => (
+          <ul className="flex max-h-[36rem] flex-col gap-1 overflow-y-auto p-0.5">
+            {visible.map((film) => (
               <li key={film.id}>
                 <button
                   type="button"
                   aria-pressed={selected.id === film.id}
                   onClick={() => setSelectedId(film.id)}
+                  className={cn(
+                    "flex w-full items-center gap-3 rounded-lg p-2 text-left text-sm transition-colors focus-visible:-outline-offset-2",
+                    selected.id === film.id ? "bg-muted" : "hover:bg-muted/60",
+                  )}
                 >
-                  <span className="edition-index-number">{String(index + 1).padStart(2, "0")}</span>
                   <img
                     src={film.poster}
                     width={160}
@@ -144,14 +178,14 @@ export function TrailerEditions() {
                     alt=""
                     loading="lazy"
                     decoding="async"
+                    className="aspect-video w-20 shrink-0 rounded-md bg-black object-cover"
                   />
-                  <span className="edition-index-copy">
+                  <span className="flex min-w-0 flex-1 flex-col [&>small]:text-xs [&>small]:text-muted-foreground [&>strong]:font-medium">
                     <strong>{film.title}</strong>
                     <small>
                       {film.brand} / {film.style} / {editionLabel(film)}
                     </small>
                   </span>
-                  <span className="edition-index-duration">{film.seconds / 60}m</span>
                 </button>
               </li>
             ))}

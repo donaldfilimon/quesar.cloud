@@ -35,7 +35,7 @@ function PosePage() {
           fallback={
             <div
               role="status"
-              className="flex aspect-[4/3] items-center justify-center rounded-3xl border border-border bg-card text-xs text-muted-foreground lg:aspect-[8/3]"
+              className="flex aspect-[4/3] items-center justify-center rounded-xl border bg-muted text-muted-foreground lg:aspect-[8/3]"
             >
               Loading
             </div>

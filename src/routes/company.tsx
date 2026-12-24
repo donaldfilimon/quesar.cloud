@@ -1,10 +1,16 @@
 import { clientExperience } from "@/lib/mlai/categories/client-experience";
 import { createFileRoute } from "@/framework/router";
-import { FaqList, IntegrityList, PageClose, PageHero, Section, Surface } from "@/components/site";
+import {
+  CopyGrid,
+  FaqList,
+  HeroAvailability,
+  PageClose,
+  PageHero,
+  Section,
+} from "@/components/site";
 import { StatusBadge } from "@/components/site/status-badge";
-import { ProvLegend } from "@/components/site/prov-tag";
-import { ProvTag } from "@/components/site/prov-tag";
-import { faqs } from "@/lib/mlai/categories/site-copy";
+import { ProvLegend, ProvTag } from "@/components/site/prov-tag";
+import { faqs, integrityRules } from "@/lib/mlai/categories/site-copy";
 import { investor } from "@/lib/mlai/categories/investor";
 import { site, type StatusKind } from "@/lib/site-identity";
 import { statusCopy } from "@/lib/status-copy";
@@ -25,38 +31,29 @@ function CompanyPage() {
       <PageHero
         title={clientExperience.landingIntros.company.title}
         lede={clientExperience.landingIntros.company.lede}
-      />
-      <Section>
-        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
+      >
+        <HeroAvailability source={clientExperience.landingIntros.company.sources[0]}>
           {clientExperience.landingIntros.company.availability}
-        </p>
-        <a
-          href={clientExperience.landingIntros.company.sources[0]}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-4 inline-block text-sm text-link underline underline-offset-4"
-        >
-          Inspect the source behind this page
-        </a>
-      </Section>
+        </HeroAvailability>
+      </PageHero>
 
       <Section title="Who develops this.">
-        <div className="grid gap-4 md:grid-cols-2">
-          <Surface>
+        <div className="grid gap-x-10 gap-y-8 md:grid-cols-2">
+          <div className="flex flex-col gap-2 border-t pt-4">
             <h3 className="text-xl">MLAI</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            <p className="text-muted-foreground">
               MLAI is the company brand used on this site. Its public pages provide orientation and
               source references.
             </p>
-          </Surface>
-          <Surface>
+          </div>
+          <div className="flex flex-col gap-2 border-t pt-4">
             <h3 className="text-xl">Donald Filimon</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            <p className="text-muted-foreground">
               Founder and systems architect. Public work spans Rust, Swift, and TypeScript — ABI,
               WDBX, Abbey, Gama, and the company site. Motto used in internal docs: care first,
               clarity always, competence throughout.
             </p>
-            <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
+            <ul className="flex flex-col gap-2 pt-2">
               {investor.founder.map((row) => (
                 <li key={row.k} className="flex flex-wrap items-center gap-2">
                   <span>{row.k}</span>
@@ -64,40 +61,42 @@ function CompanyPage() {
                 </li>
               ))}
             </ul>
-          </Surface>
+          </div>
         </div>
       </Section>
 
       <Section title="Why three, not one.">
-        <p className="max-w-3xl text-2xl font-medium tracking-tight">{site.origin}</p>
+        <p className="max-w-3xl text-2xl font-medium tracking-tight text-balance">{site.origin}</p>
       </Section>
 
       <Section
         title="Rules that cost more to break than any asset."
         lede="These are the site's integrity rules. Licensing statements refer to the named repository licenses; figures require a source and provenance tag."
       >
-        <IntegrityList />
+        <CopyGrid items={integrityRules} />
       </Section>
 
       <Section
         title="Labels are not interchangeable."
         lede="Current, Partial, Experimental, In development, Planned, and Research mean different things across this site. Planned functionality is never presented as shipping. Figures carry a separate provenance tag."
       >
-        <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <dl className="grid gap-x-10 gap-y-6 sm:grid-cols-2 lg:grid-cols-3">
           {(Object.keys(statusCopy) as StatusKind[]).map((key) => (
-            <li key={key} className="surface p-5">
-              <StatusBadge status={key} />
-              <p className="mt-2 text-sm text-muted-foreground">{statusCopy[key].meaning}</p>
-            </li>
+            <div key={key} className="flex flex-col items-start gap-2 border-t pt-4">
+              <dt>
+                <StatusBadge status={key} />
+              </dt>
+              <dd className="text-muted-foreground">{statusCopy[key].meaning}</dd>
+            </div>
           ))}
-        </ul>
+        </dl>
         <ProvLegend className="mt-8" />
       </Section>
       <Section title="Short answers. No borrowed benchmarks.">
         <FaqList items={faqs} />
       </Section>
       <Section title="Choose the right contact path.">
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+        <p className="max-w-[68ch] leading-7">
           Discuss a project through the contact form. The public static site requests an email draft
           in your email app; a configured server accepts and stores inquiries. Setup questions and
           patches belong with the source for the relevant product.

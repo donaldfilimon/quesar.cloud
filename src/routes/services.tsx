@@ -1,8 +1,15 @@
 import { Badge } from "@/components/ui/badge";
 import { clientExperience } from "@/lib/mlai/categories/client-experience";
 import { createFileRoute, Link } from "@/framework/router";
-import { PageClose, PageHero, Section, Surface } from "@/components/site";
-import { Callout, StepList } from "@/components/site/lab";
+import {
+  BulletList,
+  HeroAvailability,
+  PageClose,
+  PageHero,
+  Section,
+  TruthList,
+} from "@/components/site";
+import { StepList } from "@/components/site/lab";
 import { Button } from "@/components/ui/button";
 import { EngineeringEngagements } from "@/components/site/engineering-engagements";
 import { engagement, refusals, services } from "@/lib/mlai/categories/services";
@@ -23,48 +30,36 @@ function ServicesPage() {
       <PageHero
         title={clientExperience.landingIntros.services.title}
         lede={clientExperience.landingIntros.services.lede}
-      />
-      <Section>
-        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
+      >
+        <HeroAvailability source={clientExperience.landingIntros.services.sources[0]}>
           {clientExperience.landingIntros.services.availability}
-        </p>
-        <a
-          href={clientExperience.landingIntros.services.sources[0]}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-4 inline-block text-sm text-link underline underline-offset-4"
-        >
-          Inspect the source behind this page
-        </a>
-      </Section>
+        </HeroAvailability>
+      </PageHero>
 
       <Section>
         <EngineeringEngagements />
       </Section>
 
       <Section title="Nine proposed engagement scopes.">
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="divide-y border-y">
           {services.map((service) => (
-            <Surface key={service.title} className="flex h-full flex-col">
+            <li
+              key={service.title}
+              className="grid gap-x-10 gap-y-4 py-8 lg:grid-cols-[2fr_3fr_auto] lg:items-start"
+            >
               <h3 className="text-xl">{service.title}</h3>
-              <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">
-                {service.description}
-              </p>
-              <ul className="mt-4 list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
-                {service.outcomes.map((outcome) => (
-                  <li key={outcome}>{outcome}</li>
-                ))}
-              </ul>
-              <Link
-                to="/contact"
-                search={{ service: service.title }}
-                className="mt-5 inline-flex items-center gap-2 border-t border-border pt-4 text-sm text-link no-underline hover:underline"
-              >
-                Discuss this service <span aria-hidden="true">→</span>
-              </Link>
-            </Surface>
+              <div className="flex flex-col gap-4">
+                <p>{service.description}</p>
+                <BulletList items={service.outcomes} columns="text-muted-foreground" />
+              </div>
+              <Button asChild variant="outline" className="justify-self-start">
+                <Link to="/contact" search={{ service: service.title }}>
+                  Discuss this service
+                </Link>
+              </Button>
+            </li>
           ))}
-        </div>
+        </ul>
       </Section>
 
       <Section
@@ -76,24 +71,13 @@ function ServicesPage() {
       </Section>
 
       <Section title="What we say no to.">
-        <div className="grid gap-4 md:grid-cols-2">
-          {refusals.map((refusal) => (
-            <Callout key={refusal.label} label={refusal.label}>
-              {refusal.body}
-            </Callout>
-          ))}
-        </div>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <Button asChild>
-            <Link to="/contact">Discuss your project</Link>
-          </Button>
-          <Button asChild variant="outline">
-            <Link to="/architecture">Read the architecture</Link>
-          </Button>
-        </div>
+        <TruthList
+          items={refusals.map((refusal) => ({ title: refusal.label, body: refusal.body }))}
+        />
       </Section>
       <PageClose
         primary={{ to: "/contact", label: "Discuss your project" }}
+        secondary={[{ to: "/architecture", label: "Read the architecture" }]}
         next={[
           {
             to: "/developers",

@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@/framework/router";
-import { ArrowRight, Users } from "lucide-react";
-import { PageClose, PageHero, RouteFrame, Section, Surface } from "@/components/site";
+import { Button } from "@/components/ui/button";
+import { PageClose, PageHero, RouteFrame, Section } from "@/components/site";
 import { ProfilePhoto } from "@/components/site/profile-photo";
 import { team } from "@/lib/mlai/categories/team";
 import { teamIntro } from "@/lib/mlai/pages";
@@ -37,73 +37,43 @@ function TeamPage() {
     <RouteFrame>
       <PageHero title={teamIntro.title} lede={teamIntro.lede} />
       <Section>
-        <ul className="stagger-in grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+        <ul className="flex flex-col gap-16">
           {team.map((person) => (
-            <li key={person.name}>
-              <Surface className="flex h-full flex-col">
+            <li
+              key={person.name}
+              className="grid gap-x-12 gap-y-6 md:grid-cols-[18rem_minmax(0,1fr)] md:items-center"
+            >
+              <ProfilePhoto
+                name={person.name}
+                image={person.image}
+                className="aspect-[4/5] w-full max-w-72"
+              />
+              <div className="flex flex-col items-start gap-4">
+                <div className="flex flex-col gap-1">
+                  <h2 className="text-3xl">{person.name}</h2>
+                  <p className="text-lg text-muted-foreground">{person.role}</p>
+                </div>
+                <p className="max-w-[62ch] leading-7">{person.bio}</p>
                 {person.slug ? (
-                  <Link
-                    to="/team/$slug"
-                    params={{ slug: person.slug }}
-                    aria-label={`Read ${person.name}'s profile`}
-                  >
-                    <ProfilePhoto
-                      name={person.name}
-                      image={person.image}
-                      className="mb-5 aspect-[3/4]"
-                    />
-                  </Link>
-                ) : (
-                  <ProfilePhoto
-                    name={person.name}
-                    image={person.image}
-                    className="mb-5 aspect-[3/4]"
-                  />
-                )}
-                <h2 className="text-xl">
-                  {person.slug ? (
+                  <Button asChild variant="outline">
                     <Link
                       to="/team/$slug"
                       params={{ slug: person.slug }}
-                      className="text-foreground no-underline hover:underline"
+                      aria-label={`Read ${person.name}'s profile`}
                     >
-                      {person.name}
+                      Read profile
                     </Link>
-                  ) : (
-                    person.name
-                  )}
-                </h2>
-                <p className="mt-1 text-xs text-link">{person.role}</p>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{person.bio}</p>
-                {person.slug ? (
-                  <Link
-                    to="/team/$slug"
-                    params={{ slug: person.slug }}
-                    className="group mt-auto inline-flex items-center gap-2 pt-4 text-xs text-foreground no-underline hover:text-link"
-                  >
-                    Read profile
-                    <ArrowRight
-                      className="size-3 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
-                      aria-hidden="true"
-                    />
-                  </Link>
+                  </Button>
                 ) : null}
-              </Surface>
+              </div>
             </li>
           ))}
-          <li>
-            <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-border p-10 text-center">
-              <span className="flex size-14 items-center justify-center rounded-full bg-card ring-1 ring-border">
-                <Users className="size-6 text-link" aria-hidden="true" />
-              </span>
-              <h2 className="mt-5 text-xl">{teamIntro.join.title}</h2>
-              <p className="mt-2 text-sm text-muted-foreground">{teamIntro.join.body}</p>
-              <a href={teamIntro.join.href} className="mt-5 text-xs text-link">
-                {teamIntro.join.label}
-              </a>
-            </div>
-          </li>
         </ul>
+      </Section>
+      <Section title={teamIntro.join.title} lede={teamIntro.join.body}>
+        <Button asChild variant="outline">
+          <a href={teamIntro.join.href}>{teamIntro.join.label}</a>
+        </Button>
       </Section>
       <PageClose
         primary={{ to: "/company", label: "Company" }}

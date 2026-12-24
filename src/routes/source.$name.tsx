@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@/framework/router";
 import { CellMachine } from "@/components/apps/cell-machine";
-import { PageClose, PageHero, Section, Surface } from "@/components/site";
+import { PageClose, PageHero, Section, TruthList } from "@/components/site";
+import { Button } from "@/components/ui/button";
 import { StatusBadge } from "@/components/site/status-badge";
 import { pathForRepo, repoDocs, repoPaths } from "@/lib/catalog";
 import { useGithubData } from "@/lib/use-github-data";
@@ -40,10 +41,13 @@ function SourceRepoPage() {
   if (canonical !== `/source/${encodeURIComponent(decoded)}` && repoPaths[decoded]) {
     return (
       <Section>
-        <p className="text-sm text-muted-foreground">This repository has a product page.</p>
-        <Link to={canonical as never} className="mt-4 inline-flex text-link">
-          Open {decoded}
-        </Link>
+        <div className="flex flex-col items-start gap-4">
+          <h1 className="text-3xl">{decoded}</h1>
+          <p className="text-muted-foreground">This repository has a product page.</p>
+          <Button asChild>
+            <Link to={canonical as never}>Open {decoded}</Link>
+          </Button>
+        </div>
       </Section>
     );
   }
@@ -58,27 +62,22 @@ function SourceRepoPage() {
           "Public repository. Described here so the catalog is complete without sending you away."
         }
       >
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-6 flex flex-wrap items-center gap-3">
           {doc ? <StatusBadge status={doc.status} /> : <StatusBadge status="research" />}
-          <span className="font-mono text-sm text-muted-foreground">
+          <span className="text-muted-foreground">
             {live?.language ?? doc?.language ?? "public"}
           </span>
         </div>
       </PageHero>
       <Section>
-        {doc?.sections.map((section) => (
-          <Surface key={section.title} className="mb-4">
-            <h3 className="text-xl">{section.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{section.body}</p>
-          </Surface>
-        ))}
+        {doc ? <TruthList heading="h2" items={doc.sections} /> : null}
         {decoded === "cell-machine" ? (
           <div className="mt-8">
             <CellMachine />
           </div>
         ) : null}
         {live ? (
-          <p className="mt-6 font-mono text-xs text-muted-foreground">
+          <p className="mt-6 text-muted-foreground">
             {live.stars} stars · updated {live.updated.slice(0, 10)}
           </p>
         ) : null}

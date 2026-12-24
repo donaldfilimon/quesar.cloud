@@ -1,5 +1,4 @@
 import { Link } from "@/framework/router";
-import { ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   homeBoundaries,
@@ -7,15 +6,14 @@ import {
   homeProductBoundary,
   homeRequestPath,
 } from "@/lib/mlai/pages";
-import { AppLink } from "./app-link";
-import { Section, Surface } from "./section";
+import { CopyGrid, LinkItem } from "./catalog";
+import { Section } from "./section";
 import { StatusBadge } from "./status-badge";
 
 /**
- * Home sections ported from mlai `src/views/Home.tsx` (control plane, request
- * path, product boundary and docs doors). The copy
- * is rewritten to what quesar implements; steps still being built carry an
- * "In development" badge rather than reading as shipping.
+ * Platform sections: control plane, request path, product boundary and docs
+ * doors. The copy says what quesar implements; steps still being built carry
+ * an "In development" badge rather than reading as shipping.
  */
 
 export function HomeControlPlane() {
@@ -23,59 +21,39 @@ export function HomeControlPlane() {
     <>
       <Section
         id="control-plane"
-        className="scroll-mt-32"
         title="Configured console Chat: three boundaries."
         lede="The server-side console Chat path checks identity, provider configuration, and audit storage within one request. Broader runtime control-plane work has separate status and acceptance requirements."
       >
-        <div className="grid gap-4 lg:grid-cols-3">
-          {homeBoundaries.map((item) => (
-            <Surface key={item.title} className="h-full">
-              <StatusBadge status={item.status} />
-              <h3 className="mt-3 text-xl">{item.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
-            </Surface>
-          ))}
-        </div>
+        <CopyGrid items={homeBoundaries} columns="lg:grid-cols-3" />
       </Section>
-      <section
+      <Section
         id="request-path"
-        aria-labelledby="request-path-heading"
-        className="scroll-mt-32 border-y border-border"
+        title="Five checks for console Chat."
+        lede="In the configured server console Chat path, authenticate, consent, generate, encrypt, and store the audit before returning the reply. These checks are implemented in source. The static preview has no server chat, and live deployment acceptance requires separate evidence."
       >
-        <div className="mx-auto grid max-w-6xl gap-10 px-4 py-20 sm:px-6 sm:py-28 lg:grid-cols-[minmax(0,0.72fr)_minmax(0,1.28fr)] lg:items-start">
-          <div className="min-w-0 lg:sticky lg:top-32">
-            <p className="eyebrow">One request</p>
-            <h2 id="request-path-heading" className="section-title mt-4">
-              Five checks for console Chat.
-            </h2>
-            <p className="mt-5 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
-              In the configured server console Chat path, authenticate, consent, generate, encrypt,
-              and store the audit before returning the reply. These checks are implemented in
-              source. The static preview has no server chat, and live deployment acceptance requires
-              separate evidence.
-            </p>
-            <Button asChild variant="outline" className="mt-7">
-              <Link to="/security">
-                Inspect the security model <ArrowRight className="size-4" aria-hidden="true" />
-              </Link>
-            </Button>
-          </div>
-          <ol className="grid min-w-0 gap-3">
-            {homeRequestPath.map((step) => (
-              <li key={step.n} className="surface grid gap-3 p-5 sm:grid-cols-[3rem_minmax(0,1fr)]">
-                <span className="font-mono text-sm text-link">{step.n}</span>
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-xl">{step.title}</h3>
-                    <StatusBadge status={step.status} />
-                  </div>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{step.body}</p>
-                </div>
-              </li>
-            ))}
-          </ol>
-        </div>
-      </section>
+        <ol className="divide-y border-y">
+          {homeRequestPath.map((step, index) => (
+            <li
+              key={step.n}
+              className="grid grid-cols-[2rem_1fr] gap-x-4 gap-y-2 py-6 md:grid-cols-[2rem_2fr_3fr]"
+            >
+              <span className="flex size-8 items-center justify-center rounded-full bg-muted text-sm font-medium tabular-nums">
+                {index + 1}
+              </span>
+              <div className="flex flex-col items-start gap-2 pt-0.5">
+                <h3 className="text-lg">{step.title}</h3>
+                <StatusBadge status={step.status} />
+              </div>
+              <p className="col-start-2 max-w-2xl text-muted-foreground md:col-start-3">
+                {step.body}
+              </p>
+            </li>
+          ))}
+        </ol>
+        <Button asChild variant="outline" className="mt-8">
+          <Link to="/security">Inspect the security model</Link>
+        </Button>
+      </Section>
     </>
   );
 }
@@ -87,29 +65,15 @@ export function HomeProductBoundary() {
       title="An experimental local builder."
       lede="The Quasar browser client pairs with an operator-owned service that scaffolds Next.js projects and uses a configured provider for generation. Live provider generation remains unverified. ABI, WDBX, and Abbey have separate source and integration boundaries."
     >
-      <div className="grid gap-4 md:grid-cols-2">
-        {homeProductBoundary.map((item) => (
-          <Surface key={item.title}>
-            <h3 className="text-xl">{item.title}</h3>
-            <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{item.body}</p>
-          </Surface>
+      <CopyGrid items={homeProductBoundary} />
+      <h3 className="mt-14 text-xl">Start with the trust boundary.</h3>
+      <ul className="mt-5 grid gap-3 lg:grid-cols-3">
+        {homeDocsDoors.map((door) => (
+          <li key={door.href} className="flex">
+            <LinkItem to={door.href} title={door.title} body={door.body} heading="h4" />
+          </li>
         ))}
-      </div>
-      <div className="mt-12">
-        <p className="eyebrow">Docs</p>
-        <h3 className="mt-3 text-2xl tracking-tight">Start with the trust boundary.</h3>
-        <div className="mt-6 grid gap-4 lg:grid-cols-3">
-          {homeDocsDoors.map((door) => (
-            <AppLink key={door.href} to={door.href} className="no-underline">
-              <Surface className="flex h-full min-h-44 flex-col">
-                <h4 className="text-xl text-foreground">{door.title}</h4>
-                <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{door.body}</p>
-                <span className="mt-auto pt-5 text-sm text-link">Open →</span>
-              </Surface>
-            </AppLink>
-          ))}
-        </div>
-      </div>
+      </ul>
     </Section>
   );
 }

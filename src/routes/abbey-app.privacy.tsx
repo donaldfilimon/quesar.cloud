@@ -1,5 +1,6 @@
 import { createFileRoute } from "@/framework/router";
-import { PageClose, PageHero, Section, Surface } from "@/components/site";
+import { PageClose, PageHero, Section } from "@/components/site";
+import { ArticleBody } from "@/components/site/article";
 import { ABBEY_APP_UPDATED, abbeyAppPrivacy } from "@/lib/mlai/categories/abbey-app";
 import { pageHead } from "@/lib/seo";
 
@@ -21,14 +22,12 @@ function AbbeyAppPrivacyPage() {
         compact
       />
       <Section>
-        <div className="grid max-w-3xl gap-4">
-          {abbeyAppPrivacy.map((section) => (
-            <Surface key={section.title}>
-              <h2 className="text-xl">{section.title}</h2>
-              <p className="mt-3 text-base leading-relaxed text-muted-foreground">{section.body}</p>
-            </Surface>
-          ))}
-        </div>
+        <ArticleBody
+          sections={abbeyAppPrivacy.map((section) => ({
+            heading: section.title,
+            paragraphs: [section.body],
+          }))}
+        />
       </Section>
       <PageClose
         primary={{ to: "/abbey-app/support", label: "App support" }}

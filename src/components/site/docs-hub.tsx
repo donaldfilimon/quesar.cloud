@@ -1,11 +1,14 @@
 import type { ReactNode } from "react";
 import { Link } from "@/framework/router";
-import { ArrowRight } from "lucide-react";
+import { DownloadIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { research } from "@/lib/mlai/categories/research";
 import { docsHub } from "@/lib/mlai/pages";
 import { CopyGrid, NamedGrid } from "./catalog";
 import { Callout, CodeBlock, SpecList, StepList } from "./lab";
-import { Surface } from "./section";
+import type { StatusKind } from "@/lib/site-identity";
 import { StatusBadge } from "./status-badge";
 import { headingId } from "@/lib/utils";
 import {
@@ -41,26 +44,75 @@ function RefSection({
   const id = placement === "hub" ? `ref-${section.slug}` : headingId(section.title);
   const Heading = placement === "hub" ? "h3" : "h2";
   return (
-    <section id={id} aria-labelledby={`${id}-title`} className="mt-16 scroll-mt-28">
-      <p className="text-xs text-link">{section.group}</p>
-      <Heading id={`${id}-title`} className="mt-2 text-2xl tracking-tight">
-        {section.title}
-      </Heading>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">{section.lede}</p>
-      <div className="mt-6">{children}</div>
+    <section
+      id={id}
+      aria-labelledby={`${id}-title`}
+      className="mt-14 flex scroll-mt-20 flex-col gap-6"
+    >
+      <div className="flex flex-col gap-3">
+        <Heading id={`${id}-title`} className="text-2xl">
+          {section.title}
+        </Heading>
+        <p className="max-w-[68ch] text-muted-foreground">{section.lede}</p>
+      </div>
+      {children}
     </section>
   );
 }
 
 function PaperLink({ to, children }: { to: string; children: string }) {
   return (
-    <Link
-      to={to}
-      className="mt-6 inline-flex items-center gap-1.5 text-xs text-link no-underline hover:underline"
-    >
-      {children}
-      <ArrowRight className="size-3" aria-hidden="true" />
-    </Link>
+    <Button asChild variant="link" className="h-auto self-start px-0 whitespace-normal text-link">
+      <Link to={to}>{children}</Link>
+    </Button>
+  );
+}
+
+/** Titled notes in the article column: a term and its explanation, one under the other. */
+function PlainList({
+  items,
+}: {
+  items: readonly { title: string; body: string; status?: StatusKind }[];
+}) {
+  return (
+    <dl className="divide-y border-y">
+      {items.map((item) => (
+        <div key={item.title} className="grid gap-x-8 gap-y-1 py-4 sm:grid-cols-[2fr_3fr]">
+          <dt className="flex flex-wrap items-center gap-2 self-start font-medium">
+            {item.title}
+            {item.status ? <StatusBadge status={item.status} /> : null}
+          </dt>
+          <dd className="text-muted-foreground">{item.body}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function DownloadItem({
+  href,
+  title,
+  kind,
+  children,
+}: {
+  href: string;
+  title: string;
+  kind?: string;
+  children: ReactNode;
+}) {
+  return (
+    <Item asChild variant="outline" className="flex-nowrap">
+      <a href={href} download>
+        <ItemContent className="self-start">
+          <ItemTitle className="line-clamp-none">{title}</ItemTitle>
+          <ItemDescription className="line-clamp-none">{children}</ItemDescription>
+        </ItemContent>
+        <ItemActions className="self-start text-sm text-muted-foreground">
+          {kind}
+          <DownloadIcon className="size-4" aria-hidden="true" />
+        </ItemActions>
+      </a>
+    </Item>
   );
 }
 
@@ -69,14 +121,10 @@ function RuntimeReference({ placement }: { placement: Placement }) {
   return (
     <>
       <CodeBlock code={docsHub.runtimeCommands} label="donaldfilimon/abi" />
-      <div className="mt-6 grid gap-6">
-        <SpecList rows={docsHub.runtimeSpec} />
-        <NamedGrid items={docsHub.moduleMap} nameClass="text-link" />
-      </div>
-      <Sub className="mt-8 text-lg">Design decisions</Sub>
-      <div className="mt-4">
-        <CopyGrid items={docsHub.designDecisions} columns="md:grid-cols-3" />
-      </div>
+      <SpecList rows={docsHub.runtimeSpec} />
+      <NamedGrid items={docsHub.moduleMap} />
+      <Sub className="mt-4 text-lg font-semibold">Design decisions</Sub>
+      <PlainList items={docsHub.designDecisions} />
     </>
   );
 }
@@ -85,24 +133,22 @@ function PersonasReference({ placement }: { placement: Placement }) {
   const Sub = placement === "hub" ? "h4" : "h3";
   return (
     <>
-      <CopyGrid items={docsHub.routingSignals} columns="md:grid-cols-3" />
-      <Callout label="Authority boundary" className="mt-6">
+      <PlainList items={docsHub.routingSignals} />
+      <Callout label="Authority boundary">
         A persona name is not an authorization mechanism. Execution and admission controls enforce
         their own policy checks independently of the selected profile.
       </Callout>
-      <Sub className="mt-8 text-lg">Abbey's voice</Sub>
-      <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+      <Sub className="mt-4 text-lg font-semibold">Abbey's voice</Sub>
+      <p className="max-w-[68ch] text-muted-foreground">
         Abbey is the profile you hear most in explanation and review, so her voice sets the tone for
         the framework: Intelligence Without Limits, gated by policy. She says what she knows and
         what she doesn't, and will not claim unlimited or AGI capability, unverified benchmarks, or
         Quesar as a bot feature.
       </p>
-      <blockquote className="mt-6 max-w-2xl text-2xl font-medium tracking-tight">
+      <blockquote className="max-w-2xl text-xl font-medium">
         “Care first. Clarity always. Competence throughout.”
       </blockquote>
-      <div className="mt-6">
-        <CopyGrid items={docsHub.abbeyPrinciples} columns="md:grid-cols-3" />
-      </div>
+      <PlainList items={docsHub.abbeyPrinciples} />
       <PaperLink to="/research/policy-locked-tool-use-multi-agent">
         Read the paper: policy-locked tool use
       </PaperLink>
@@ -113,8 +159,8 @@ function PersonasReference({ placement }: { placement: Placement }) {
 function WdbxReference() {
   return (
     <>
-      <CopyGrid items={docsHub.wdbxCapabilities} />
-      <Callout label="Fail closed" className="mt-6">
+      <PlainList items={docsHub.wdbxCapabilities} />
+      <Callout label="Fail closed">
         The Rust workspace links WDBX directly. Storage, authentication, and admission failures must
         be explicit; legacy disabled-feature flags are not the current runtime boundary.
       </Callout>
@@ -129,39 +175,20 @@ function WdbxV2Reference() {
   const attachments = research.publications.flatMap((publication) => publication.attachments);
   return (
     <>
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-3 sm:grid-cols-2">
         {docsHub.wdbxV2Docs.map((doc) => (
-          <li key={doc.file}>
-            <a
-              href={`/docs/wdbx/${doc.file}`}
-              download
-              className="surface surface-hover block h-full p-4 no-underline"
-            >
-              <span className="flex items-center justify-between gap-2">
-                <span className="text-sm font-medium text-foreground">{doc.label}</span>
-                <span className="font-mono text-xs text-muted-foreground">.md ↓</span>
-              </span>
-              <span className="mt-1 block text-xs leading-relaxed text-muted-foreground">
-                {doc.body}
-              </span>
-            </a>
+          <li key={doc.file} className="flex">
+            <DownloadItem href={`/docs/wdbx/${doc.file}`} title={doc.label} kind=".md">
+              {doc.body}
+            </DownloadItem>
           </li>
         ))}
-      </ul>
-      <ul className="mt-6 flex flex-wrap gap-3">
         {attachments.map((attachment) => (
-          <li key={attachment.url}>
-            <a
-              href={attachment.url}
-              download
-              className="surface surface-hover inline-flex flex-col gap-1 px-4 py-3 no-underline"
-            >
-              <span className="text-sm text-foreground">{attachment.title} (PDF)</span>
-              <span className="text-xs text-muted-foreground">
-                {attachment.edition === "historical" ? "Historical edition" : "Current edition"} ·{" "}
-                {attachment.date}
-              </span>
-            </a>
+          <li key={attachment.url} className="flex">
+            <DownloadItem href={attachment.url} title={`${attachment.title} (PDF)`}>
+              {attachment.edition === "historical" ? "Historical edition" : "Current edition"} ·{" "}
+              {attachment.date}
+            </DownloadItem>
           </li>
         ))}
       </ul>
@@ -175,14 +202,8 @@ function McpReference({ placement }: { placement: Placement }) {
   return (
     <>
       <SpecList rows={docsHub.mcpSpec} />
-      <Sub className="mt-8 text-lg">Tools</Sub>
-      <div className="mt-4">
-        <NamedGrid
-          items={docsHub.mcpTools}
-          nameClass="text-link"
-          columns="sm:grid-cols-2 lg:grid-cols-3"
-        />
-      </div>
+      <Sub className="mt-4 text-lg font-semibold">Tools</Sub>
+      <NamedGrid items={docsHub.mcpTools} />
     </>
   );
 }
@@ -193,16 +214,14 @@ function DeploymentReference() {
 
 function ApiReference() {
   return (
-    <ul className="grid gap-3">
+    <ul className="divide-y border-y">
       {docsHub.apiSurfaces.map((item) => (
-        <li key={item.name}>
-          <Surface className="p-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="font-mono text-sm text-foreground">{item.name}</p>
-              <StatusBadge status={item.status} />
-            </div>
-            <p className="mt-1 text-sm text-muted-foreground">{item.body}</p>
-          </Surface>
+        <li key={item.name} className="flex flex-col gap-1.5 py-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="font-mono text-sm font-medium break-words">{item.name}</p>
+            <StatusBadge status={item.status} />
+          </div>
+          <p className="text-sm text-muted-foreground">{item.body}</p>
         </li>
       ))}
     </ul>
@@ -240,22 +259,18 @@ export function DocReference({ slug }: { slug: string }) {
 export function DocsHub() {
   return (
     <div>
-      <h2 id="reference" className="scroll-mt-28 text-3xl tracking-tight">
+      <h2 id="reference" className="scroll-mt-20 text-3xl">
         {docsHub.title}
       </h2>
-      <p className="mt-4 max-w-[66ch] text-base leading-7 text-foreground">{docsHub.lede}</p>
+      <p className="mt-4 max-w-[68ch] text-muted-foreground">{docsHub.lede}</p>
       <nav aria-label="Reference sections" className="mt-6 flex flex-wrap gap-2">
         {DOCS_HUB_ANCHORS.map((anchor) => (
-          <a
-            key={anchor.id}
-            href={`#${anchor.id}`}
-            className="inline-flex h-9 items-center rounded-full bg-muted px-3 font-mono text-xs text-muted-foreground no-underline hover:text-foreground"
-          >
-            {anchor.label}
-          </a>
+          <Badge key={anchor.id} asChild variant="outline" className="h-8 px-3 text-sm">
+            <a href={`#${anchor.id}`}>{anchor.label}</a>
+          </Badge>
         ))}
       </nav>
-      <div className="mt-8">
+      <div className="mt-10">
         <CopyGrid items={docsHub.capabilities} />
       </div>
       {DOCS_HUB_SECTIONS.map((section) => (

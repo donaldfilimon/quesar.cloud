@@ -1,6 +1,6 @@
-import { Link } from "@/framework/router";
 import { docs } from "@/lib/mlai/categories/docs";
-import { cn, headingId } from "@/lib/utils";
+import { headingId } from "@/lib/utils";
+import { SideNav, SideNavGroup } from "./side-nav";
 
 /** Docs grouped for the sidebar, in the order they appear in `docs`. */
 const docGroups = docs.reduce<{ group: string; items: typeof docs }[]>((groups, doc) => {
@@ -12,52 +12,37 @@ const docGroups = docs.reduce<{ group: string; items: typeof docs }[]>((groups, 
 
 export function DocSidebar({ current }: { current?: string }) {
   return (
-    <nav
-      aria-label="Docs"
-      className="lg:sticky lg:top-24 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto"
-    >
+    <SideNav label="Docs">
       {docGroups.map((group) => (
-        <div key={group.group} className="mb-6">
-          <p className="text-xs text-muted-foreground">{group.group}</p>
-          <ul className="mt-2 space-y-0.5">
-            {group.items.map((item) => {
-              const active = current === item.slug;
-              return (
-                <li key={item.slug}>
-                  <Link
-                    to="/docs/$slug"
-                    params={{ slug: item.slug }}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-11 items-center rounded-md px-2 text-sm no-underline transition-colors",
-                      active
-                        ? "bg-primary/10 text-foreground"
-                        : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                    )}
-                  >
-                    {item.navLabel}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+        <SideNavGroup
+          key={group.group}
+          title={group.group}
+          current={current}
+          items={group.items.map((item) => ({
+            id: item.slug,
+            to: `/docs/${item.slug}`,
+            label: item.navLabel,
+          }))}
+        />
       ))}
-    </nav>
+    </SideNav>
   );
 }
 
 export function DocOutline({ headings }: { headings: readonly string[] }) {
   if (!headings.length) return null;
   return (
-    <nav aria-label="On this page" className="mt-8 hidden xl:block">
-      <p className="text-xs text-muted-foreground">On this page</p>
-      <ul className="mt-2 space-y-1">
+    <nav
+      aria-label="On this page"
+      className="sticky top-20 hidden max-h-[calc(100dvh-6rem)] flex-col gap-3 self-start overflow-y-auto xl:flex"
+    >
+      <p className="text-sm font-medium">On this page</p>
+      <ul className="flex flex-col gap-2 border-l pl-4">
         {headings.map((heading) => (
           <li key={heading}>
             <a
               href={`#${headingId(heading)}`}
-              className="text-sm text-muted-foreground no-underline hover:text-foreground"
+              className="block text-sm leading-snug text-muted-foreground transition-colors hover:text-foreground"
             >
               {heading}
             </a>

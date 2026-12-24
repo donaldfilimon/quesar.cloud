@@ -1,6 +1,6 @@
 import { clientExperience } from "@/lib/mlai/categories/client-experience";
 import { createFileRoute } from "@/framework/router";
-import { CopyGrid, PageClose, PageHero, Section } from "@/components/site";
+import { CopyGrid, HeroAvailability, PageClose, PageHero, Section } from "@/components/site";
 import { appSurfaces } from "@/lib/catalog";
 import { pageHead } from "@/lib/seo";
 
@@ -19,22 +19,14 @@ function AppsPage() {
       <PageHero
         title={clientExperience.landingIntros.apps.title}
         lede={clientExperience.landingIntros.apps.lede}
-      />
-      <Section>
-        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
+      >
+        <HeroAvailability source={clientExperience.landingIntros.apps.sources[0]}>
           {clientExperience.landingIntros.apps.availability}
-        </p>
-        <a
-          href={clientExperience.landingIntros.apps.sources[0]}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-4 inline-block text-sm text-link underline underline-offset-4"
-        >
-          Inspect the source behind this page
-        </a>
-      </Section>
+        </HeroAvailability>
+      </PageHero>
       <Section>
         <CopyGrid
+          heading="h2"
           items={appSurfaces.map((app) => ({
             title: app.name,
             body: app.body,

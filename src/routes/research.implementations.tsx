@@ -1,5 +1,5 @@
-import { createFileRoute, Link } from "@/framework/router";
-import { PageClose, PageHero, RouteFrame, Section, Surface } from "@/components/site";
+import { createFileRoute } from "@/framework/router";
+import { LinkItem, PageClose, PageHero, RouteFrame, Section } from "@/components/site";
 import { researchContext } from "@/lib/mlai/categories/research-context";
 import { pageHead } from "@/lib/seo";
 import { collectionPageLd, jsonLdScript } from "@/lib/mlai/structured-data";
@@ -36,24 +36,21 @@ function ImplementationsPage() {
         lede="Seven nested readings. Each one stays inside a source revision and says what that source does not prove."
       />
       <Section>
-        <div className="grid gap-4">
+        <ul className="flex flex-col gap-3">
           {researchContext.map((item) => (
-            <Link
-              key={item.slug}
-              to="/research/implementations/$slug"
-              params={{ slug: item.slug }}
-              className="no-underline"
-            >
-              <Surface>
-                <p className="text-xs text-link">
-                  {item.relatedTopics.join(" · ")} · {item.sources.length} sources
-                </p>
-                <h2 className="mt-2 text-2xl">{item.title}</h2>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.summary}</p>
-              </Surface>
-            </Link>
+            <li key={item.slug}>
+              <LinkItem
+                to={`/research/implementations/${item.slug}`}
+                title={item.title}
+                body={item.summary}
+                heading="h2"
+              >
+                {item.relatedTopics.map((name) => name.toUpperCase()).join(" · ")} ·{" "}
+                {item.sources.length} sources
+              </LinkItem>
+            </li>
           ))}
-        </div>
+        </ul>
       </Section>
       <PageClose primary={{ to: "/research", label: "Research index" }} />
     </RouteFrame>

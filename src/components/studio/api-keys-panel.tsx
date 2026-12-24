@@ -1,5 +1,7 @@
+import { KeyRoundIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
-import { unexpected, when } from "@/components/console/format";
+import { EmptyNote, ErrorNote, LoadingRows } from "@/components/app/states";
+import { day, unexpected } from "@/components/console/format";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -12,11 +14,37 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import {
+  CodeBlock,
+  CodeBlockActions,
+  CodeBlockContent,
+  CodeBlockCopyButton,
+  CodeBlockHeader,
+  CodeBlockTitle,
+} from "@/components/ui/code-block";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Input } from "@/components/ui/input";
 import { staticSite } from "@/lib/static-site";
 import { createApiKey, listApiKeys, revokeApiKey, type ApiKeySummary } from "@/lib/studio";
-import { Field, nativeSelect } from "./studio-frame";
+import { StudioField } from "./studio-frame";
 
+const USAGE = "GET /api/v1/artifacts\nGET /api/v1/artifacts/{id}\nAuthorization: Bearer qsr_…";
 const DAYS = [30, 90, 365] as const;
 
 /** Read-only keys for the owner's artifacts. A new key is on screen once and never stored. */
@@ -56,7 +84,7 @@ export function ApiKeysPanel() {
   }
 
   return (
-    <div className="grid max-w-3xl gap-8">
+    <div className="flex max-w-3xl flex-col gap-8">
       <p className="text-muted-foreground">
         A key can read your artifacts and nothing else. It cannot read conversations, agents or
         notes, and it cannot change anything.
@@ -74,7 +102,7 @@ export function ApiKeysPanel() {
           });
         }}
       >
-        <Field label="Key name">
+        <StudioField label="Key name">
           {(ids) => (
             <Input
               {...ids}
@@ -84,119 +112,151 @@ export function ApiKeysPanel() {
               onChange={(event) => setName(event.target.value)}
             />
           )}
-        </Field>
-        <Field label="Expires after">
+        </StudioField>
+        <StudioField label="Expires after">
           {(ids) => (
-            <select
+            <NativeSelect
               {...ids}
-              className={nativeSelect}
+              className="w-full"
               value={days}
               onChange={(event) => setDays(Number(event.target.value) as (typeof DAYS)[number])}
             >
               {DAYS.map((value) => (
-                <option key={value} value={value}>
+                <NativeSelectOption key={value} value={value}>
                   {value} days
-                </option>
+                </NativeSelectOption>
               ))}
-            </select>
+            </NativeSelect>
           )}
-        </Field>
-        <Button type="submit" disabled={busy || !name.trim()}>
+        </StudioField>
+        <Button type="submit" className="justify-self-start" disabled={busy || !name.trim()}>
           Create key
         </Button>
       </form>
-      {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {error}
-        </p>
-      ) : null}
+      {error ? <ErrorNote>{error}</ErrorNote> : null}
       {fresh ? (
-        <section aria-label="New API key" className="grid gap-3 rounded-lg border border-input p-4">
-          <p role="status" className="text-sm text-foreground">
-            Copy this key now. It is not stored and cannot be shown again.
-          </p>
-          <code className="break-all text-sm text-foreground">{fresh}</code>
-          <div className="flex flex-wrap gap-2">
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              onClick={() =>
-                void navigator.clipboard.writeText(fresh).then(
-                  () => setCopied(true),
-                  () => setError("The key could not be copied. Select it and copy it by hand."),
-                )
-              }
-            >
-              {copied ? "Copied" : "Copy key"}
-            </Button>
-            <Button type="button" size="sm" variant="ghost" onClick={() => setFresh("")}>
-              Hide key
-            </Button>
-          </div>
+        <section aria-label="New API key">
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <h2>Your new key</h2>
+              </CardTitle>
+              <CardDescription role="status">
+                Copy this key now. It is not stored and cannot be shown again.
+              </CardDescription>
+            </CardHeader>
+            <CardContent>
+              <code className="font-mono text-sm break-all">{fresh}</code>
+            </CardContent>
+            <CardFooter className="flex-wrap gap-2">
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() =>
+                  void navigator.clipboard.writeText(fresh).then(
+                    () => setCopied(true),
+                    () => setError("The key could not be copied. Select it and copy it by hand."),
+                  )
+                }
+              >
+                {copied ? "Copied" : "Copy key"}
+              </Button>
+              <Button type="button" size="sm" variant="ghost" onClick={() => setFresh("")}>
+                Hide key
+              </Button>
+            </CardFooter>
+          </Card>
         </section>
       ) : null}
-      <section aria-label="Your API keys" className="grid gap-3">
+      <section aria-label="Your API keys" className="flex flex-col gap-3">
         <h2 className="text-sm font-medium text-foreground">Your keys</h2>
-        {keys === null && !error ? <p className="text-sm text-muted-foreground">Loading…</p> : null}
-        {keys?.length === 0 ? <p className="text-sm text-muted-foreground">None yet.</p> : null}
-        <ul className="grid gap-2">
-          {keys?.map((key) => (
-            <li
-              key={key.id}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-lg bg-muted px-4 py-3"
-            >
-              <div className="min-w-0">
-                <p className="break-words text-sm text-foreground">
-                  {key.name} <span className="font-mono text-muted-foreground">…{key.hint}</span>
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  Expires {when(key.expiresAt)} ·{" "}
-                  {key.lastUsedAt ? `last used ${when(key.lastUsedAt)}` : "never used"}
-                </p>
-              </div>
-              <AlertDialog>
-                <AlertDialogTrigger asChild>
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    disabled={busy}
-                    aria-label={`Revoke ${key.name}`}
-                  >
-                    Revoke
-                  </Button>
-                </AlertDialogTrigger>
-                <AlertDialogContent>
-                  <AlertDialogHeader>
-                    <AlertDialogTitle>Revoke this key?</AlertDialogTitle>
-                    <AlertDialogDescription>
-                      Anything using {key.name} is refused from its next request.
-                    </AlertDialogDescription>
-                  </AlertDialogHeader>
-                  <AlertDialogFooter>
-                    <AlertDialogCancel>Keep</AlertDialogCancel>
-                    <AlertDialogAction
-                      onClick={() =>
-                        void run(async () => {
-                          await revokeApiKey({ data: { id: key.id } });
-                          setFresh("");
-                        })
-                      }
-                    >
-                      Revoke
-                    </AlertDialogAction>
-                  </AlertDialogFooter>
-                </AlertDialogContent>
-              </AlertDialog>
-            </li>
-          ))}
-        </ul>
+        {keys === null && !error ? <LoadingRows label="Loading…" rows={2} /> : null}
+        {keys?.length === 0 ? (
+          <EmptyNote icon={KeyRoundIcon} title="None yet.">
+            Name a key above to create one.
+          </EmptyNote>
+        ) : null}
+        {keys && keys.length > 0 ? (
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Name</TableHead>
+                <TableHead>Expires</TableHead>
+                <TableHead>Last used</TableHead>
+                <TableHead>
+                  <span className="sr-only">Actions</span>
+                </TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {keys.map((key) => (
+                <TableRow key={key.id}>
+                  <TableCell className="font-medium break-words whitespace-normal">
+                    {key.name}
+                    <span className="block font-mono font-normal text-muted-foreground">
+                      …{key.hint}
+                    </span>
+                  </TableCell>
+                  <TableCell>{day(key.expiresAt)}</TableCell>
+                  <TableCell>{key.lastUsedAt ? day(key.lastUsedAt) : "Never"}</TableCell>
+                  <TableCell className="text-right">
+                    <AlertDialog>
+                      <AlertDialogTrigger asChild>
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="outline"
+                          disabled={busy}
+                          aria-label={`Revoke ${key.name}`}
+                        >
+                          Revoke
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Revoke this key?</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            Anything using {key.name} is refused from its next request.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>Keep</AlertDialogCancel>
+                          <AlertDialogAction
+                            variant="destructive"
+                            onClick={() =>
+                              void run(async () => {
+                                await revokeApiKey({ data: { id: key.id } });
+                                setFresh("");
+                              })
+                            }
+                          >
+                            Revoke
+                          </AlertDialogAction>
+                        </AlertDialogFooter>
+                      </AlertDialogContent>
+                    </AlertDialog>{" "}
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        ) : null}
       </section>
-      <section aria-label="Using a key" className="grid gap-3 text-sm text-muted-foreground">
+      <section
+        aria-label="Using a key"
+        className="flex flex-col gap-3 text-sm text-muted-foreground"
+      >
         <h2 className="font-medium text-foreground">Using a key</h2>
-        <pre className="overflow-x-auto rounded-lg bg-muted p-4 text-foreground" tabIndex={0}>
-          {`GET /api/v1/artifacts\nGET /api/v1/artifacts/{id}\nAuthorization: Bearer qsr_…`}
-        </pre>
+        <CodeBlock>
+          <CodeBlockHeader>
+            <CodeBlockTitle>HTTP</CodeBlockTitle>
+            <CodeBlockActions>
+              <CodeBlockCopyButton type="button" value={USAGE} />
+            </CodeBlockActions>
+          </CodeBlockHeader>
+          <CodeBlockContent className="text-foreground">{USAGE}</CodeBlockContent>
+        </CodeBlock>
         <p>
           Replies are JSON. Keep the key on a server: a page on another site cannot call this API.
           Limit: 60 requests a minute for your account.

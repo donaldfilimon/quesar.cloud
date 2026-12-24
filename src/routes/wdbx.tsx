@@ -1,5 +1,13 @@
 import { createFileRoute } from "@/framework/router";
-import { DataTable, NamedGrid, PageClose, PageHero, Section, SpecList } from "@/components/site";
+import {
+  DataTable,
+  HeroStatus,
+  NamedGrid,
+  PageClose,
+  PageHero,
+  Section,
+  SpecList,
+} from "@/components/site";
 import { StatusBadge } from "@/components/site/status-badge";
 import { ProvTag } from "@/components/site/prov-tag";
 import { wdbxCapabilities, wdbxCrates, wdbxSpecs } from "@/lib/mlai/categories/abi-runtime";
@@ -23,12 +31,10 @@ function WdbxPage() {
         title="Memory is not a lookup."
         lede="A vector database can retrieve similar content. An episodic substrate must also preserve context, causal dependencies, outcomes, versions, constraints, and evidence — so a later query can ask what happened, what was predicted, what was done, what followed, and why this record is trusted."
       >
-        <div className="mt-6 flex flex-wrap gap-3">
-          <StatusBadge status="current" />
-          <span className="text-sm text-muted-foreground">
-            Structural substrate is in source. Evidence-weighted retrieval is planned.
-          </span>
-        </div>
+        <HeroStatus
+          status="current"
+          note="Structural substrate is in source. Evidence-weighted retrieval is planned."
+        />
       </PageHero>
 
       <Section
@@ -61,8 +67,8 @@ function WdbxPage() {
       </Section>
 
       <Section title="The substrate ABI owns.">
-        <NamedGrid items={wdbxCrates} nameClass="text-persona-abi" />
-        <p className="mt-4 text-sm text-muted-foreground">
+        <NamedGrid items={wdbxCrates} />
+        <p className="mt-6 max-w-[68ch] text-muted-foreground">
           Crate names keep the <code className="font-mono">abi-</code> prefix deliberately. ABI owns
           this layer. The repository provides source, not a hosted database. Extracted from
           donaldfilimon/abi on 2026-08-22 with history preserved. A Python witness encoder at{" "}

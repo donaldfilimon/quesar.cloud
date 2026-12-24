@@ -1,5 +1,5 @@
 import { createFileRoute, Outlet, useChildMatches, useNavigate } from "@/framework/router";
-import { JourneyRail, PageClose, PageHero, RouteFrame, Section } from "@/components/site";
+import { AppFrame } from "@/components/app/app-frame";
 import { AdminLink } from "@/components/console/admin-link";
 import { AuditsPanel } from "@/components/console/audits-panel";
 import { ChatPanel } from "@/components/console/chat-panel";
@@ -59,55 +59,40 @@ function ConsoleTabs() {
   const selectTab = (next: ConsoleTab) =>
     void navigate({ search: (prev) => ({ ...prev, tab: next === "notes" ? undefined : next }) });
   return (
-    <RouteFrame>
-      <RequireSession feature="The console">
-        {(user) => (
-          <>
-            <PageHero
-              title={`Console for ${user.displayName ?? user.primaryEmail ?? "operator"}.`}
-              lede="Field notes, audited model chat and your encrypted conversation audits, all scoped to your account server-side. This is not Abbey memory and not a hosted WDBX store."
-            />
-            <JourneyRail current="console" />
-            <Section>
-              <AdminLink />
-              <Tabs value={tab} onValueChange={(value) => selectTab(parseTab(value) ?? "notes")}>
-                <TabsList aria-label="Console sections" className="mb-8 px-0">
-                  <TabsTrigger value="notes">Notes</TabsTrigger>
-                  <TabsTrigger value="chat">Chat</TabsTrigger>
-                  <TabsTrigger value="audits">My audits</TabsTrigger>
-                  <TabsTrigger value="usage">Usage</TabsTrigger>
-                </TabsList>
-                <TabsContent value="notes">
-                  <NotesPanel initialNode={node} />
-                </TabsContent>
-                <TabsContent value="chat">
-                  <ChatPanel onOpenAudits={() => selectTab("audits")} />
-                </TabsContent>
-                <TabsContent value="audits">
-                  <AuditsPanel />
-                </TabsContent>
-                <TabsContent value="usage">
-                  <UsagePanel />
-                </TabsContent>
-              </Tabs>
-            </Section>
-            <PageClose
-              primary={{ to: "/architecture", label: "Architecture" }}
-              secondary={[
-                { to: "/console/workspace", label: "Workspace" },
-                { to: "/admin", label: "Admin" },
-              ]}
-              next={[
-                {
-                  to: "/profile",
-                  label: "Profile",
-                  body: "Account, sign-out, and where notes live.",
-                },
-              ]}
-            />
-          </>
-        )}
-      </RequireSession>
-    </RouteFrame>
+    <RequireSession feature="The console">
+      {(user) => (
+        <AppFrame
+          wide
+          title={`Console for ${user.displayName ?? user.primaryEmail ?? "operator"}.`}
+          lede="Field notes, audited model chat and your encrypted conversation audits, all scoped to your account server-side. This is not Abbey memory and not a hosted WDBX store."
+          actions={<AdminLink />}
+        >
+          <Tabs
+            value={tab}
+            onValueChange={(value) => selectTab(parseTab(value) ?? "notes")}
+            className="gap-6"
+          >
+            <TabsList aria-label="Console sections" className="max-w-full">
+              <TabsTrigger value="notes">Notes</TabsTrigger>
+              <TabsTrigger value="chat">Chat</TabsTrigger>
+              <TabsTrigger value="audits">My audits</TabsTrigger>
+              <TabsTrigger value="usage">Usage</TabsTrigger>
+            </TabsList>
+            <TabsContent value="notes">
+              <NotesPanel initialNode={node} />
+            </TabsContent>
+            <TabsContent value="chat">
+              <ChatPanel onOpenAudits={() => selectTab("audits")} />
+            </TabsContent>
+            <TabsContent value="audits">
+              <AuditsPanel />
+            </TabsContent>
+            <TabsContent value="usage">
+              <UsagePanel />
+            </TabsContent>
+          </Tabs>
+        </AppFrame>
+      )}
+    </RequireSession>
   );
 }

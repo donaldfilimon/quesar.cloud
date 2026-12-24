@@ -19,13 +19,9 @@ export function ProfilePhoto({
     .join("");
 
   return (
-    <div className={cn("relative overflow-hidden rounded-2xl ring-1 ring-border", className)}>
+    <div className={cn("relative overflow-hidden rounded-xl bg-muted", className)}>
       {failed ? (
-        <div
-          className="flex h-full w-full items-center justify-center bg-card"
-          role="img"
-          aria-label={name}
-        >
+        <div className="flex size-full items-center justify-center" role="img" aria-label={name}>
           <span className="text-4xl text-muted-foreground">{initials}</span>
         </div>
       ) : (
@@ -34,7 +30,7 @@ export function ProfilePhoto({
           alt={name}
           loading="lazy"
           onError={() => setFailed(true)}
-          className="h-full w-full object-cover grayscale transition-[filter] duration-700 hover:grayscale-0 motion-reduce:transition-none"
+          className="size-full object-cover"
         />
       )}
     </div>

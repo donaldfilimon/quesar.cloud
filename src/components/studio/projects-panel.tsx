@@ -1,8 +1,10 @@
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Item, ItemActions, ItemContent, ItemGroup, ItemTitle } from "@/components/ui/item";
 import { Textarea } from "@/components/ui/textarea";
 import type { ProjectDocument } from "@/lib/studio/documents";
 import { ProjectConversations } from "./project-conversations";
-import { Field, StudioFrame } from "./studio-frame";
+import { StudioField, StudioFrame } from "./studio-frame";
 import { useStudioEditor, type StudioIndex } from "./use-studio";
 
 const BLANK: ProjectDocument = { title: "", description: "" };
@@ -18,7 +20,7 @@ export function ProjectsPanel({ index }: { index: StudioIndex }) {
       index={index}
       editor={editor}
     >
-      <Field label="Name">
+      <StudioField label="Name">
         {(ids) => (
           <Input
             {...ids}
@@ -28,8 +30,8 @@ export function ProjectsPanel({ index }: { index: StudioIndex }) {
             onChange={(event) => setDraft({ ...draft, title: event.target.value })}
           />
         )}
-      </Field>
-      <Field label="Description">
+      </StudioField>
+      <StudioField label="Description">
         {(ids) => (
           <Textarea
             {...ids}
@@ -38,24 +40,30 @@ export function ProjectsPanel({ index }: { index: StudioIndex }) {
             onChange={(event) => setDraft({ ...draft, description: event.target.value })}
           />
         )}
-      </Field>
+      </StudioField>
       {saved ? (
-        <div className="grid gap-4">
-          <h3 className="text-sm font-medium text-foreground">Studio items</h3>
-          {members?.length ? (
-            <ul className="grid gap-1">
-              {members.map((item) => (
-                <li key={item.id} className="rounded-md bg-muted px-3 py-2 text-sm text-foreground">
-                  <span>{item.title ?? "Cannot be decrypted"}</span>{" "}
-                  <span className="ml-1 text-xs text-muted-foreground">{item.kind}</span>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="text-sm text-muted-foreground">
-              Nothing yet. Choose this project in an agent, interface, artifact or experiment.
-            </p>
-          )}
+        <div className="flex flex-col gap-8 border-t pt-6">
+          <section aria-label="Studio items" className="flex flex-col gap-3">
+            <h3 className="text-sm font-medium">Studio items</h3>
+            {members?.length ? (
+              <ItemGroup className="gap-2">
+                {members.map((item) => (
+                  <Item key={item.id} role="listitem" size="xs" variant="outline">
+                    <ItemContent>
+                      <ItemTitle>{item.title ?? "Cannot be decrypted"}</ItemTitle>
+                    </ItemContent>
+                    <ItemActions>
+                      <Badge variant="secondary">{item.kind}</Badge>
+                    </ItemActions>
+                  </Item>
+                ))}
+              </ItemGroup>
+            ) : (
+              <p className="text-sm text-muted-foreground">
+                Nothing yet. Choose this project in an agent, interface, artifact or experiment.
+              </p>
+            )}
+          </section>
           <ProjectConversations key={saved.id} projectId={saved.id} />
         </div>
       ) : null}

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@/framework/router";
 import { QuasarFrame } from "@/components/quasar/shared";
 import { QuasarSiteDetail } from "@/components/quasar/site-detail";
+import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
 
 /** One site by `?id=`: ids exist only in the visitor's own Quasar service, so no page can be prerendered per site. */
@@ -29,9 +30,9 @@ function QuasarSitePage() {
         title="No site chosen"
         lede="This page shows one site from your Quasar service. Pick it from the list."
       >
-        <Link to="/quasar/sites" className="text-link">
-          Back to sites
-        </Link>
+        <Button asChild variant="outline">
+          <Link to="/quasar/sites">Back to sites</Link>
+        </Button>
       </QuasarFrame>
     );
   // Keyed so switching sites never carries one site's feed cursor into another.

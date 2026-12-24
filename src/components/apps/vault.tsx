@@ -1,6 +1,18 @@
 import { useHydrated } from "@/framework/router";
 import { useEffect, useMemo, useState } from "react";
+import { NotebookPenIcon, PlusIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import {
+  Empty,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import { Field, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { cn } from "@/lib/utils";
 import { readStore, writeStore } from "@/lib/local-store";
 
 type Note = { id: string; title: string; body: string; updated: number };
@@ -61,66 +73,82 @@ export function VaultApp() {
   }
 
   return (
-    <div className="overflow-hidden rounded-3xl bg-card ring-1 ring-border lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
-      <aside className="border-b border-border lg:border-r lg:border-b-0">
-        <div className="flex items-center justify-between px-4 py-3">
-          <p className="text-xs text-link">Vault</p>
+    <div className="overflow-hidden rounded-xl border bg-card md:grid md:grid-cols-[16rem_minmax(0,1fr)]">
+      <aside className="border-b md:border-r md:border-b-0">
+        <div className="flex items-center justify-between border-b py-2 pr-2 pl-4">
+          <h3 className="text-base">Vault</h3>
           <Button type="button" size="sm" onClick={createNote}>
+            <PlusIcon data-icon="inline-start" />
             New
           </Button>
         </div>
-        <ul className="max-h-64 overflow-y-auto lg:max-h-[28rem]">
-          {notes.length === 0 ? (
-            <li className="px-4 py-6 text-sm text-muted-foreground">
-              Empty. Notes stay in this browser.
-            </li>
-          ) : (
-            notes.map((note) => (
+        {notes.length === 0 ? (
+          <p className="p-4 text-sm text-muted-foreground">Empty. Notes stay in this browser.</p>
+        ) : (
+          <ul className="flex max-h-64 flex-col gap-0.5 overflow-y-auto p-2 md:max-h-[28rem]">
+            {notes.map((note) => (
               <li key={note.id}>
                 <button
                   type="button"
+                  aria-current={note.id === active ? "true" : undefined}
                   onClick={() => {
                     setActive(note.id);
                     setTitle(note.title);
                     setBody(note.body);
                   }}
-                  className={`block w-full px-4 py-3 text-left ${note.id === active ? "bg-muted" : "hover:bg-muted"}`}
+                  className={cn(
+                    "block w-full rounded-lg px-2.5 py-2 text-left text-sm hover:bg-muted focus-visible:-outline-offset-2",
+                    note.id === active && "bg-muted",
+                  )}
                 >
-                  <p className="truncate text-sm font-medium">{note.title || "Untitled"}</p>
-                  <p className="truncate text-xs text-muted-foreground">
+                  <span className="block truncate font-medium">{note.title || "Untitled"}</span>
+                  <span className="block truncate text-muted-foreground">
                     {new Date(note.updated).toLocaleString()}
-                  </p>
+                  </span>
                 </button>
               </li>
-            ))
-          )}
-        </ul>
+            ))}
+          </ul>
+        )}
       </aside>
-      <div className="p-4 sm:p-6">
-        {current ? (
-          <>
-            <input
+      {current ? (
+        <FieldGroup className="p-4 sm:p-6">
+          <Field>
+            <FieldLabel htmlFor="vault-title">Title</FieldLabel>
+            <Input
+              id="vault-title"
               value={title}
               onChange={(event) => {
                 setTitle(event.target.value);
                 persist(event.target.value, body);
               }}
-              className="w-full bg-transparent text-2xl outline-none"
             />
-            <textarea
+          </Field>
+          <Field>
+            <FieldLabel htmlFor="vault-body">Note</FieldLabel>
+            <Textarea
+              id="vault-body"
               value={body}
               onChange={(event) => {
                 setBody(event.target.value);
                 persist(title, event.target.value);
               }}
-              className="mt-4 min-h-64 w-full resize-y bg-transparent text-sm leading-relaxed text-muted-foreground outline-none"
+              className="min-h-64"
               placeholder="Note stored in this browser's localStorage."
             />
-          </>
-        ) : (
-          <p className="text-sm text-muted-foreground">Create a note to start the vault.</p>
-        )}
-      </div>
+          </Field>
+        </FieldGroup>
+      ) : (
+        <Empty className="min-h-64">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <NotebookPenIcon />
+            </EmptyMedia>
+            <EmptyTitle>Create a note to start the vault.</EmptyTitle>
+            <EmptyDescription>Notes stay in this browser.</EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      )}
     </div>
   );
 }

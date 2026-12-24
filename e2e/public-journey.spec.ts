@@ -50,11 +50,10 @@ test("the home opening respects reduced motion and exposes source-based builder 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Human imagination.Adaptive intelligence.",
   );
-  const animation = await page
-    .locator(".vision-rise")
-    .first()
-    .evaluate((element) => getComputedStyle(element).animationName);
-  expect(animation).toBe("none");
+  const running = await page.evaluate(
+    () => document.getAnimations().filter((animation) => animation.playState === "running").length,
+  );
+  expect(running).toBe(0);
   const builders = page.locator("#builders");
   for (const [name, href] of [
     ["Read the developer path", "/developers"],

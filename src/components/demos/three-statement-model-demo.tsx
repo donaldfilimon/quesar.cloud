@@ -1,5 +1,18 @@
 import { useMemo, useState, type ReactNode } from "react";
 import { CircleCheck, CircleAlert } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { cn } from "@/lib/utils";
 import {
   DRIVERS,
   balanceCheck,
@@ -40,46 +53,50 @@ function fmt(v: number, kind: RowKind): string {
 }
 
 function DataRow({ label, periods, get, kind = "money", style = "normal", indent }: RowProps) {
-  const labelCls =
-    style === "subtotal"
-      ? "font-semibold text-foreground"
-      : style === "muted"
-        ? "text-muted-foreground"
-        : "text-muted-foreground";
-  const valCls = style === "subtotal" ? "font-semibold text-foreground" : "text-foreground";
+  const strong = style === "subtotal";
   return (
-    <tr className={style === "subtotal" ? "border-t border-border" : undefined}>
+    <TableRow className={cn("hover:bg-transparent", !strong && "border-0")}>
       <th
         scope="row"
-        className={`sticky left-0 z-10 bg-background py-1.5 pr-4 text-left text-xs font-normal ${labelCls} ${indent ? "pl-6" : "pl-2"}`}
+        className={cn(
+          "sticky left-0 z-10 bg-card py-1.5 pr-4 text-left whitespace-nowrap",
+          strong ? "font-medium" : "font-normal text-muted-foreground",
+          indent ? "pl-8" : "pl-4",
+        )}
       >
         {label}
       </th>
       {periods.map((p) => {
         const v = get(p);
         return (
-          <td
+          <TableCell
             key={p.label}
-            className={`whitespace-nowrap px-3 py-1.5 text-right font-mono text-xs tabular-nums ${valCls} ${p.isActual ? "bg-primary/5" : ""}`}
+            className={cn(
+              "px-3 py-1.5 text-right tabular-nums",
+              strong && "font-medium",
+              style === "muted" && "text-muted-foreground",
+              p.isActual && "bg-muted/50",
+            )}
           >
             {v === null ? <span className="text-muted-foreground">—</span> : fmt(v, kind)}
-          </td>
+          </TableCell>
         );
       })}
-    </tr>
+    </TableRow>
   );
 }
 
 function SectionRow({ title, span }: { title: string; span: number }) {
   return (
-    <tr>
-      <td
+    <TableRow className="hover:bg-transparent">
+      <TableHead
         colSpan={span}
-        className="sticky left-0 bg-primary/10 px-2 py-1.5 text-left text-xs font-bold text-link"
+        scope="colgroup"
+        className="sticky left-0 bg-muted px-4 font-semibold"
       >
         {title}
-      </td>
-    </tr>
+      </TableHead>
+    </TableRow>
   );
 }
 
@@ -112,7 +129,7 @@ function driverDisplay(raw: number | number[], kind: "pct" | "days"): string {
   if (Array.isArray(raw)) {
     const first = raw[0]!;
     const lastV = raw[raw.length - 1]!;
-    return first === lastV ? one(first) : `${one(first)}→${one(lastV)}`;
+    return first === lastV ? one(first) : `${one(first)} to ${one(lastV)}`;
   }
   return one(raw);
 }
@@ -129,105 +146,101 @@ export function ThreeStatementModelDemo() {
   const last = periods[periods.length - 1]!;
 
   return (
-    <div className="surface p-5 sm:p-6">
-      {/* Header: title, illustrative disclaimer, scenario toggle */}
-      <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold text-foreground">
-              Integrated 3-statement model — live recalc
-            </span>
-            <span className="rounded-full border border-warning/40 bg-warning/10 px-2 py-0.5 text-xs font-semibold text-warning">
-              Illustrative
-            </span>
-          </div>
-          <p className="mt-1 max-w-xl text-xs text-muted-foreground">
-            Sample figures for a fictional company (Meridian Analytics), $ in millions — not MLAI
-            financials. Every projected line is derived from the scenario drivers; cash is the
-            cash-flow plug, so the balance sheet ties out by construction.
+    <Card className="[--card-spacing:--spacing(5)]">
+      <CardHeader className="max-sm:flex max-sm:flex-col">
+        <CardTitle className="flex flex-wrap items-center gap-2 text-lg font-semibold">
+          Integrated 3-statement model — live recalc
+          <Badge variant="outline" className="text-warning">
+            Illustrative
+          </Badge>
+        </CardTitle>
+        <CardDescription className="max-w-2xl">
+          Sample figures for a fictional company (Meridian Analytics), $ in millions — not MLAI
+          financials. Every projected line is derived from the scenario drivers; cash is the
+          cash-flow plug, so the balance sheet ties out by construction.
+        </CardDescription>
+        <CardAction className="max-sm:mt-3 max-sm:self-start">
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            spacing={0}
+            value={scenario}
+            onValueChange={(value) => {
+              if (value) setScenario(value as Scenario);
+            }}
+            aria-label="Scenario"
+          >
+            {SCENARIOS.map((s) => (
+              <ToggleGroupItem key={s.id} value={s.id} className="px-3">
+                {s.label}
+              </ToggleGroupItem>
+            ))}
+          </ToggleGroup>
+        </CardAction>
+      </CardHeader>
+
+      <CardContent className="flex flex-col gap-6">
+        <dl className="grid grid-cols-2 gap-5 sm:grid-cols-4">
+          <Kpi label={`${last.label} revenue`} value={`$${money(last.revenue)}M`} />
+          <Kpi label="EBITDA margin" value={pct(last.ebitda / last.revenue)} />
+          <Kpi label={`${last.label} net income`} value={`$${money(last.netIncome)}M`} />
+          <Kpi
+            label="Balance check"
+            value={balanced ? "Balanced" : "Imbalanced"}
+            tone={balanced ? "ok" : "bad"}
+            icon={
+              balanced ? (
+                <CircleCheck className="size-4" aria-hidden="true" />
+              ) : (
+                <CircleAlert className="size-4" aria-hidden="true" />
+              )
+            }
+          />
+        </dl>
+
+        {/* Scenario assumptions: the inputs everything below is derived from */}
+        <div className="flex flex-col gap-3">
+          <p className="font-medium">
+            Scenario drivers — inputs{" "}
+            <span className="font-normal text-muted-foreground">(ramps shown Y1 to Y5)</span>
           </p>
+          <dl className="grid gap-x-8 gap-y-2 sm:grid-cols-2 lg:grid-cols-3">
+            {DRIVER_VIEW.map((dv) => (
+              <div key={dv.key} className="flex items-baseline justify-between gap-2">
+                <dt className="text-muted-foreground">{dv.label}</dt>
+                <dd className="font-medium tabular-nums">
+                  {driverDisplay(drivers[dv.key], dv.kind)}
+                </dd>
+              </div>
+            ))}
+          </dl>
         </div>
+      </CardContent>
 
-        <div
-          role="radiogroup"
-          aria-label="Scenario"
-          className="inline-flex shrink-0 rounded-xl border border-border bg-muted p-1"
-        >
-          {SCENARIOS.map((s) => (
-            <button
-              type="button"
-              key={s.id}
-              role="radio"
-              aria-checked={scenario === s.id}
-              onClick={() => setScenario(s.id)}
-              className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors ${
-                scenario === s.id
-                  ? "bg-primary/15 text-link"
-                  : "text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {s.label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* KPI strip */}
-      <div className="mb-5 grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <Kpi label={`${last.label} revenue`} value={`$${money(last.revenue)}M`} />
-        <Kpi label="EBITDA margin" value={pct(last.ebitda / last.revenue)} />
-        <Kpi label={`${last.label} net income`} value={`$${money(last.netIncome)}M`} />
-        <Kpi
-          label="Balance check"
-          value={balanced ? "Balanced" : "Imbalanced"}
-          tone={balanced ? "ok" : "bad"}
-          icon={
-            balanced ? (
-              <CircleCheck className="h-3.5 w-3.5" />
-            ) : (
-              <CircleAlert className="h-3.5 w-3.5" />
-            )
-          }
-        />
-      </div>
-
-      {/* Scenario assumptions — the inputs everything below is derived from */}
-      <div className="mb-5 rounded-xl border border-border bg-muted p-3">
-        <div className="mb-2 text-xs font-semibold text-link">
-          Scenario drivers — inputs{" "}
-          <span className="text-muted-foreground">(ramps shown Y1→Y5)</span>
-        </div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 sm:grid-cols-4 lg:grid-cols-6">
-          {DRIVER_VIEW.map((dv) => (
-            <div key={dv.key} className="flex items-baseline justify-between gap-2">
-              <span className="text-xs text-muted-foreground">{dv.label}</span>
-              <span className="font-mono text-xs font-semibold tabular-nums text-foreground">
-                {driverDisplay(drivers[dv.key], dv.kind)}
-              </span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Statement table */}
-      <div className="-mx-5 overflow-x-auto sm:-mx-6">
-        <table className="w-full min-w-[640px] border-collapse px-5 sm:px-6">
-          <thead>
-            <tr>
-              <th className="sticky left-0 z-10 bg-background px-2 py-2 text-left text-xs font-semibold text-muted-foreground">
+      {/* The box takes focus so the keyboard can scroll the wide table. */}
+      <div
+        role="region"
+        aria-label="Three-statement model"
+        tabIndex={0}
+        className="overflow-x-auto border-t focus-visible:-outline-offset-2"
+      >
+        <table data-slot="table" className="w-full min-w-[640px] text-sm">
+          <TableHeader>
+            <TableRow className="hover:bg-transparent">
+              <TableHead className="sticky left-0 z-10 bg-card px-4 text-muted-foreground">
                 $ millions
-              </th>
+              </TableHead>
               {periods.map((p) => (
-                <th
+                <TableHead
                   key={p.label}
-                  className={`whitespace-nowrap px-3 py-2 text-right text-xs font-bold ${p.isActual ? "text-link" : "text-foreground"}`}
+                  className={cn("px-3 text-right", p.isActual && "bg-muted/50")}
                 >
                   {p.label}
-                </th>
+                </TableHead>
               ))}
-            </tr>
-          </thead>
-          <tbody>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {/* Income statement */}
             <SectionRow title="Income Statement" span={cols} />
             <DataRow label="Revenue" periods={periods} get={(p) => p.revenue} />
@@ -471,16 +484,16 @@ export function ThreeStatementModelDemo() {
               kind="mult"
               indent
             />
-          </tbody>
+          </TableBody>
         </table>
       </div>
 
-      <p className="mt-4 font-mono text-xs text-muted-foreground">
-        Δassets = NI + Δpayables + Δaccrued + Δdebt − dividends = Δliabilities + Δequity
-        &nbsp;→&nbsp; balance = 0 every period. Loss years bank an NOL + deferred-tax asset
-        (post-2017 80% cap); the deferred-tax add-back keeps cash tied.
-      </p>
-    </div>
+      <CardFooter className="text-muted-foreground">
+        Δassets = NI + Δpayables + Δaccrued + Δdebt − dividends = Δliabilities + Δequity, so balance
+        = 0 every period. Loss years bank an NOL + deferred-tax asset (post-2017 80% cap); the
+        deferred-tax add-back keeps cash tied.
+      </CardFooter>
+    </Card>
   );
 }
 
@@ -495,15 +508,19 @@ function Kpi({
   tone?: "neutral" | "ok" | "bad";
   icon?: ReactNode;
 }) {
-  const toneCls =
-    tone === "ok" ? "text-success" : tone === "bad" ? "text-destructive" : "text-foreground";
   return (
-    <div className="rounded-xl border border-border bg-muted px-3 py-2.5">
-      <div className="text-xs text-muted-foreground">{label}</div>
-      <div className={`mt-0.5 flex items-center gap-1.5 text-lg font-bold tabular-nums ${toneCls}`}>
+    <div>
+      <dt className="text-muted-foreground">{label}</dt>
+      <dd
+        className={cn(
+          "flex items-center gap-1.5 text-xl font-semibold tracking-tight tabular-nums",
+          tone === "ok" && "text-success",
+          tone === "bad" && "text-destructive",
+        )}
+      >
         {icon}
         {value}
-      </div>
+      </dd>
     </div>
   );
 }

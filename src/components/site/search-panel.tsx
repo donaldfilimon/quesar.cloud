@@ -1,6 +1,9 @@
-import { Command } from "cmdk";
+import { Command as CommandPrimitive } from "cmdk";
 import { Search as SearchIcon } from "lucide-react";
 import { useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Command, CommandEmpty, CommandItem, CommandList } from "@/components/ui/command";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import {
   destinationKey,
   rankHits,
@@ -23,63 +26,60 @@ export function SearchPanel({
   const [category, setCategory] = useState<SearchCategory>("all");
   const hits = useMemo(() => rankHits(catalog, query, category), [catalog, query, category]);
   return (
-    <Command shouldFilter={false} className="bg-card text-foreground">
-      <div className="flex items-center gap-3 border-b border-border px-4">
+    <Command shouldFilter={false} className="p-0">
+      <div className="flex items-center gap-2 border-b pr-2 pl-4">
         <SearchIcon className="size-4 shrink-0 text-muted-foreground" aria-hidden="true" />
-        <Command.Input
+        <CommandPrimitive.Input
           autoFocus
           aria-label="Search pages, products, and public repositories"
           value={query}
           onValueChange={setQuery}
           placeholder="Search the site"
-          className="h-14 min-w-0 w-full bg-transparent text-sm text-foreground outline-none placeholder:text-muted-foreground"
+          className="h-12 w-full min-w-0 bg-transparent text-base outline-none placeholder:text-muted-foreground sm:text-sm"
         />
+        <NativeSelect
+          size="sm"
+          aria-label="Category"
+          value={category}
+          onChange={(event) => setCategory(event.target.value as SearchCategory)}
+          className="shrink-0"
+        >
+          {searchCategories.map(([value, label]) => (
+            <NativeSelectOption key={value} value={value}>
+              {label}
+            </NativeSelectOption>
+          ))}
+        </NativeSelect>
       </div>
-      <div className="border-b border-border px-4 py-2">
-        <label className="flex items-center gap-3 text-sm">
-          Category
-          <select
-            aria-label="Category"
-            value={category}
-            onChange={(event) => setCategory(event.target.value as SearchCategory)}
-            className="min-w-0 flex-1 rounded-sm border border-border bg-background px-2 py-2 text-foreground"
-          >
-            {searchCategories.map(([value, label]) => (
-              <option key={value} value={value}>
-                {label}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <Command.List className="max-h-[min(24rem,50dvh)] overflow-y-auto py-2">
-        <Command.Empty className="px-4 py-6 text-sm text-muted-foreground">
-          No pages match that query.
-        </Command.Empty>
+      <CommandList className="max-h-[min(24rem,50dvh)] p-1">
+        <CommandEmpty>No pages match that query.</CommandEmpty>
         {hits.map((hit) => (
-          <Command.Item
+          <CommandItem
             key={destinationKey(hit)}
             value={destinationKey(hit)}
             onSelect={() => onSelect(hit)}
-            className="flex cursor-pointer flex-col items-start gap-0.5 px-4 py-3 data-[selected=true]:bg-muted"
+            className="cursor-pointer items-start justify-between gap-4 px-3 py-2.5 [&>svg]:hidden"
           >
-            <span className="text-xs text-muted-foreground">{hit.group}</span>
-            <span className="text-sm font-medium text-foreground">{hit.title}</span>
-            <span className="line-clamp-1 text-xs text-muted-foreground">{hit.body}</span>
-          </Command.Item>
+            <span className="flex min-w-0 flex-col gap-0.5">
+              <span className="font-medium">{hit.title}</span>
+              <span className="line-clamp-1 text-muted-foreground">{hit.body}</span>
+            </span>
+            <span className="shrink-0 text-xs leading-5 text-muted-foreground">{hit.group}</span>
+          </CommandItem>
         ))}
-      </Command.List>
+      </CommandList>
       {hits.length === 0 ? (
-        <button
+        <Button
           type="button"
-          className="m-4 min-h-11 text-sm text-primary"
+          variant="outline"
+          className="mx-auto mb-6"
           onClick={() => {
             setCategory("all");
             setQuery("");
           }}
         >
           Clear filters
-        </button>
+        </Button>
       ) : null}
     </Command>
   );

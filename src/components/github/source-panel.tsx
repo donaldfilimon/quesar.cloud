@@ -1,4 +1,6 @@
 import { Link } from "@/framework/router";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useGithubData } from "@/lib/use-github-data";
 import { README_NAMES } from "@/lib/github-readmes";
@@ -39,50 +41,55 @@ export function SourcePanel() {
   const first = cards[0]?.name ?? "abi";
 
   return (
-    <div className="min-w-0 overflow-hidden rounded-3xl bg-card ring-1 ring-border">
-      <div className="flex items-center justify-between gap-3 border-b border-border px-4 py-3">
-        <GithubSectionStatus
-          status={data?.sections.readmes}
-          loading={loading}
-          label="READMEs"
-          retry={retry}
-        />
-      </div>
+    <div className="flex min-w-0 flex-col gap-4">
+      <GithubSectionStatus
+        status={data?.sections.readmes}
+        loading={loading}
+        label="READMEs"
+        retry={retry}
+      />
       {!loading && !live.length ? (
-        <p className="border-b border-border px-4 py-2 text-xs text-muted-foreground">
+        <p className="text-sm text-muted-foreground">
           README excerpts could not be loaded, so each tab shows the repository's catalog summary.
         </p>
       ) : null}
       {cards.length ? (
-        <Tabs defaultValue={first} key={first}>
-          <TabsList aria-label="Repositories">
-            {cards.map((item) => (
-              <TabsTrigger key={item.name} value={item.name}>
-                {item.name}
-              </TabsTrigger>
-            ))}
-          </TabsList>
+        <Tabs defaultValue={first} key={first} className="min-w-0 gap-4">
+          <div className="-m-1 overflow-x-auto p-1">
+            <TabsList aria-label="Repositories">
+              {cards.map((item) => (
+                <TabsTrigger key={item.name} value={item.name}>
+                  {item.name}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+          </div>
           {cards.map((card) => (
-            <TabsContent key={card.name} value={card.name} className="p-5 sm:p-6">
-              <h3 className="text-2xl tracking-tight">{card.name}</h3>
-              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-                {card.excerpt}
-              </p>
-              {card.capturedAt ? (
-                <p className="mt-2 text-xs text-muted-foreground">
-                  From the snapshot taken when this site was built,{" "}
-                  <time dateTime={card.capturedAt}>
-                    {new Date(card.capturedAt).toLocaleDateString()}
-                  </time>
-                  .
-                </p>
-              ) : null}
-              <Link
-                to={pathForRepo(card.name) as never}
-                className="mt-5 inline-flex min-h-11 items-center text-sm font-medium text-link"
-              >
-                Open {card.name}
-              </Link>
+            <TabsContent key={card.name} value={card.name}>
+              <Card>
+                <CardHeader>
+                  <CardTitle>
+                    <h3 className="text-xl">{card.name}</h3>
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-3 text-base">
+                  <p className="max-w-2xl">{card.excerpt}</p>
+                  {card.capturedAt ? (
+                    <p className="text-sm text-muted-foreground">
+                      From the snapshot taken when this site was built,{" "}
+                      <time dateTime={card.capturedAt}>
+                        {new Date(card.capturedAt).toLocaleDateString()}
+                      </time>
+                      .
+                    </p>
+                  ) : null}
+                </CardContent>
+                <CardFooter>
+                  <Button asChild variant="outline">
+                    <Link to={pathForRepo(card.name) as never}>Open {card.name}</Link>
+                  </Button>
+                </CardFooter>
+              </Card>
             </TabsContent>
           ))}
         </Tabs>

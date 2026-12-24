@@ -1,5 +1,9 @@
 import { createFileRoute } from "@/framework/router";
-import { PageClose, PageHero, Section, Surface } from "@/components/site";
+import { PageClose, PageHero, Section } from "@/components/site";
+import { ChevronDownIcon } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { changelog } from "@/lib/mlai/categories/changelog";
 import type { Changelog } from "@/lib/mlai/schemas";
 import { pageHead } from "@/lib/seo";
@@ -15,24 +19,33 @@ export const Route = createFileRoute("/changelog")({
 
 function Entries({ entries }: { entries: Changelog }) {
   return (
-    <ol className="grid gap-4">
+    <ol className="flex flex-col gap-14">
       {entries.map((entry) => (
-        <li key={entry.version} id={entry.version} className="scroll-mt-28">
-          <Surface>
-            <p className="text-xs text-link">
-              {entry.version} · <time dateTime={entry.date}>{entry.date}</time>
-            </p>
-            <h3 className="mt-2 text-2xl">{entry.title}</h3>
-            <ul className="mt-4 space-y-2">
+        <li
+          key={entry.version}
+          id={entry.version}
+          className="grid scroll-mt-20 gap-x-10 gap-y-3 border-t pt-6 md:grid-cols-[12rem_minmax(0,1fr)]"
+        >
+          <p className="flex gap-3 text-muted-foreground md:flex-col md:gap-0.5">
+            <span className="font-medium text-foreground">{entry.version}</span>
+            <time dateTime={entry.date}>{entry.date}</time>
+          </p>
+          <div className="flex flex-col gap-5">
+            <h3 className="text-xl">{entry.title}</h3>
+            <ul className="flex max-w-[72ch] flex-col gap-4">
               {entry.items.map((item) => (
-                <li key={item.text} className="text-sm text-muted-foreground">
-                  <span className="text-xs text-muted-foreground">{item.cat}</span>
-                  {" — "}
-                  {item.text}
+                <li
+                  key={item.text}
+                  className="flex flex-col items-start gap-1.5 sm:flex-row sm:gap-4"
+                >
+                  <Badge variant="secondary" className="mt-0.5 sm:min-w-24">
+                    {item.cat}
+                  </Badge>
+                  <span>{item.text}</span>
                 </li>
               ))}
             </ul>
-          </Surface>
+          </div>
         </li>
       ))}
     </ol>
@@ -55,14 +68,21 @@ function ChangelogPage() {
         title="Before the Rust rewrite"
         lede="These entries describe the superseded Zig implementation. They are kept for provenance and are not current build or source guidance."
       >
-        <details className="group">
-          <summary className="cursor-pointer text-sm text-link">
-            Show the {archive.length} Zig-era entries
-          </summary>
-          <div className="mt-6">
+        <Collapsible>
+          <CollapsibleTrigger asChild>
+            <Button variant="outline" className="group/archive">
+              Show the {archive.length} Zig-era entries
+              <ChevronDownIcon
+                data-icon="inline-end"
+                className="group-aria-expanded/archive:rotate-180"
+              />
+            </Button>
+          </CollapsibleTrigger>
+          {/* Always in the page, so links to an old entry and crawlers still find it. */}
+          <CollapsibleContent forceMount className="mt-8 data-[state=closed]:hidden">
             <Entries entries={archive} />
-          </div>
-        </details>
+          </CollapsibleContent>
+        </Collapsible>
       </Section>
       <PageClose
         primary={{ to: "/docs", label: "Docs" }}

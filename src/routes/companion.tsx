@@ -1,5 +1,6 @@
 import { createFileRoute } from "@/framework/router";
 import { CopyGrid, HeroStatus, PageClose, PageHero, Section } from "@/components/site";
+import { cn } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 
 export const Route = createFileRoute("/companion")({
@@ -22,6 +23,7 @@ function CompanionPage() {
       </PageHero>
       <Section>
         <CopyGrid
+          heading="h2"
           items={[
             {
               title: "Illustrated local records",
@@ -38,17 +40,34 @@ function CompanionPage() {
           ]}
           columns="md:grid-cols-3"
         />
-        <div className="mt-8 overflow-hidden rounded-[24px] bg-card p-6 ring-1 ring-border">
-          <p className="text-xs text-link">Window</p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-[8rem_1fr]">
-            <div className="rounded-lg bg-background p-3 font-mono text-xs text-muted-foreground">
-              Threads · Claims · Memory
+        <figure className="mt-12">
+          <div
+            aria-hidden="true"
+            className="grid overflow-hidden rounded-xl border bg-card sm:grid-cols-[12rem_1fr]"
+          >
+            <div className="flex gap-1 border-b p-3 sm:flex-col sm:border-r sm:border-b-0">
+              {["Threads", "Claims", "Memory"].map((name, index) => (
+                <span
+                  key={name}
+                  className={cn(
+                    "rounded-lg px-2.5 py-1.5 text-sm",
+                    index ? "text-muted-foreground" : "bg-muted font-medium",
+                  )}
+                >
+                  {name}
+                </span>
+              ))}
             </div>
-            <div className="rounded-lg bg-background p-4 text-sm text-muted-foreground">
-              Browser illustration of companion chrome: threads, claims, and memory.
+            <div className="flex min-h-64 flex-col justify-end gap-3 p-4">
+              <span className="h-9 w-3/5 self-end rounded-xl bg-muted" />
+              <span className="h-20 w-4/5 rounded-xl border" />
+              <span className="mt-4 h-10 rounded-lg border bg-background" />
             </div>
           </div>
-        </div>
+          <figcaption className="mt-3 text-muted-foreground">
+            Browser illustration of companion chrome: threads, claims, and memory.
+          </figcaption>
+        </figure>
       </Section>
       <PageClose
         primary={{ to: "/abbey-app", label: "See the Abbey AI app" }}

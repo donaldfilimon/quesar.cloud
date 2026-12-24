@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useState } from "react";
 import { createFileRoute } from "@/framework/router";
-import { PageClose, PageHero, Section, Surface } from "@/components/site";
+import { AppFrame } from "@/components/app/app-frame";
+import { ErrorNote } from "@/components/app/states";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { AccountCard, NameForm, type SaveName } from "@/components/profile/account-card";
 import { DeleteAccountCard } from "@/components/profile/delete-account-card";
 import { PasskeysCard } from "@/components/profile/passkeys-card";
@@ -60,77 +69,67 @@ function ProfileInner({ user }: { user: AppUser }) {
   };
 
   return (
-    <>
-      <PageHero
-        title={account.name ?? account.email ?? "Operator"}
-        lede="Your account, the devices signed in to it, and billing. Field notes live under this account; workspace documents stay in this browser."
-      />
-      <Section>
+    <AppFrame
+      title={account.name ?? account.email ?? "Operator"}
+      lede="Your account, the devices signed in to it, and billing. Field notes live under this account; workspace documents stay in this browser."
+    >
+      <div className="flex max-w-3xl flex-col gap-6">
         {profile === "error" ? (
-          <p className="mb-4 text-sm text-warning" role="alert">
+          <ErrorNote>
             Account details could not be loaded. Showing what the session knows.
-          </p>
+          </ErrorNote>
         ) : null}
-        <div className="grid gap-4 md:grid-cols-2">
-          <AccountCard account={account} />
-          <NameForm initialName={account.name ?? ""} onSave={saveName} />
-        </div>
-        <div className="mt-4 grid gap-4 md:grid-cols-2">
-          <SessionsPanel />
-          <Surface>
-            <p className="text-xs text-muted-foreground">This device</p>
-            <p className="mt-2 text-sm text-muted-foreground">
-              Signed in. Notes are queried with your account id, not a client-supplied one.
-            </p>
-            <SignOutButton />
-          </Surface>
-          <PasskeysCard />
-        </div>
-      </Section>
-      <Section title="Plans">
+        <AccountCard account={account} />
+        <NameForm initialName={account.name ?? ""} onSave={saveName} />
+        <PasskeysCard />
+        <SessionsPanel />
+        <SignOutCard />
         <BillingPanel />
-      </Section>
-      <Section title="Delete account">
         <DeleteAccountCard
           email={account.email}
           hasPassword={Boolean(account.providers?.includes("credential"))}
         />
-      </Section>
-      <PageClose
-        primary={{ to: "/console", label: "Field console" }}
-        secondary={[{ to: "/console/workspace", label: "Console workspace" }]}
-      />
-    </>
+      </div>
+    </AppFrame>
   );
 }
 
-function SignOutButton() {
+function SignOutCard() {
   const [signingOut, setSigningOut] = useState(false);
   const [failed, setFailed] = useState(false);
   return (
-    <>
-      <Button
-        type="button"
-        variant="outline"
-        className="mt-4"
-        disabled={signingOut}
-        onClick={() => {
-          setSigningOut(true);
-          setFailed(false);
-          void signOut("/").catch(() => {
-            setSigningOut(false);
-            setFailed(true);
-          });
-        }}
-      >
-        {signingOut ? "Signing out…" : "Sign out"}
-      </Button>
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h2>This device</h2>
+        </CardTitle>
+        <CardDescription>
+          Signed in. Notes are queried with your account id, not a client-supplied one.
+        </CardDescription>
+        <CardAction>
+          <Button
+            type="button"
+            variant="outline"
+            disabled={signingOut}
+            onClick={() => {
+              setSigningOut(true);
+              setFailed(false);
+              void signOut("/").catch(() => {
+                setSigningOut(false);
+                setFailed(true);
+              });
+            }}
+          >
+            {signingOut ? "Signing out…" : "Sign out"}
+          </Button>
+        </CardAction>
+      </CardHeader>
       {failed ? (
-        <p role="alert" className="mt-2 text-sm text-destructive">
-          Sign-out failed. You are still signed in. Try again.
-        </p>
+        <CardContent>
+          <ErrorNote>Sign-out failed. You are still signed in. Try again.</ErrorNote>
+        </CardContent>
       ) : null}
-    </>
+    </Card>
   );
 }
 
@@ -206,7 +205,7 @@ function SessionsPanel() {
   }
 
   return (
-    <div className="grid gap-2">
+    <div className="flex flex-col gap-2">
       <SessionsCard
         state={state}
         busy={busy}

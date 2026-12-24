@@ -1,6 +1,6 @@
 import { createFileRoute } from "@/framework/router";
 import { AdminPanels } from "@/components/console/admin/admin-panels";
-import { PageClose, PageHero, RouteFrame, Section } from "@/components/site";
+import { AppFrame } from "@/components/app/app-frame";
 import { RequireSession } from "@/lib/auth/gates";
 
 export const Route = createFileRoute("/admin")({
@@ -20,22 +20,15 @@ export const Route = createFileRoute("/admin")({
 
 function AdminPage() {
   return (
-    <RouteFrame>
-      <RequireSession feature="Admin review">
-        {() => (
-          <>
-            <PageHero
-              title="Administrator review."
-              lede="Conversation audits across accounts, anonymous usage counts and contact inquiries. Every audit list, read and delete requires a reason and is written to the access log."
-              compact
-            />
-            <Section>
-              <AdminPanels />
-            </Section>
-            <PageClose primary={{ to: "/console", label: "Console" }} />
-          </>
-        )}
-      </RequireSession>
-    </RouteFrame>
+    <RequireSession feature="Admin review">
+      {() => (
+        <AppFrame
+          title="Administrator review."
+          lede="Conversation audits across accounts, anonymous usage counts and contact inquiries. Every audit list, read and delete requires a reason and is written to the access log."
+        >
+          <AdminPanels />
+        </AppFrame>
+      )}
+    </RequireSession>
   );
 }

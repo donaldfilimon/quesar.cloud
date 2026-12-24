@@ -1,8 +1,22 @@
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@/framework/router";
-import { Captions, CaptionsOff, Maximize, Pause, Play, Volume2, VolumeX } from "lucide-react";
+import {
+  Captions,
+  CaptionsOff,
+  CircleAlertIcon,
+  Maximize,
+  Pause,
+  Play,
+  Volume2,
+  VolumeX,
+} from "lucide-react";
+import { Alert, AlertAction, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { filmCuts, type FilmCut } from "./film-cuts";
+
+/** Buttons drawn over the picture keep white icons in both themes. */
+const onFilm = "hover:bg-white/20 hover:text-white dark:hover:bg-white/20";
 
 function clock(seconds: number) {
   if (!Number.isFinite(seconds)) return "--:--";
@@ -161,7 +175,7 @@ export function Trailer({
   }
 
   return (
-    <figure className={cn("overflow-hidden rounded-xl border border-border bg-card", className)}>
+    <figure className={cn("overflow-hidden rounded-xl border bg-card", className)}>
       <div
         ref={frameRef}
         className="relative bg-black"
@@ -236,7 +250,7 @@ export function Trailer({
           </span>
         </button>
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 flex flex-wrap items-center gap-2 bg-gradient-to-t from-black/80 to-transparent px-2 py-2 text-white sm:gap-3 sm:px-3 sm:py-3 [&>button]:pointer-events-auto [&>input]:pointer-events-auto">
-          <span className="font-mono text-xs tabular-nums">
+          <span className="text-xs tabular-nums">
             {clock(time)} / {clock(duration)}
           </span>
           <input
@@ -253,86 +267,89 @@ export function Trailer({
               if (videoRef.current) videoRef.current.currentTime = next;
               setTime(next);
             }}
-            className="h-1 flex-1 accent-primary"
+            className="h-1 flex-1 accent-white"
           />
-          <button
+          <Button
             type="button"
-            className="grid size-11 place-items-center"
+            variant="ghost"
+            size="icon-lg"
+            className={onFilm}
             aria-label="Show descriptions"
             aria-pressed={showText}
             onClick={() => setShowText((value) => !value)}
           >
-            {showText ? <Captions className="size-4" /> : <CaptionsOff className="size-4" />}
-          </button>
+            {showText ? <Captions /> : <CaptionsOff />}
+          </Button>
           {cut.hasAudio ? (
-            <button
+            <Button
               type="button"
-              className="grid size-11 place-items-center"
+              variant="ghost"
+              size="icon-lg"
+              className={onFilm}
               aria-label="Mute trailer"
               aria-pressed={muted}
               onClick={() => setMuted((value) => !value)}
             >
-              {muted ? <VolumeX className="size-4" /> : <Volume2 className="size-4" />}
-            </button>
+              {muted ? <VolumeX /> : <Volume2 />}
+            </Button>
           ) : null}
-          <button
+          <Button
             type="button"
-            className="grid size-11 place-items-center"
+            variant="ghost"
+            size="icon-lg"
+            className={onFilm}
             aria-label="Full screen"
             onClick={fullscreen}
           >
-            <Maximize className="size-4" />
-          </button>
+            <Maximize />
+          </Button>
         </div>
       </div>
-      <figcaption className="flex flex-col gap-4 px-4 py-4 sm:px-5">
+      <figcaption className="flex flex-col gap-5 p-4 sm:p-6">
         {error ? (
-          <div>
-            <p role="alert" className="text-sm text-foreground">
-              {error}
-            </p>
-            <button
-              type="button"
-              className="min-h-11 text-sm text-primary"
-              onClick={() => {
-                const video = videoRef.current;
-                if (!video) return;
-                resume.current = false;
-                video.load();
-                play(video);
-              }}
-            >
-              Retry playback
-            </button>
-          </div>
+          <Alert variant="destructive">
+            <CircleAlertIcon />
+            <AlertTitle>{error}</AlertTitle>
+            <AlertAction className="top-1">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  const video = videoRef.current;
+                  if (!video) return;
+                  resume.current = false;
+                  video.load();
+                  play(video);
+                }}
+              >
+                Retry playback
+              </Button>
+            </AlertAction>
+          </Alert>
         ) : null}
-        <div>
-          <p className="text-xs text-primary">{cut.title}</p>
-          <p className="mt-2 max-w-[66ch] text-base leading-7 text-foreground">{cut.caption}</p>
+        <div className="flex flex-col gap-1">
+          <p className="text-lg font-semibold tracking-tight">{cut.title}</p>
+          <p className="max-w-[66ch] text-muted-foreground">{cut.caption}</p>
         </div>
         {cuts.length > 1 ? (
           <div className="flex flex-wrap gap-2" role="group" aria-label="Trailer chapters">
             {cuts.map((item, itemIndex) => (
-              <button
+              <Button
                 key={item.id}
                 type="button"
+                variant={itemIndex === index ? "secondary" : "ghost"}
                 aria-current={itemIndex === index ? "true" : undefined}
                 onClick={() => choose(itemIndex)}
-                className={cn(
-                  "rounded-md px-3 py-2 text-sm",
-                  itemIndex === index
-                    ? "bg-primary/15 text-foreground"
-                    : "text-muted-foreground hover:bg-muted hover:text-foreground",
-                )}
               >
                 {itemIndex + 1}. {item.title}
-              </button>
+              </Button>
             ))}
           </div>
         ) : (
-          <Link to="/showcase" className="text-sm text-primary no-underline hover:underline">
-            Watch all three cuts
-          </Link>
+          <Button asChild variant="outline" className="self-start">
+            <Link to="/showcase">Watch all three cuts</Link>
+          </Button>
         )}
       </figcaption>
     </figure>

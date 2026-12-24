@@ -22,23 +22,21 @@ function GetStartedPage() {
         lede="Read first, try a browser preview, or run the software from source. Choose a path to see what is available and what you need. The linked pages explain each surface; repository READMEs are the setup authority."
       />
       <Section>
-        <div className="space-y-10">
+        <div className="flex flex-col gap-10">
           {startJourneys.map((journey) => (
             <article
               key={journey.id}
               id={journey.id}
-              className="grid scroll-mt-32 gap-6 border-t border-border pt-8 lg:grid-cols-[1fr_2fr]"
+              className="grid scroll-mt-20 gap-x-10 gap-y-6 border-t pt-8 lg:grid-cols-[1fr_2fr]"
             >
               <div>
-                <h2 className="text-3xl tracking-tight">{journey.title}</h2>
-                <p className="mt-3 text-sm text-link">{journey.availability}</p>
+                <h2 className="text-2xl">{journey.title}</h2>
+                <p className="mt-2 text-muted-foreground">{journey.availability}</p>
               </div>
               <div className="max-w-2xl">
-                <p className="text-lg leading-relaxed text-foreground">{journey.description}</p>
-                <h3 className="mt-5 font-medium text-foreground">Before you start</h3>
-                <p className="mt-2 leading-relaxed text-muted-foreground">
-                  {journey.prerequisites}
-                </p>
+                <p className="text-lg">{journey.description}</p>
+                <h3 className="mt-6 text-base">Before you start</h3>
+                <p className="mt-1 text-muted-foreground">{journey.prerequisites}</p>
                 <Button asChild className="mt-6">
                   <AppLink to={journey.href}>{journey.label}</AppLink>
                 </Button>
@@ -46,9 +44,9 @@ function GetStartedPage() {
             </article>
           ))}
         </div>
-        <p className="mt-14 text-sm text-muted-foreground">
+        <p className="mt-14 text-muted-foreground">
           Looking for the whole product family?{" "}
-          <Link to="/products" className="text-link">
+          <Link to="/products" className="text-link underline underline-offset-4">
             Compare products
           </Link>
           .

@@ -1,5 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Progress } from "@/components/ui/progress";
 import { CORPUS } from "./wdbx-demo-corpus";
 import { WdbxEngine, type Block, type Hit, type QueryStats } from "./wdbx-demo";
 
@@ -57,77 +67,71 @@ export function WdbxLiveDemo() {
   const topScore = hits.length ? Math.max(hits[0]?.score ?? 1e-6, 1e-6) : 1;
 
   return (
-    <div className="surface overflow-hidden">
-      {/* window chrome */}
-      <div className="flex items-center gap-2 border-b border-border px-4 py-3">
-        <span className="h-2.5 w-2.5 rounded-full bg-destructive/70" aria-hidden="true" />
-        <span className="h-2.5 w-2.5 rounded-full bg-warning/70" aria-hidden="true" />
-        <span className="h-2.5 w-2.5 rounded-full bg-primary/70" aria-hidden="true" />
-        <span className="ml-2 font-mono text-xs text-muted-foreground">
-          wdbx · live query — simulated in-browser · {engine.size} vectors · ℝ^{stats?.dim ?? 256}
-        </span>
-      </div>
-
-      <div className="p-5 md:p-6">
-        {/* input row */}
-        <div className="flex gap-2">
-          <input
-            className="min-w-0 flex-1 rounded-lg border border-border bg-background px-4 py-2.5 font-mono text-sm text-foreground placeholder:text-muted-foreground outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-ring/40"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            onKeyDown={(e) => e.key === "Enter" && run(query)}
-            placeholder="semantic query — try: persona blending weights"
-            spellCheck={false}
-            aria-label="Semantic query"
-          />
-          <Button type="button" onClick={() => run(query)} className="shrink-0">
-            Query →
-          </Button>
-        </div>
-
-        {/* presets */}
-        <div className="mt-3 flex flex-wrap gap-2">
-          {PRESETS.map((p) => (
-            <button
-              key={p}
-              type="button"
-              onClick={() => {
-                setQuery(p);
-                run(p);
-              }}
-              className="rounded-full border border-border px-3 py-1 font-mono text-xs text-muted-foreground transition-colors hover:border-primary/50 hover:text-link"
-            >
-              {p}
-            </button>
-          ))}
-        </div>
-
-        {/* results + stats */}
-        <div className="mt-6 grid gap-5 lg:grid-cols-[1fr_180px]">
-          <div className="space-y-3" aria-live="polite">
-            {hits.map((h) => (
-              <div key={h.doc.id} className="rounded-xl border border-border bg-muted p-4">
-                <div className="flex items-baseline justify-between gap-3">
-                  <div className="text-sm font-semibold text-foreground">{h.doc.title}</div>
-                  <div className="font-mono text-xs text-link tabular">{h.score.toFixed(4)}</div>
-                </div>
-                <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{h.doc.text}</p>
-                <div className="mt-3 h-1 overflow-hidden rounded-full bg-border">
-                  <div
-                    className="h-full rounded-full bg-primary"
-                    style={{ width: `${Math.max(4, (h.score / topScore) * 100)}%` }}
-                  />
-                </div>
-                <div className="mt-2 flex gap-4 text-xs text-muted-foreground">
-                  <span>modeled partition {h.partition}</span>
-                  <span>{h.doc.tag}</span>
-                  <span>cosine</span>
-                </div>
-              </div>
+    <Card className="[--card-spacing:--spacing(5)]">
+      <CardHeader>
+        <CardTitle className="text-lg font-semibold">wdbx live query</CardTitle>
+        <CardDescription>
+          simulated in-browser · {engine.size} vectors · ℝ^{stats?.dim ?? 256}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="flex flex-col gap-6">
+        <form
+          className="flex flex-col gap-3"
+          onSubmit={(event) => {
+            event.preventDefault();
+            run(query);
+          }}
+        >
+          <div className="flex gap-2">
+            <Input
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="semantic query, such as persona blending weights"
+              spellCheck={false}
+              aria-label="Semantic query"
+              className="h-9"
+            />
+            <Button type="submit">Query</Button>
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {PRESETS.map((p) => (
+              <Button
+                key={p}
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setQuery(p);
+                  run(p);
+                }}
+              >
+                {p}
+              </Button>
             ))}
           </div>
+        </form>
 
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-1 lg:content-start">
+        <div className="grid gap-x-10 gap-y-6 lg:grid-cols-[1fr_13rem]">
+          <ol className="divide-y border-y" aria-live="polite">
+            {hits.map((h) => (
+              <li key={h.doc.id} className="flex flex-col gap-2 py-4">
+                <div className="flex items-baseline justify-between gap-3">
+                  <p className="text-base font-medium">{h.doc.title}</p>
+                  <p className="font-mono tabular-nums">{h.score.toFixed(4)}</p>
+                </div>
+                <p className="text-muted-foreground">{h.doc.text}</p>
+                <Progress
+                  aria-label={`Cosine score of ${h.doc.title}, relative to the best match`}
+                  value={Math.max(4, (h.score / topScore) * 100)}
+                />
+                <p className="text-muted-foreground">
+                  modeled partition {h.partition} · {h.doc.tag} · cosine
+                </p>
+              </li>
+            ))}
+          </ol>
+
+          <dl className="grid grid-cols-2 gap-5 lg:grid-cols-1 lg:content-start">
             {[
               {
                 v: stats ? stats.ms.toFixed(2) + "ms" : "—",
@@ -137,40 +141,29 @@ export function WdbxLiveDemo() {
               { v: `${stats?.partitionsHit ?? "—"}/4`, k: "modeled partitions" },
               { v: `#${stats?.snapshot ?? "—"}`, k: "mvcc snapshot" },
             ].map((s) => (
-              <div key={s.k} className="rounded-xl border border-border bg-muted p-3.5">
-                <div className="font-mono text-lg font-semibold text-foreground tabular">{s.v}</div>
-                <div className="mt-1 text-xs text-muted-foreground">{s.k}</div>
+              <div key={s.k} className="flex flex-col-reverse justify-end">
+                <dt className="text-muted-foreground">{s.k}</dt>
+                <dd className="text-xl font-semibold tabular-nums">{s.v}</dd>
               </div>
             ))}
-          </div>
+          </dl>
         </div>
-
-        {/* block chain */}
-        <div className="mt-6 border-t border-border pt-5">
-          <div className="mb-3 text-xs text-muted-foreground">
-            query block chain — each block hashes its parent
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {blocks.map((b, i) => (
-              <span key={b.height} className="contents">
-                {i > 0 && (
-                  <span className="font-mono text-xs text-link/60" aria-hidden="true">
-                    ─⛓─
-                  </span>
-                )}
-                <span className="rounded-lg border border-primary/25 bg-primary/5 px-2.5 py-1.5">
-                  <span className="block font-mono text-xs text-link">
-                    #{b.height} · 0x{b.hash}
-                  </span>
-                  <span className="block max-w-40 truncate font-mono text-xs text-muted-foreground">
-                    {b.query}
-                  </span>
-                </span>
+      </CardContent>
+      <CardFooter className="flex-col items-start gap-3">
+        <p className="text-muted-foreground">query block chain — each block hashes its parent</p>
+        <ol className="flex flex-wrap gap-2">
+          {blocks.map((b) => (
+            <li key={b.height} className="rounded-lg border bg-background px-3 py-2">
+              <span className="block font-mono text-xs">
+                #{b.height} · 0x{b.hash}
               </span>
-            ))}
-          </div>
-        </div>
-      </div>
-    </div>
+              <span className="block max-w-44 truncate text-xs text-muted-foreground">
+                {b.query}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </CardFooter>
+    </Card>
   );
 }

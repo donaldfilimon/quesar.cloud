@@ -2,6 +2,7 @@ import {
   FolderOpenIcon,
   GlobeIcon,
   MessagesSquareIcon,
+  PanelLeftIcon,
   PlusIcon,
   SettingsIcon,
   ShapesIcon,
@@ -22,9 +23,9 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarProvider,
-  SidebarTrigger,
   useSidebar,
 } from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
 import { staticSite } from "@/lib/static-site";
 import { cn } from "@/lib/utils";
 
@@ -88,6 +89,23 @@ function AppNav() {
   ));
 }
 
+/** Phones only: from `md` up the sidebar is always on screen. */
+function SectionsButton() {
+  const { toggleSidebar } = useSidebar();
+  return (
+    <Button
+      type="button"
+      variant="outline"
+      size="sm"
+      className="mb-2 self-start md:hidden"
+      onClick={toggleSidebar}
+    >
+      <PanelLeftIcon data-icon="inline-start" />
+      Sections
+    </Button>
+  );
+}
+
 /**
  * The frame every working screen shares: one sidebar, one compact header. It sits under
  * the site header, and the site footer hides itself while a sidebar is on the page.
@@ -124,7 +142,7 @@ export function AppFrame({
         >
           <header className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex min-w-0 flex-col gap-2">
-              <SidebarTrigger className="-ml-2 md:hidden" />
+              <SectionsButton />
               <h1 className="text-2xl sm:text-3xl">{title}</h1>
               {lede ? <p className="max-w-[66ch] text-muted-foreground">{lede}</p> : null}
             </div>

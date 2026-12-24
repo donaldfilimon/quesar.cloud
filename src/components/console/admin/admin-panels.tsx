@@ -1,6 +1,15 @@
 import { Link } from "@/framework/router";
 import { useEffect, useState } from "react";
-import { Surface } from "@/components/site";
+import { ErrorNote, LoadingRows } from "@/components/app/states";
+import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { getAdminStatus, type AdminStatus } from "@/lib/console";
 import { unexpected } from "../format";
@@ -26,36 +35,35 @@ export function AdminPanels() {
     );
   }, []);
 
-  if (error) {
-    return (
-      <p role="alert" className="text-sm text-warning">
-        {error}
-      </p>
-    );
-  }
-  if (!status)
-    return <p className="text-sm text-muted-foreground">Checking administrator access…</p>;
+  if (error) return <ErrorNote>{error}</ErrorNote>;
+  if (!status) return <LoadingRows label="Checking administrator access…" rows={2} />;
 
   if (!status.admin) {
     return (
-      <Surface className="max-w-2xl">
-        <p className="text-xs text-link">Not an admin</p>
-        <p className="mt-3 text-sm text-foreground">{REFUSAL[status.reason]}</p>
-        <p className="mt-3 text-sm text-muted-foreground">
+      <Card className="max-w-2xl">
+        <CardHeader>
+          <CardTitle>
+            <h2>Not an admin</h2>
+          </CardTitle>
+          <CardDescription>{REFUSAL[status.reason]}</CardDescription>
+        </CardHeader>
+        <CardContent className="text-muted-foreground">
           Administrator access needs both: an email on the{" "}
-          <code className="font-mono text-xs">ADMIN_EMAILS</code> allowlist, and a Google or X
-          linked Google or Apple account. Every admin read and delete is reason-logged.
-        </p>
-        <Link to="/console" className="mt-4 inline-flex min-h-11 items-center text-sm text-link">
-          Back to the console
-        </Link>
-      </Surface>
+          <code className="font-mono text-xs">ADMIN_EMAILS</code> allowlist, and a linked Google or
+          Apple account. Every admin read and delete is reason-logged.
+        </CardContent>
+        <CardFooter>
+          <Button asChild variant="outline">
+            <Link to="/console">Back to the console</Link>
+          </Button>
+        </CardFooter>
+      </Card>
     );
   }
 
   return (
-    <Tabs defaultValue="audits">
-      <TabsList aria-label="Admin sections" className="mb-8 px-0">
+    <Tabs defaultValue="audits" className="gap-6">
+      <TabsList aria-label="Admin sections" className="max-w-full">
         <TabsTrigger value="audits">Audit review</TabsTrigger>
         <TabsTrigger value="telemetry">Telemetry</TabsTrigger>
         <TabsTrigger value="inquiries">Inquiries</TabsTrigger>

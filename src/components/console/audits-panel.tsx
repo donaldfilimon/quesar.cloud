@@ -1,18 +1,17 @@
-import { Download, Eye, Trash2 } from "lucide-react";
+import { DownloadIcon, EyeIcon, FileLockIcon, Trash2Icon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { Confirm } from "@/components/app/confirm";
+import { EmptyNote, ErrorNote, LoadingRows } from "@/components/app/states";
 import { Button } from "@/components/ui/button";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import {
   deleteMyAudit,
   listMyAudits,
@@ -100,90 +99,88 @@ export function AuditsPanel() {
   }
 
   return (
-    <div className="grid gap-6">
-      <div className="max-w-3xl">
-        <h2 className="text-lg text-foreground">Your encrypted audits</h2>
-        <p className="mt-2 text-sm text-muted-foreground">
+    <div className="flex flex-col gap-6">
+      <div className="flex max-w-3xl flex-col gap-2">
+        <h2 className="text-lg">Your encrypted audits</h2>
+        <p className="text-muted-foreground">
           Read, export or delete your live conversation records. Each is sealed with AES-256-GCM and
           expires one year after it was written. Listing, reading, exporting and deleting are all
           recorded in the access log.
         </p>
       </div>
-      {error ? (
-        <p role="alert" className="text-sm text-warning">
-          {error}
-        </p>
-      ) : null}
-      {audits === null && !error ? (
-        <p className="text-sm text-muted-foreground">Loading your audits…</p>
-      ) : null}
+      {error ? <ErrorNote>{error}</ErrorNote> : null}
+      {audits === null && !error ? <LoadingRows label="Loading your audits…" /> : null}
       {audits?.length === 0 ? (
-        <p className="text-sm text-muted-foreground">
-          No durable conversations yet. A chat reply creates one.
-        </p>
+        <EmptyNote icon={FileLockIcon} title="No durable conversations yet.">
+          A chat reply creates one.
+        </EmptyNote>
       ) : null}
       {audits && audits.length > 0 ? (
-        <ul className="grid gap-3">
-          {audits.map((audit) => (
-            <li
-              key={audit.id}
-              className="grid gap-3 rounded-lg bg-card p-4 ring-1 ring-border sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
-            >
-              <div className="min-w-0">
-                <p className="font-mono text-xs text-foreground">
-                  {audit.provider} · {audit.model}
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {when(audit.createdAt)} · expires {day(audit.expiresAt)}
-                </p>
-              </div>
-              <div className="flex gap-1">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  aria-label="View audit"
-                  disabled={busy}
-                  onClick={() => void open(audit.id)}
-                >
-                  <Eye className="size-4" aria-hidden />
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  aria-label="Export audit"
-                  disabled={busy}
-                  onClick={() => void open(audit.id, true)}
-                >
-                  <Download className="size-4" aria-hidden />
-                </Button>
-                <AlertDialog>
-                  <AlertDialogTrigger asChild>
-                    <Button variant="ghost" size="sm" aria-label="Delete audit" disabled={busy}>
-                      <Trash2 className="size-4" aria-hidden />
+        <Table aria-label="Your audits">
+          <TableHeader>
+            <TableRow>
+              <TableHead>Model</TableHead>
+              <TableHead>Stored</TableHead>
+              <TableHead className="hidden sm:table-cell">Expires</TableHead>
+              <TableHead className="text-right">
+                <span className="sr-only">Actions</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {audits.map((audit) => (
+              <TableRow key={audit.id}>
+                <TableCell className="font-medium whitespace-normal">
+                  {audit.provider} / {audit.model}
+                </TableCell>
+                <TableCell className="whitespace-normal text-muted-foreground">
+                  {when(audit.createdAt)}
+                </TableCell>
+                <TableCell className="hidden text-muted-foreground sm:table-cell">
+                  {day(audit.expiresAt)}
+                </TableCell>
+                <TableCell>
+                  <div className="flex justify-end gap-1">
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label="View audit"
+                      disabled={busy}
+                      onClick={() => void open(audit.id)}
+                    >
+                      <EyeIcon aria-hidden />
                     </Button>
-                  </AlertDialogTrigger>
-                  <AlertDialogContent>
-                    <AlertDialogHeader>
-                      <AlertDialogTitle>Delete this audit now?</AlertDialogTitle>
-                      <AlertDialogDescription>
-                        The live encrypted record is removed from your account and the deletion is
-                        logged. This site cannot restore it.
-                      </AlertDialogDescription>
-                    </AlertDialogHeader>
-                    <AlertDialogFooter>
-                      <AlertDialogCancel>Keep</AlertDialogCancel>
-                      <AlertDialogAction onClick={() => void remove(audit.id)}>
-                        Delete
-                      </AlertDialogAction>
-                    </AlertDialogFooter>
-                  </AlertDialogContent>
-                </AlertDialog>
-              </div>
-            </li>
-          ))}
-        </ul>
+                    <Button
+                      variant="ghost"
+                      size="icon-sm"
+                      aria-label="Export audit"
+                      disabled={busy}
+                      onClick={() => void open(audit.id, true)}
+                    >
+                      <DownloadIcon aria-hidden />
+                    </Button>
+                    <Confirm
+                      title="Delete this audit now?"
+                      description="The live encrypted record is removed from your account and the deletion is logged. This site cannot restore it."
+                      onConfirm={() => void remove(audit.id)}
+                    >
+                      <Button
+                        variant="ghost"
+                        size="icon-sm"
+                        aria-label="Delete audit"
+                        disabled={busy}
+                      >
+                        <Trash2Icon aria-hidden />
+                      </Button>
+                    </Confirm>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       ) : null}
-      {selected ? <AuditView audit={selected} onClose={() => setSelected(null)} /> : null}
+      <AuditView audit={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { clientExperience } from "@/lib/mlai/categories/client-experience";
 import { createFileRoute } from "@/framework/router";
-import { PageClose, PageHero, RouteFrame, Section } from "@/components/site";
+import { HeroAvailability, PageClose, PageHero, RouteFrame, Section } from "@/components/site";
 import { ShowcaseWall } from "@/components/site/showcase-wall";
 import { Trailer } from "@/components/site/trailer";
 import { TrailerEditions } from "@/components/site/trailer-editions";
@@ -66,20 +66,11 @@ function ShowcasePage() {
       <PageHero
         title={clientExperience.landingIntros.showcase.title}
         lede={clientExperience.landingIntros.showcase.lede}
-      />
-      <Section>
-        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
+      >
+        <HeroAvailability source={clientExperience.landingIntros.showcase.sources[0]}>
           {clientExperience.landingIntros.showcase.availability}
-        </p>
-        <a
-          href={clientExperience.landingIntros.showcase.sources[0]}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-4 inline-block text-sm text-link underline underline-offset-4"
-        >
-          Inspect the source behind this page
-        </a>
-      </Section>
+        </HeroAvailability>
+      </PageHero>
       <Section>
         <TrailerEditions />
       </Section>

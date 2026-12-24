@@ -3,17 +3,29 @@
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport, type UIMessage } from "ai";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
+import { InfoIcon, MessagesSquareIcon, TriangleAlertIcon } from "lucide-react";
 import { toast } from "sonner";
-import { Conversation, ConversationEmpty } from "@/components/ai-elements/conversation";
-import { Message, MessageContent } from "@/components/ai-elements/message";
 import {
   PromptInput,
   PromptInputSubmit,
   PromptInputTextarea,
 } from "@/components/ai-elements/prompt-input";
-import { Response } from "@/components/ai-elements/response";
 import { Sources } from "@/components/ai-elements/sources";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Bubble, BubbleContent } from "@/components/ui/bubble";
 import { Button } from "@/components/ui/button";
+import { Empty, EmptyDescription, EmptyHeader, EmptyMedia } from "@/components/ui/empty";
+import { InputGroupButton } from "@/components/ui/input-group";
+import { Marker, MarkerContent } from "@/components/ui/marker";
+import { Message, MessageContent, MessageFooter } from "@/components/ui/message";
+import {
+  MessageScroller,
+  MessageScrollerButton,
+  MessageScrollerContent,
+  MessageScrollerItem,
+  MessageScrollerProvider,
+  MessageScrollerViewport,
+} from "@/components/ui/message-scroller";
 import type { CatalogHit } from "@/lib/catalog-search";
 import {
   CHAT_CONTEXT_MESSAGES,
@@ -156,94 +168,153 @@ export function StreamChat({
 
   if (staticSite) {
     return (
-      <p className="text-sm text-muted-foreground">
-        Live streaming chat runs on the server deployment. This static preview keeps the catalog
-        explorer and orientation surfaces only.
-      </p>
+      <Alert role="note">
+        <InfoIcon />
+        <AlertDescription>
+          Live streaming chat runs on the server deployment. This static preview keeps the catalog
+          explorer and orientation surfaces only.
+        </AlertDescription>
+      </Alert>
     );
   }
 
   return (
-    <div className="grid gap-4">
-      <Conversation>
-        {messages.length === 0 ? (
-          <ConversationEmpty>
-            {empty ?? "No turns yet. Ask a question grounded in the on-site catalog."}
-          </ConversationEmpty>
-        ) : (
-          messages.map((message) => (
-            <Message key={message.id} from={message.role === "user" ? "user" : "assistant"}>
-              <MessageContent>
-                <Response>{messageText(message)}</Response>
-                {conversationId && message.role === "assistant" && !busy ? (
-                  <SaveReply text={messageText(message)} conversationId={conversationId} />
+    <div className="flex flex-col gap-5">
+      {messages.length === 0 ? (
+        <Empty className="min-h-48 border">
+          <EmptyHeader>
+            <EmptyMedia variant="icon">
+              <MessagesSquareIcon />
+            </EmptyMedia>
+            <EmptyDescription>
+              {empty ?? "No turns yet. Ask a question grounded in the on-site catalog."}
+            </EmptyDescription>
+          </EmptyHeader>
+        </Empty>
+      ) : (
+        <MessageScrollerProvider autoScroll defaultScrollPosition="end">
+          <MessageScroller className="h-auto max-h-[min(36rem,60svh)]">
+            <MessageScrollerViewport aria-label="Messages">
+              <MessageScrollerContent className="pb-6">
+                {messages.map((message) => {
+                  const mine = message.role === "user";
+                  const text = messageText(message);
+                  return (
+                    <MessageScrollerItem
+                      key={message.id}
+                      messageId={message.id}
+                      scrollAnchor={mine}
+                    >
+                      <Message align={mine ? "end" : "start"}>
+                        <MessageContent>
+                          <span className="sr-only">{mine ? "You" : "Assistant"}</span>
+                          {text ? (
+                            <Bubble
+                              variant={mine ? "muted" : "ghost"}
+                              align={mine ? "end" : "start"}
+                            >
+                              <BubbleContent className="whitespace-pre-wrap">{text}</BubbleContent>
+                            </Bubble>
+                          ) : null}
+                          {conversationId && !mine && !busy ? (
+                            <MessageFooter>
+                              <SaveReply text={text} conversationId={conversationId} />
+                            </MessageFooter>
+                          ) : null}
+                        </MessageContent>
+                      </Message>
+                    </MessageScrollerItem>
+                  );
+                })}
+                {hits.length > 0 && !busy ? (
+                  <MessageScrollerItem>
+                    <Sources hits={hits} />
+                  </MessageScrollerItem>
                 ) : null}
-              </MessageContent>
-            </Message>
-          ))
-        )}
-      </Conversation>
+                {busy ? (
+                  <MessageScrollerItem>
+                    <Marker role="status">
+                      <MarkerContent className="shimmer motion-reduce:shimmer-none">
+                        Writing and sealing the reply…
+                      </MarkerContent>
+                    </Marker>
+                  </MessageScrollerItem>
+                ) : null}
+              </MessageScrollerContent>
+            </MessageScrollerViewport>
+            <MessageScrollerButton />
+          </MessageScroller>
+        </MessageScrollerProvider>
+      )}
 
-      {busy ? (
-        <div role="status" className="flex items-center gap-3 text-sm text-muted-foreground">
-          Writing and sealing the reply…
-          <Button type="button" variant="outline" size="sm" onClick={() => void stop()}>
-            Stop
-          </Button>
-        </div>
-      ) : null}
       {messages.length > CHAT_CONTEXT_MESSAGES ? (
-        <p className="text-xs text-muted-foreground">
-          The model sees the latest {CHAT_CONTEXT_MESSAGES} messages of this conversation.
-        </p>
+        <Marker variant="separator">
+          <MarkerContent>
+            The model sees the latest {CHAT_CONTEXT_MESSAGES} messages of this conversation.
+          </MarkerContent>
+        </Marker>
       ) : null}
-      {hits.length > 0 ? <Sources hits={hits} /> : null}
 
       {error ? (
-        <p role="alert" className="text-sm text-destructive">
-          {chatErrorText(error.message)}{" "}
-          <button
-            type="button"
-            className="underline disabled:opacity-50"
-            disabled={!ready}
-            onClick={() => void regenerate()}
-          >
-            Try again
-          </button>
-        </p>
+        <Alert variant="destructive">
+          <TriangleAlertIcon />
+          <AlertDescription className="flex flex-wrap items-center justify-between gap-3">
+            {chatErrorText(error.message)}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={!ready}
+              onClick={() => void regenerate()}
+            >
+              Try again
+            </Button>
+          </AlertDescription>
+        </Alert>
       ) : null}
       {!ready && disabledReason ? (
         <p className="text-sm text-muted-foreground">{disabledReason}</p>
       ) : null}
 
-      <PromptInput onSubmit={onSubmit}>
-        <div className="flex items-start justify-between gap-3">
-          <PromptInputTextarea
-            label="Prompt"
-            hint={hint ?? "A model reply is shown only after its encrypted audit record is stored."}
-            value={prompt}
-            maxLength={maxLength}
-            disabled={!ready || busy}
-            placeholder={placeholder}
-            onChange={(event) => setPrompt(event.target.value)}
-          />
-          {messages.length > 0 && !conversationId ? (
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              aria-label="Clear local conversation"
-              onClick={() => {
-                setMessages([]);
-                lastAudit.current = null;
-                clearError();
-              }}
-            >
-              Clear
-            </Button>
-          ) : null}
-        </div>
-        <PromptInputSubmit disabled={!ready || !prompt.trim()} busy={busy} />
+      <PromptInput onSubmit={(event) => void onSubmit(event)}>
+        <PromptInputTextarea
+          label="Prompt"
+          labelHidden
+          hint={hint ?? "A model reply is shown only after its encrypted audit record is stored."}
+          value={prompt}
+          maxLength={maxLength}
+          disabled={!ready || busy}
+          placeholder={placeholder}
+          onChange={(event) => setPrompt(event.target.value)}
+          actions={
+            <>
+              {messages.length > 0 && !conversationId ? (
+                <InputGroupButton
+                  size="sm"
+                  aria-label="Clear local conversation"
+                  onClick={() => {
+                    setMessages([]);
+                    lastAudit.current = null;
+                    clearError();
+                  }}
+                >
+                  Clear
+                </InputGroupButton>
+              ) : null}
+              {busy ? (
+                <InputGroupButton
+                  size="sm"
+                  variant="outline"
+                  className="text-foreground"
+                  onClick={() => void stop()}
+                >
+                  Stop
+                </InputGroupButton>
+              ) : null}
+              <PromptInputSubmit disabled={!ready || !prompt.trim()} busy={busy} />
+            </>
+          }
+        />
       </PromptInput>
     </div>
   );

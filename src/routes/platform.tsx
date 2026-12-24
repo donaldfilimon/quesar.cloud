@@ -1,14 +1,14 @@
+import { ChevronRightIcon } from "lucide-react";
 import { clientExperience } from "@/lib/mlai/categories/client-experience";
 import { createFileRoute, Link } from "@/framework/router";
-import { ChipCutaway } from "@/components/diagram/chip-cutaway";
 import {
   DataTable,
+  HeroAvailability,
   PageClose,
   PageHero,
   PersonaGrid,
   Section,
   SpecList,
-  Surface,
 } from "@/components/site";
 import { StatusBadge } from "@/components/site/status-badge";
 import { HomeControlPlane, HomeProductBoundary } from "@/components/site/home-sections";
@@ -34,38 +34,33 @@ function PlatformPage() {
       <PageHero
         title={clientExperience.landingIntros.platform.title}
         lede={clientExperience.landingIntros.platform.lede}
-      />
-      <Section>
-        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
+      >
+        <HeroAvailability source={clientExperience.landingIntros.platform.sources[0]}>
           {clientExperience.landingIntros.platform.availability}
-        </p>
-        <a
-          href={clientExperience.landingIntros.platform.sources[0]}
-          target="_blank"
-          rel="noreferrer"
-          className="mt-4 inline-block text-sm text-link underline underline-offset-4"
-        >
-          Inspect the source behind this page
-        </a>
-      </Section>
+        </HeroAvailability>
+      </PageHero>
 
       <Section title="Bottom to top.">
-        <div className="mb-10">
-          <ChipCutaway />
-        </div>
-        <div className="grid gap-4">
+        <ol className="divide-y border-y">
           {layers.map((layer) => (
-            <Link key={layer.name} to={layer.href} className="no-underline">
-              <Surface className="grid gap-3 sm:grid-cols-[8rem_1fr] sm:items-baseline">
-                <p className="text-xs text-muted-foreground">{layer.layer}</p>
-                <div>
-                  <h3 className="text-2xl">{layer.name}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{layer.body}</p>
-                </div>
-              </Surface>
-            </Link>
+            <li key={layer.name}>
+              <Link
+                to={layer.href}
+                className="group grid gap-x-10 gap-y-2 py-6 no-underline sm:grid-cols-[9rem_1fr_auto] sm:items-baseline"
+              >
+                <span className="text-muted-foreground">{layer.layer}</span>
+                <span className="flex flex-col gap-1.5">
+                  <h3 className="text-2xl group-hover:underline">{layer.name}</h3>
+                  <span className="max-w-2xl text-muted-foreground">{layer.body}</span>
+                </span>
+                <ChevronRightIcon
+                  className="hidden size-5 self-center text-muted-foreground sm:block"
+                  aria-hidden="true"
+                />
+              </Link>
+            </li>
           ))}
-        </div>
+        </ol>
       </Section>
 
       <Section
@@ -76,7 +71,7 @@ function PlatformPage() {
           rows={integrationApps}
           rowKey={(row) => row.path}
           columns={[
-            { header: "Path", className: "font-mono text-xs", cell: (row) => row.path },
+            { header: "Path", className: "font-mono", cell: (row) => row.path },
             { header: "Purpose", className: "text-muted-foreground", cell: (row) => row.purpose },
             { header: "Status", cell: (row) => <StatusBadge status={row.status} /> },
           ]}
@@ -98,18 +93,15 @@ function PlatformPage() {
       </Section>
 
       <Section title="Gama is not Quesar.">
-        <Surface>
-          <h3 className="text-xl">Gama</h3>
-          <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
-            A modular declarative Swift UI framework with TUI, Apple, WebAssembly, and embed
-            backends. It lives at{" "}
-            <Link to="/gama" className="text-link underline underline-offset-4">
-              Gama
-            </Link>
-            . It is not a Quesar product, not an Abbey runtime, and not evidence of a shipped
-            spatial engine.
-          </p>
-        </Surface>
+        <p className="max-w-[68ch]">
+          Gama is a modular declarative Swift UI framework with TUI, Apple, WebAssembly, and embed
+          backends. It lives at{" "}
+          <Link to="/gama" className="text-link underline underline-offset-4">
+            Gama
+          </Link>
+          . It is not a Quesar product, not an Abbey runtime, and not evidence of a shipped spatial
+          engine.
+        </p>
       </Section>
       <HomeControlPlane />
       <HomeProductBoundary />

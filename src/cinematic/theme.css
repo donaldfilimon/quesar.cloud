@@ -99,3 +99,29 @@
   --font-display: var(--type-display);
   --font-mono: var(--type-mono);
 }
+
+/* Section labels in the marketing and console boards; each kit adjusts them further. */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: 0.01em;
+  color: var(--muted-foreground);
+}
+
+.eyebrow::before {
+  content: "";
+  flex: none;
+  width: 0.55rem;
+  height: 0.55rem;
+  border: 1.5px solid var(--link);
+}
+
+/* Holds the active marker in the design board's navigation. */
+.nav-link {
+  position: relative;
+}

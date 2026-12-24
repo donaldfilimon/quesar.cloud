@@ -20,10 +20,10 @@ const PANELS = {
 export function StudioTabs({ tab, onTab }: { tab: StudioTab; onTab: (tab: StudioTab) => void }) {
   const index = useStudioIndex();
   return (
-    <Tabs value={tab} onValueChange={(value) => onTab(value as StudioTab)}>
-      <TabsList aria-label="Studio sections" className="mb-8 px-0">
+    <Tabs className="gap-8" value={tab} onValueChange={(value) => onTab(value as StudioTab)}>
+      <TabsList aria-label="Studio sections" className="h-auto! max-w-full flex-wrap justify-start">
         {STUDIO_TABS.map((id) => (
-          <TabsTrigger key={id} value={id} className="capitalize">
+          <TabsTrigger key={id} value={id} className="h-7 flex-none px-3 capitalize">
             {id === "api" ? "API keys" : id}
           </TabsTrigger>
         ))}

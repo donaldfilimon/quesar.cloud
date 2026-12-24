@@ -1,31 +1,33 @@
 import { Link } from "@/framework/router";
 import { formatDistanceToNow } from "date-fns";
+import { CopyIcon, InfoIcon, NotebookPenIcon, SearchIcon, Trash2Icon } from "lucide-react";
 import { type FormEvent, useEffect, useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Surface } from "@/components/site";
+import { Confirm } from "@/components/app/confirm";
+import { EmptyNote, ErrorNote, LoadingRows } from "@/components/app/states";
 import { StatusBadge } from "@/components/site/status-badge";
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-  AlertDialogTrigger,
-} from "@/components/ui/alert-dialog";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import {
   Select,
   SelectContent,
+  SelectGroup,
   SelectItem,
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Separator } from "@/components/ui/separator";
+import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { architectureNodes } from "@/lib/mlai/categories/architecture";
 import { addNote, deleteNote, listNotes } from "@/lib/workspace";
@@ -123,148 +125,169 @@ export function NotesPanel({ initialNode }: { initialNode?: string }) {
   });
 
   return (
-    <div>
+    <div className="flex flex-col gap-10">
       {initialNode ? (
-        <p className="mb-6 rounded-lg bg-card px-4 py-3 text-sm text-muted-foreground ring-1 ring-border">
-          From architecture: this form is attached to{" "}
-          <span className="text-foreground">{node?.name}</span>. Current versus not claimed is
-          listed beside it.
-        </p>
+        <Alert role="note">
+          <InfoIcon />
+          <AlertDescription>
+            From architecture: this form is attached to {node?.name}. Current versus not claimed is
+            listed beside it.
+          </AlertDescription>
+        </Alert>
       ) : null}
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.1fr)_minmax(16rem,0.7fr)]">
-        <form onSubmit={onSubmit} className="grid gap-3 rounded-xl bg-card p-5 ring-1 ring-border">
-          <div>
-            <Label htmlFor="note-node">Architecture node</Label>
-            <Select value={nodeId} onValueChange={setNodeId}>
-              <SelectTrigger id="note-node" className="mt-1" aria-label="Architecture node">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {architectureNodes.map((item) => (
-                  <SelectItem key={item.id} value={item.id}>
-                    {item.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          <div>
-            <Label htmlFor="note-body">Note</Label>
-            <Textarea
-              id="note-body"
-              className="mt-1"
-              required
-              maxLength={2000}
-              value={body}
-              onChange={(event) => {
-                setBody(event.target.value);
-                if (status === "error") setStatus("idle");
-              }}
-              placeholder={`What is current on ${node?.name}, and what is not claimed?`}
-            />
-            <p className="mt-1 font-mono text-xs text-muted-foreground">{body.length}/2000</p>
-          </div>
-          <Button type="submit" disabled={status === "saving" || body.trim().length === 0}>
-            {status === "saving" ? "Saving…" : "Save note"}
-          </Button>
-          {status === "error" ? (
-            <p className="text-sm text-warning" role="alert">
-              Could not reach your notes.{" "}
-              <button type="button" className="underline" onClick={() => void refresh()}>
-                Retry
-              </button>
-            </p>
-          ) : null}
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+        <form onSubmit={onSubmit}>
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <h2>New field note</h2>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <FieldGroup>
+                <Field>
+                  <FieldLabel htmlFor="note-node">Architecture node</FieldLabel>
+                  <Select value={nodeId} onValueChange={setNodeId}>
+                    <SelectTrigger id="note-node" className="w-full" aria-label="Architecture node">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectGroup>
+                        {architectureNodes.map((item) => (
+                          <SelectItem key={item.id} value={item.id}>
+                            {item.name}
+                          </SelectItem>
+                        ))}
+                      </SelectGroup>
+                    </SelectContent>
+                  </Select>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="note-body">Note</FieldLabel>
+                  <Textarea
+                    id="note-body"
+                    className="min-h-32"
+                    required
+                    maxLength={2000}
+                    value={body}
+                    onChange={(event) => {
+                      setBody(event.target.value);
+                      if (status === "error") setStatus("idle");
+                    }}
+                    placeholder={`What is current on ${node?.name}, and what is not claimed?`}
+                  />
+                  <FieldDescription className="tabular-nums">{body.length}/2000</FieldDescription>
+                </Field>
+                {status === "error" ? (
+                  <ErrorNote onRetry={() => void refresh()}>Could not reach your notes.</ErrorNote>
+                ) : null}
+              </FieldGroup>
+            </CardContent>
+            <CardFooter className="justify-end">
+              <Button type="submit" disabled={status === "saving" || body.trim().length === 0}>
+                {status === "saving" ? <Spinner data-icon="inline-start" /> : null}
+                {status === "saving" ? "Saving…" : "Save note"}
+              </Button>
+            </CardFooter>
+          </Card>
         </form>
 
         {node ? (
-          <Surface>
-            <div className="flex items-center justify-between gap-3">
-              <p className="text-xs text-link">{node.name}</p>
-              <StatusBadge status={node.status} />
-            </div>
-            <p className="mt-3 text-sm text-muted-foreground">{node.detail}</p>
-            <p className="mt-4 text-xs text-success">Current</p>
-            <ul className="mt-1 space-y-1 text-sm text-muted-foreground">
-              {node.implemented.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            <Separator />
-            <p className="text-xs text-muted-foreground">Not claimed</p>
-            <ul className="mt-1 space-y-1 text-sm text-muted-foreground">
-              {node.notClaimed.map((item) => (
-                <li key={item}>{item}</li>
-              ))}
-            </ul>
-            <Link
-              to="/architecture"
-              search={{ node: node.id }}
-              className="mt-4 inline-flex min-h-11 items-center text-sm text-link"
-            >
-              Open in architecture
-            </Link>
-          </Surface>
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <h2>{node.name}</h2>
+              </CardTitle>
+              <CardAction>
+                <StatusBadge status={node.status} />
+              </CardAction>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-5">
+              <p className="text-muted-foreground">{node.detail}</p>
+              <NodeFacts title="Current" items={node.implemented} />
+              <NodeFacts title="Not claimed" items={node.notClaimed} />
+            </CardContent>
+            <CardFooter>
+              <Button asChild variant="outline" size="sm">
+                <Link to="/architecture" search={{ node: node.id }}>
+                  Open in architecture
+                </Link>
+              </Button>
+            </CardFooter>
+          </Card>
         ) : null}
       </div>
 
-      <div className="mt-10 grid gap-3 sm:grid-cols-[12rem_minmax(0,1fr)]">
-        <Select
-          value={filter}
-          onValueChange={(value) => {
-            setFilter(value);
-            if (value !== "all") setNodeId(value);
-          }}
-        >
-          <SelectTrigger aria-label="Filter notes by node">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All nodes ({notes.length})</SelectItem>
-            {architectureNodes.map((item) => {
-              const count = notes.filter((note) => note.node_id === item.id).length;
-              return (
-                <SelectItem key={item.id} value={item.id}>
-                  {item.name}
-                  {count ? ` (${count})` : ""}
-                </SelectItem>
-              );
-            })}
-          </SelectContent>
-        </Select>
-        <Input
-          value={query}
-          onChange={(event) => setQuery(event.target.value)}
-          placeholder="Search your notes"
-          aria-label="Search notes"
-        />
-      </div>
+      <section aria-labelledby="notes-list-title" className="flex flex-col gap-4">
+        <h2 id="notes-list-title" className="text-lg">
+          Your field notes
+        </h2>
+        <div className="grid gap-3 sm:grid-cols-[14rem_minmax(0,1fr)]">
+          <Select
+            value={filter}
+            onValueChange={(value) => {
+              setFilter(value);
+              if (value !== "all") setNodeId(value);
+            }}
+          >
+            <SelectTrigger aria-label="Filter notes by node" className="w-full">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectGroup>
+                <SelectItem value="all">All nodes ({notes.length})</SelectItem>
+                {architectureNodes.map((item) => {
+                  const count = notes.filter((note) => note.node_id === item.id).length;
+                  return (
+                    <SelectItem key={item.id} value={item.id}>
+                      {item.name}
+                      {count ? ` (${count})` : ""}
+                    </SelectItem>
+                  );
+                })}
+              </SelectGroup>
+            </SelectContent>
+          </Select>
+          <InputGroup>
+            <InputGroupAddon>
+              <SearchIcon aria-hidden />
+            </InputGroupAddon>
+            <InputGroupInput
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search your notes"
+              aria-label="Search notes"
+            />
+          </InputGroup>
+        </div>
 
-      <ul className="mt-6 space-y-3">
-        {status === "loading" ? (
-          <li className="text-sm text-muted-foreground">Loading your notes…</li>
-        ) : null}
+        {status === "loading" ? <LoadingRows label="Loading your notes…" /> : null}
         {visible.length === 0 && status !== "loading" ? (
-          <li className="text-sm text-muted-foreground">
-            {notes.length === 0
-              ? "No notes yet. Inspect the architecture, then write what you observed on this node."
-              : "No notes match that filter."}
-          </li>
+          notes.length === 0 ? (
+            <EmptyNote icon={NotebookPenIcon} title="No notes yet.">
+              Inspect the architecture, then write what you observed on this node.
+            </EmptyNote>
+          ) : (
+            <EmptyNote icon={SearchIcon} title="No notes match that filter." />
+          )
         ) : null}
-        {visible.map((note) => {
-          const named = architectureNodes.find((item) => item.id === note.node_id);
-          const when = noteWhen(note.created_at);
-          return (
-            <li key={note.id} className="rounded-lg bg-card p-4 ring-1 ring-border">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <p className="text-xs text-link">{named?.name ?? note.node_id}</p>
-                  {when ? <p className="mt-1 text-xs text-muted-foreground">{when}</p> : null}
-                </div>
+        {visible.length > 0 ? (
+          <ul className="flex flex-col divide-y border-y">
+            {visible.map((note) => (
+              <li key={note.id} className="flex flex-col gap-2 py-4">
                 <div className="flex items-center gap-3">
-                  <button
+                  <Badge variant="secondary">
+                    {architectureNodes.find((item) => item.id === note.node_id)?.name ??
+                      note.node_id}
+                  </Badge>
+                  <span className="flex-1 text-sm text-muted-foreground">
+                    {noteWhen(note.created_at)}
+                  </span>
+                  <Button
                     type="button"
-                    className="text-xs text-muted-foreground hover:text-foreground"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label="Copy"
                     onClick={() => {
                       void navigator.clipboard.writeText(note.body).then(
                         () => toast.success("Copied."),
@@ -272,38 +295,36 @@ export function NotesPanel({ initialNode }: { initialNode?: string }) {
                       );
                     }}
                   >
-                    Copy
-                  </button>
-                  <AlertDialog>
-                    <AlertDialogTrigger asChild>
-                      <button
-                        type="button"
-                        className="text-xs text-muted-foreground hover:text-foreground"
-                      >
-                        Delete
-                      </button>
-                    </AlertDialogTrigger>
-                    <AlertDialogContent>
-                      <AlertDialogHeader>
-                        <AlertDialogTitle>Delete this note?</AlertDialogTitle>
-                        <AlertDialogDescription>
-                          The note is removed from your account. This site cannot restore it.
-                        </AlertDialogDescription>
-                      </AlertDialogHeader>
-                      <AlertDialogFooter>
-                        <AlertDialogCancel>Keep</AlertDialogCancel>
-                        <AlertDialogAction onClick={() => void onDelete(note.id)}>
-                          Delete
-                        </AlertDialogAction>
-                      </AlertDialogFooter>
-                    </AlertDialogContent>
-                  </AlertDialog>
+                    <CopyIcon aria-hidden />
+                  </Button>
+                  <Confirm
+                    title="Delete this note?"
+                    description="The note is removed from your account. This site cannot restore it."
+                    onConfirm={() => void onDelete(note.id)}
+                  >
+                    <Button type="button" variant="ghost" size="icon-sm" aria-label="Delete">
+                      <Trash2Icon aria-hidden />
+                    </Button>
+                  </Confirm>
                 </div>
-              </div>
-              <p className="mt-3 whitespace-pre-wrap text-sm text-muted-foreground">{note.body}</p>
-            </li>
-          );
-        })}
+                <p className="max-w-[72ch] break-words whitespace-pre-wrap">{note.body}</p>
+              </li>
+            ))}
+          </ul>
+        ) : null}
+      </section>
+    </div>
+  );
+}
+
+function NodeFacts({ title, items }: { title: string; items: readonly string[] }) {
+  return (
+    <div className="flex flex-col gap-2">
+      <h3 className="text-sm">{title}</h3>
+      <ul className="flex list-disc flex-col gap-1 pl-4 text-muted-foreground">
+        {items.map((item) => (
+          <li key={item}>{item}</li>
+        ))}
       </ul>
     </div>
   );

@@ -2,8 +2,10 @@
 import { useNavigate } from "@/framework/router";
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import { createSite, isUncertain, listSites, recover } from "@/lib/quasar/api";
 import { CreateSiteBody } from "@/lib/quasar";
@@ -60,68 +62,82 @@ export function QuasarNewSite() {
       title="New site"
       lede="Describe a site. The service copies its Next.js template into ~/.quasar/sites/<slug> and runs a generation job with Claude, using the Anthropic credentials of the machine it runs on."
     >
-      <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,0.7fr)]">
+      <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
         <form
-          className="surface space-y-5 p-6"
           onSubmit={(event) => {
             event.preventDefault();
             submit();
           }}
         >
-          <div className="space-y-2">
-            <Label htmlFor="quasar-name">Name</Label>
-            <Input
-              id="quasar-name"
-              value={name}
-              maxLength={60}
-              autoComplete="off"
-              placeholder="Harbor"
-              onChange={(event) => setName(event.target.value)}
-            />
-            <p className="text-xs text-muted-foreground">
-              Up to 60 characters. The folder name is derived from it.
-            </p>
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="quasar-prompt">Prompt</Label>
-            <Textarea
-              id="quasar-prompt"
-              value={prompt}
-              maxLength={4000}
-              rows={8}
-              placeholder="A quiet landing page for a harbour-side bakery, with opening hours and a map link."
-              onChange={(event) => setPrompt(event.target.value)}
-            />
-            <p className="text-xs text-muted-foreground">{prompt.trim().length} / 4000</p>
-          </div>
-          <div className="flex flex-wrap items-center gap-3">
-            <Button type="submit" disabled={disabled}>
-              {pending ? "Creating…" : "Create site"}
-            </Button>
-            {uncertain ? (
-              <Button type="button" variant="outline" onClick={retry} disabled={pending}>
-                Retry: refresh state
-              </Button>
-            ) : null}
-          </div>
-          {error ? (
-            isUnreachable(error) && !uncertain ? (
-              <ServiceUnreachable origin={origin} error={error} />
-            ) : (
-              <Notice
-                tone="error"
-                title={uncertain ? "Outcome unknown" : "Could not create the site"}
-              >
-                <p>{errorText(error)}</p>
-                {uncertain ? (
-                  <p>
-                    The request may have reached the service. Refresh state before creating again,
-                    then check the sites list for a duplicate.
-                  </p>
+          <Card>
+            <CardHeader>
+              <CardTitle>
+                <h2>Describe the site</h2>
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <FieldGroup>
+                <Field>
+                  <FieldLabel htmlFor="quasar-name">Name</FieldLabel>
+                  <Input
+                    id="quasar-name"
+                    value={name}
+                    maxLength={60}
+                    autoComplete="off"
+                    placeholder="Harbor"
+                    onChange={(event) => setName(event.target.value)}
+                  />
+                  <FieldDescription>
+                    Up to 60 characters. The folder name is derived from it.
+                  </FieldDescription>
+                </Field>
+                <Field>
+                  <FieldLabel htmlFor="quasar-prompt">Prompt</FieldLabel>
+                  <Textarea
+                    id="quasar-prompt"
+                    className="min-h-44"
+                    value={prompt}
+                    maxLength={4000}
+                    rows={8}
+                    placeholder="A quiet landing page for a harbour-side bakery, with opening hours and a map link."
+                    onChange={(event) => setPrompt(event.target.value)}
+                  />
+                  <FieldDescription className="tabular-nums">
+                    {prompt.trim().length} / 4000
+                  </FieldDescription>
+                </Field>
+                {error ? (
+                  isUnreachable(error) && !uncertain ? (
+                    <ServiceUnreachable origin={origin} error={error} />
+                  ) : (
+                    <Notice
+                      tone="error"
+                      title={uncertain ? "Outcome unknown" : "Could not create the site"}
+                    >
+                      <p>{errorText(error)}</p>
+                      {uncertain ? (
+                        <p>
+                          The request may have reached the service. Refresh state before creating
+                          again, then check the sites list for a duplicate.
+                        </p>
+                      ) : null}
+                    </Notice>
+                  )
                 ) : null}
-              </Notice>
-            )
-          ) : null}
+              </FieldGroup>
+            </CardContent>
+            <CardFooter className="flex-wrap justify-end gap-2">
+              {uncertain ? (
+                <Button type="button" variant="outline" onClick={retry} disabled={pending}>
+                  Retry: refresh state
+                </Button>
+              ) : null}
+              <Button type="submit" disabled={disabled}>
+                {pending ? <Spinner data-icon="inline-start" /> : null}
+                {pending ? "Creating…" : "Create site"}
+              </Button>
+            </CardFooter>
+          </Card>
         </form>
         <Notice title="What happens">
           <p>

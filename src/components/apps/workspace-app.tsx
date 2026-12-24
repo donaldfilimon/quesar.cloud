@@ -2,10 +2,26 @@ import { AiConsentPanel } from "@/components/console/ai-consent-panel";
 import { useAiConsent } from "@/components/console/use-ai-consent";
 import { useHydrated } from "@/framework/router";
 import { useEffect, useRef, useState } from "react";
+import { FileTextIcon, PlusIcon, SearchIcon, Trash2Icon } from "lucide-react";
+import { Confirm } from "@/components/app/confirm";
+import { EmptyNote, ErrorNote } from "@/components/app/states";
 import { Button } from "@/components/ui/button";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Spinner } from "@/components/ui/spinner";
+import { Textarea } from "@/components/ui/textarea";
 import { askPersonaFromClient } from "@/lib/ai";
 import { useCurrentUserState } from "@/lib/auth/use-current-user";
 import { readStore, writeStore } from "@/lib/local-store";
+import { cn } from "@/lib/utils";
 import { staticSite } from "@/lib/static-site";
 import { ServerOnlyNotice } from "@/components/site/server-only-notice";
 
@@ -133,129 +149,178 @@ export function WorkspaceApp() {
   }
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card lg:grid lg:min-h-[32rem] lg:grid-cols-[16rem_minmax(0,1fr)_18rem]">
-      <aside className="border-b border-border lg:border-r lg:border-b-0">
-        <div className="flex items-center justify-between gap-2 px-3 py-3">
-          <p className="text-xs text-link">Documents</p>
-          <Button type="button" size="sm" onClick={createDoc}>
-            New
-          </Button>
-        </div>
-        <div className="px-3 pb-3">
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search documents"
-            aria-label="Search documents"
-            className="h-9 w-full rounded-md border border-input bg-background px-2 text-sm outline-none"
-          />
-        </div>
-        <ul>
-          {visible.map((doc) => (
-            <li key={doc.id} className="group flex items-stretch">
-              <button
-                type="button"
-                className={`min-h-11 flex-1 px-3 py-2 text-left text-sm ${doc.id === active ? "bg-primary/10 text-foreground" : "text-muted-foreground hover:bg-muted"}`}
-                onClick={() => openDoc(doc)}
-              >
-                <span className="block truncate">{doc.title || "Untitled"}</span>
-                <span className="mt-0.5 block font-mono text-xs text-muted-foreground">
-                  {new Date(doc.updated).toLocaleDateString()}
-                </span>
-              </button>
-              <button
-                type="button"
-                className="px-3 text-xs text-muted-foreground hover:text-foreground"
-                aria-label={`Delete ${doc.title || "Untitled"}`}
-                onClick={() => removeDoc(doc.id)}
-              >
-                Delete
-              </button>
-            </li>
-          ))}
-          {visible.length === 0 ? (
-            <li className="px-3 py-4 text-sm text-muted-foreground">No documents match.</li>
-          ) : null}
-        </ul>
-      </aside>
-      <div className="border-b border-border p-4 sm:p-5 lg:border-b-0 lg:border-r">
-        {current ? (
-          <>
-            <input
-              aria-label="Document title"
-              maxLength={200}
-              value={title}
-              onChange={(event) => {
-                setTitle(event.target.value);
-                persist(event.target.value, body);
-              }}
-              className="w-full bg-transparent text-2xl outline-none"
+    <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
+      <div className="overflow-hidden rounded-xl border md:grid md:min-h-[32rem] md:grid-cols-[15rem_minmax(0,1fr)]">
+        <section
+          aria-labelledby="workspace-documents"
+          className="flex flex-col gap-3 border-b p-3 md:border-r md:border-b-0"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <h2 id="workspace-documents" className="pl-1 text-sm">
+              Documents
+            </h2>
+            <Button type="button" size="sm" variant="outline" onClick={createDoc}>
+              <PlusIcon data-icon="inline-start" aria-hidden />
+              New
+            </Button>
+          </div>
+          <InputGroup>
+            <InputGroupAddon>
+              <SearchIcon aria-hidden />
+            </InputGroupAddon>
+            <InputGroupInput
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search documents"
+              aria-label="Search documents"
             />
-            <p className="mt-2 font-mono text-xs text-muted-foreground">
-              {words} words · saved in this browser
-            </p>
-            <textarea
-              aria-label="Document body"
-              value={body}
-              onChange={(event) => {
-                setBody(event.target.value);
-                persist(title, event.target.value);
-              }}
-              className="mt-4 min-h-72 w-full resize-y bg-transparent text-sm leading-relaxed text-muted-foreground outline-none"
-            />
-          </>
-        ) : null}
+          </InputGroup>
+          <ul className="flex flex-col gap-0.5">
+            {visible.map((doc) => (
+              <li
+                key={doc.id}
+                className={cn(
+                  "flex items-center rounded-lg pr-1",
+                  doc.id === active ? "bg-muted" : "hover:bg-muted/60",
+                )}
+              >
+                <button
+                  type="button"
+                  aria-current={doc.id === active ? "true" : undefined}
+                  className="min-h-11 min-w-0 flex-1 rounded-lg px-3 py-2 text-left text-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+                  onClick={() => openDoc(doc)}
+                >
+                  <span className="block truncate">{doc.title || "Untitled"}</span>
+                  <span className="block text-xs text-muted-foreground">
+                    {new Date(doc.updated).toLocaleDateString()}
+                  </span>
+                </button>
+                <Confirm
+                  title="Delete this document?"
+                  description="It is stored only in this browser, so it cannot be restored."
+                  onConfirm={() => removeDoc(doc.id)}
+                >
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={`Delete ${doc.title || "Untitled"}`}
+                  >
+                    <Trash2Icon aria-hidden />
+                  </Button>
+                </Confirm>
+              </li>
+            ))}
+            {visible.length === 0 ? (
+              <li className="px-1 py-2 text-sm text-muted-foreground">
+                {docs.length === 0 ? "No documents yet." : "No documents match."}
+              </li>
+            ) : null}
+          </ul>
+        </section>
+        <div className="flex min-w-0 flex-col gap-2 p-5 sm:p-6">
+          {current ? (
+            <>
+              <input
+                aria-label="Document title"
+                maxLength={200}
+                value={title}
+                onChange={(event) => {
+                  setTitle(event.target.value);
+                  persist(event.target.value, body);
+                }}
+                className="w-full rounded-md bg-transparent text-2xl font-semibold tracking-tight outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              />
+              <p className="text-sm text-muted-foreground">{words} words, saved in this browser</p>
+              <textarea
+                aria-label="Document body"
+                value={body}
+                onChange={(event) => {
+                  setBody(event.target.value);
+                  persist(title, event.target.value);
+                }}
+                className="mt-3 min-h-72 w-full max-w-[72ch] flex-1 resize-none rounded-md bg-transparent leading-relaxed outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
+              />
+            </>
+          ) : (
+            <EmptyNote
+              icon={FileTextIcon}
+              title="No document open"
+              action={
+                <Button type="button" onClick={createDoc}>
+                  New document
+                </Button>
+              }
+            >
+              Documents on this page stay in this browser.
+            </EmptyNote>
+          )}
+        </div>
       </div>
-      <aside className="p-4 sm:p-5">
-        <p className="text-xs text-link">Assistant</p>
+
+      <aside aria-label="Assistant" className="flex flex-col gap-6">
         {staticSite ? (
           <>
-            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-              Documents on this page stay in this browser.
-            </p>
-            <ServerOnlyNotice feature="Asking Abbey" compact className="mt-4" />
+            <p className="text-muted-foreground">Documents on this page stay in this browser.</p>
+            <ServerOnlyNotice feature="Asking Abbey" compact />
           </>
         ) : (
           <>
-            <p className="mt-2 text-xs text-muted-foreground">
-              {user
-                ? "Signed in. Live model is user-initiated and capped."
-                : "Local notes work offline. Sign in to ask Abbey."}
-            </p>
+            <Card>
+              <CardHeader>
+                <CardTitle>
+                  <h2>Ask Abbey</h2>
+                </CardTitle>
+                <CardDescription>
+                  {user
+                    ? "Signed in. Live model is user-initiated and capped."
+                    : "Local notes work offline. Sign in to ask Abbey."}
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-4">
+                <Field data-disabled={status === "asking" || undefined}>
+                  <FieldLabel htmlFor="workspace-question">Question</FieldLabel>
+                  <Textarea
+                    id="workspace-question"
+                    aria-label="Question for Abbey"
+                    disabled={status === "asking"}
+                    value={question}
+                    onChange={(event) => setQuestion(event.target.value.slice(0, 400))}
+                    className="min-h-24"
+                  />
+                  <FieldDescription>
+                    Ask Abbey sends this document’s title, the first 800 body characters, and your
+                    question to the configured model provider. A successful exchange is stored as a
+                    sealed audit before its reply is shown. Editing alone stays in this browser.
+                  </FieldDescription>
+                </Field>
+                {title.length > 200 ? (
+                  <ErrorNote>Shorten the title to 200 characters before asking.</ErrorNote>
+                ) : null}
+                {answer ? (
+                  status === "error" ? (
+                    <ErrorNote>{answer}</ErrorNote>
+                  ) : (
+                    <p role="status" className="border-t pt-4 leading-relaxed whitespace-pre-wrap">
+                      {answer}
+                    </p>
+                  )
+                ) : null}
+              </CardContent>
+              <CardFooter className="justify-end">
+                <Button
+                  type="button"
+                  onClick={() => void ask()}
+                  disabled={
+                    status === "asking" || !consent.ready || !question.trim() || title.length > 200
+                  }
+                >
+                  {status === "asking" ? <Spinner data-icon="inline-start" /> : null}
+                  {status === "asking" ? "Asking…" : "Ask Abbey"}
+                </Button>
+              </CardFooter>
+            </Card>
             <AiConsentPanel consent={consent} busy={status === "asking"} />
-            <p className="mt-3 text-xs text-muted-foreground">
-              Ask Abbey sends this document’s title, the first 800 body characters, and your
-              question to the configured model provider. A successful exchange is stored as a sealed
-              audit before its reply is shown. Editing alone stays in this browser.
-            </p>
-            {title.length > 200 ? (
-              <p role="alert">Shorten the title to 200 characters before asking.</p>
-            ) : null}
-            <textarea
-              aria-label="Question for Abbey"
-              disabled={status === "asking"}
-              value={question}
-              onChange={(event) => setQuestion(event.target.value.slice(0, 400))}
-              className="mt-3 min-h-24 w-full rounded-md bg-background px-3 py-2 text-sm ring-1 ring-border outline-none"
-            />
-            <Button
-              type="button"
-              className="mt-3"
-              onClick={() => void ask()}
-              disabled={
-                status === "asking" || !consent.ready || !question.trim() || title.length > 200
-              }
-            >
-              {status === "asking" ? "Asking…" : "Ask Abbey"}
-            </Button>
-            {answer ? (
-              <p
-                role={status === "error" ? "alert" : "status"}
-                className="mt-4 text-sm leading-relaxed text-muted-foreground"
-              >
-                {answer}
-              </p>
-            ) : null}
           </>
         )}
       </aside>

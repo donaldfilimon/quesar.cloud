@@ -1,4 +1,14 @@
-import { Surface } from "@/components/site";
+import { ErrorNote, LoadingRows } from "@/components/app/states";
+import { Badge } from "@/components/ui/badge";
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Item, ItemActions, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { Button } from "@/components/ui/button";
 import type { SessionRow } from "@/lib/auth/client";
 
@@ -31,61 +41,62 @@ export function SessionsCard({
 }) {
   const others = state.kind === "ready" ? state.sessions.filter((s) => !s.current) : [];
   return (
-    <Surface>
-      <p className="text-xs text-muted-foreground">Active sessions</p>
-      {state.kind === "loading" ? (
-        <p className="mt-3 text-sm text-muted-foreground">Loading sessions…</p>
-      ) : null}
-      {state.kind === "stale" ? (
-        <p className="mt-3 text-sm text-muted-foreground">
-          This sign-in is more than a day old. Sign out and sign in again to manage sessions.
-        </p>
-      ) : null}
-      {state.kind === "error" ? (
-        <p className="mt-3 text-sm text-warning" role="alert">
-          {state.message}
-        </p>
-      ) : null}
-      {state.kind === "ready" ? (
-        <ul className="mt-3 grid gap-3">
-          {state.sessions.map((session) => {
-            return (
-              <li
-                key={session.id}
-                className="flex flex-wrap items-start justify-between gap-3 border-t border-border pt-3"
-              >
-                <div className="min-w-0 text-sm">
-                  <p className="truncate text-foreground" title={session.userAgent ?? undefined}>
-                    {session.userAgent || "Unknown device"}
-                  </p>
-                  <p className="text-xs text-muted-foreground">
-                    {session.ipAddress ? `${session.ipAddress} · ` : ""}
-                    signed in {when(session.createdAt)} · expires {when(session.expiresAt)}
-                  </p>
-                </div>
-                {session.current ? (
-                  <span className="text-xs text-success">This device</span>
-                ) : (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={busy}
-                    onClick={() => onRevoke(session.id)}
-                  >
-                    Revoke
-                  </Button>
-                )}
+    <Card>
+      <CardHeader>
+        <CardTitle>
+          <h2>Active sessions</h2>
+        </CardTitle>
+        <CardDescription>
+          Revoked sessions are refused on the next server session check. An already-open page may
+          need a refresh.
+        </CardDescription>
+      </CardHeader>
+      <CardContent>
+        {state.kind === "loading" ? <LoadingRows label="Loading sessions…" rows={2} /> : null}
+        {state.kind === "stale" ? (
+          <p className="text-muted-foreground">
+            This sign-in is more than a day old. Sign out and sign in again to manage sessions.
+          </p>
+        ) : null}
+        {state.kind === "error" ? <ErrorNote>{state.message}</ErrorNote> : null}
+        {state.kind === "ready" ? (
+          <ul className="divide-y border-y">
+            {state.sessions.map((session) => (
+              <li key={session.id}>
+                <Item className="flex-nowrap px-0">
+                  <ItemContent className="min-w-0">
+                    <ItemTitle title={session.userAgent ?? undefined}>
+                      {session.userAgent || "Unknown device"}
+                    </ItemTitle>
+                    <ItemDescription className="line-clamp-none">
+                      Signed in {when(session.createdAt)}, expires {when(session.expiresAt)}
+                      {session.ipAddress ? `, from ${session.ipAddress}` : ""}
+                    </ItemDescription>
+                  </ItemContent>
+                  <ItemActions className="shrink-0">
+                    {session.current ? (
+                      <Badge variant="outline" className="text-success">
+                        This device
+                      </Badge>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        disabled={busy}
+                        onClick={() => onRevoke(session.id)}
+                      >
+                        Revoke
+                      </Button>
+                    )}
+                  </ItemActions>
+                </Item>
               </li>
-            );
-          })}
-        </ul>
-      ) : null}
-      <p className="mt-4 text-xs text-muted-foreground">
-        Revoked sessions are refused on the next server session check. An already-open page may need
-        a refresh.
-      </p>
-      <div className="mt-4 flex flex-wrap gap-2">
+            ))}
+          </ul>
+        ) : null}
+      </CardContent>
+      <CardFooter className="flex-wrap justify-end gap-2">
         <Button
           type="button"
           variant="outline"
@@ -97,7 +108,7 @@ export function SessionsCard({
         <Button type="button" variant="outline" disabled={busy} onClick={onSignOutEverywhere}>
           Sign out everywhere
         </Button>
-      </div>
-    </Surface>
+      </CardFooter>
+    </Card>
   );
 }

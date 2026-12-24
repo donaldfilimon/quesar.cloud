@@ -1,6 +1,8 @@
 import { Link } from "@/framework/router";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { cn } from "@/lib/utils";
+import { container } from "./section";
 
 const journeys = [
   { id: "home", to: "/", label: "Home" },
@@ -12,25 +14,26 @@ const journeys = [
 
 export function JourneyRail({ current }: { current: (typeof journeys)[number]["id"] }) {
   return (
-    <nav aria-label="Orientation journeys" className="border-b border-border">
-      <ScrollArea className="mx-auto w-full max-w-6xl">
-        <ul className="flex w-max gap-1 px-4 sm:px-6">
-          {journeys.map((item) => (
-            <li key={item.id}>
-              <Link
-                to={item.to}
-                className={cn(
-                  "inline-flex h-11 items-center px-3 text-sm no-underline",
-                  current === item.id
-                    ? "text-foreground"
-                    : "text-muted-foreground hover:text-foreground",
-                )}
-                aria-current={current === item.id ? "page" : undefined}
-              >
-                {item.label}
-              </Link>
-            </li>
-          ))}
+    <nav aria-label="Orientation journeys" className="border-y">
+      <ScrollArea className={container}>
+        <ul className="-mx-2.5 flex w-max gap-1 py-2">
+          {journeys.map((item) => {
+            const active = current === item.id;
+            return (
+              <li key={item.id}>
+                <Button
+                  asChild
+                  variant="ghost"
+                  size="sm"
+                  className={cn(active ? "bg-muted" : "text-muted-foreground")}
+                >
+                  <Link to={item.to} aria-current={active ? "page" : undefined}>
+                    {item.label}
+                  </Link>
+                </Button>
+              </li>
+            );
+          })}
         </ul>
         <ScrollBar orientation="horizontal" />
       </ScrollArea>

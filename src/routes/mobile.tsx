@@ -22,12 +22,8 @@ function MobilePage() {
         <HeroStatus status="partial" />
       </PageHero>
       <Section title="Notes stay in this browser.">
-        <div className="mx-auto max-w-md overflow-hidden rounded-[2rem] bg-card p-3 ring-1 ring-border">
-          <div className="rounded-[1.5rem] bg-background p-2">
-            <VaultApp />
-          </div>
-        </div>
-        <div className="mt-10">
+        <VaultApp />
+        <div className="mt-12">
           <CopyGrid
             items={[
               {

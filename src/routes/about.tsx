@@ -1,5 +1,5 @@
 import { createFileRoute } from "@/framework/router";
-import { BulletSurface, CopyGrid, PageClose, PageHero, Section } from "@/components/site";
+import { BulletList, CopyGrid, PageClose, PageHero, Section } from "@/components/site";
 import { SpecList } from "@/components/site/lab";
 import { about } from "@/lib/mlai/categories/about";
 import { aboutMission, aboutWhoWeAre } from "@/lib/mlai/pages";
@@ -20,14 +20,7 @@ function AboutPage() {
     <>
       <PageHero title="Safety before scale." lede={site.origin} />
       <Section title={aboutWhoWeAre.title} lede={aboutWhoWeAre.body}>
-        <ul className="grid gap-3 font-mono text-sm text-link sm:grid-cols-2">
-          {aboutWhoWeAre.identity.map((fact) => (
-            <li key={fact} className="flex items-center gap-3">
-              <span className="size-1.5 shrink-0 rounded-full bg-primary" aria-hidden="true" />
-              {fact}
-            </li>
-          ))}
-        </ul>
+        <BulletList items={aboutWhoWeAre.identity} />
       </Section>
       <Section title="What the company is for.">
         <CopyGrid
@@ -36,12 +29,12 @@ function AboutPage() {
       </Section>
       <Section title={aboutMission.title}>
         <div className="grid gap-8 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,0.8fr)] lg:items-start">
-          <p className="max-w-[66ch] text-lg leading-8 text-foreground">{aboutMission.body}</p>
+          <p className="max-w-[66ch] text-lg leading-8">{aboutMission.body}</p>
           <SpecList rows={aboutMission.facts} />
         </div>
       </Section>
       <Section title="Four lines we do not cross.">
-        <BulletSurface items={about.operatingPrinciples} />
+        <BulletList items={about.operatingPrinciples} />
       </Section>
       <Section title="Why on-device wins.">
         <CopyGrid

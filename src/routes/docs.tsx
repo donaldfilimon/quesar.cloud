@@ -1,5 +1,6 @@
+import { ChevronRightIcon } from "lucide-react";
 import { createFileRoute, Link } from "@/framework/router";
-import { PageClose, PageHero, RouteFrame, Section, Surface } from "@/components/site";
+import { PageClose, PageHero, RouteFrame, Section } from "@/components/site";
 import { DocSidebar } from "@/components/site/doc-nav";
 import { DocsHub } from "@/components/site/docs-hub";
 import { docs } from "@/lib/mlai/categories/docs";
@@ -28,6 +29,15 @@ export const Route = createFileRoute("/docs")({
   component: DocsPage,
 });
 
+function readingMinutes(doc: (typeof docs)[number]) {
+  const words = doc.body
+    .flatMap((section) => [...(section.paragraphs ?? []), ...(section.list ?? [])])
+    .join(" ")
+    .split(/\s+/)
+    .filter(Boolean).length;
+  return Math.max(1, Math.round(words / 220));
+}
+
 function DocsPage() {
   return (
     <RouteFrame>
@@ -38,45 +48,31 @@ function DocsPage() {
       <Section>
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-[16rem_minmax(0,1fr)]">
           <DocSidebar />
-          <div className="grid grid-cols-1 gap-4">
-            {docs.map((doc) => (
-              <div key={doc.slug} id={doc.slug}>
-                <Surface>
-                  <p className="text-xs text-link">{doc.group}</p>
-                  <h2 className="mt-2 text-2xl">
-                    <Link
-                      to="/docs/$slug"
-                      params={{ slug: doc.slug }}
-                      className="text-foreground no-underline hover:underline"
-                    >
-                      {doc.title}
-                    </Link>
-                  </h2>
-                  <p className="mt-3 max-w-[66ch] text-base leading-7 text-foreground">
-                    {doc.description}
-                  </p>
-                  <p className="mt-3 text-xs text-muted-foreground">
-                    {Math.max(
-                      1,
-                      Math.round(
-                        doc.body
-                          .flatMap((section) => [
-                            ...(section.paragraphs ?? []),
-                            ...(section.list ?? []),
-                          ])
-                          .join(" ")
-                          .split(/\s+/)
-                          .filter(Boolean).length / 220,
-                      ),
-                    )}{" "}
-                    min read
-                  </p>
-                </Surface>
-              </div>
-            ))}
-            <div className="mt-12 border-t border-border pt-12">
-              <DocsHub />
-            </div>
+          <div className="flex min-w-0 flex-col gap-16">
+            <ul className="divide-y border-y">
+              {docs.map((doc) => (
+                <li key={doc.slug} id={doc.slug} className="scroll-mt-20">
+                  <Link
+                    to="/docs/$slug"
+                    params={{ slug: doc.slug }}
+                    className="group flex items-start justify-between gap-6 py-5 no-underline"
+                  >
+                    <span className="flex flex-col gap-1.5">
+                      <h2 className="text-lg group-hover:underline">{doc.title}</h2>
+                      <span className="max-w-[66ch] text-muted-foreground">{doc.description}</span>
+                      <span className="text-sm text-muted-foreground">
+                        {doc.group} · {readingMinutes(doc)} min read
+                      </span>
+                    </span>
+                    <ChevronRightIcon
+                      className="mt-1 size-4 shrink-0 text-muted-foreground"
+                      aria-hidden="true"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <DocsHub />
           </div>
         </div>
       </Section>

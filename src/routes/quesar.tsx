@@ -4,6 +4,7 @@ import {
   CodeBlock,
   CopyGrid,
   DataTable,
+  HeroAvailability,
   PageClose,
   PageHero,
   Section,
@@ -32,13 +33,11 @@ function QuesarPage() {
         title="Research toward a shared model layer."
         lede="Quesar is the model vision for Abbey, Aviva, and the assistant ecosystem. Explore the research direction alongside the source and tools available today."
       >
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <StatusBadge status="partial" />
-          <span className="text-sm text-muted-foreground">
-            Public orientation and a signed-in console are current. A trained Quesar foundation
-            model, training results, and hosted assistant sessions remain unqualified here.
-          </span>
-        </div>
+        <HeroAvailability>
+          <StatusBadge status="partial" className="mr-2 align-middle" />
+          Public orientation and a signed-in console are current. A trained Quesar foundation model,
+          training results, and hosted assistant sessions remain unqualified here.
+        </HeroAvailability>
       </PageHero>
 
       <Section
@@ -57,7 +56,6 @@ function QuesarPage() {
             {
               title: "Quesar",
               body: "A long-term model direction for Abbey, Aviva, and related assistants, with public research and source to inspect. This site provides orientation and does not run model training.",
-              accent: "accent",
             },
             {
               title: "Quasar",
@@ -100,26 +98,17 @@ function QuesarPage() {
           />
         </div>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link
-            to="/quasar/sites"
-            className="inline-flex h-10 items-center rounded-md bg-foreground px-4 text-sm font-medium text-background no-underline"
-          >
-            Open your sites
-          </Link>
-          <Link
-            to="/quasar/new"
-            className="inline-flex h-10 items-center rounded-md bg-card px-4 text-sm font-medium text-foreground no-underline ring-1 ring-border"
-          >
-            New site
-          </Link>
-          <Link
-            to="/quasar/settings"
-            className="inline-flex h-10 items-center rounded-md px-4 text-sm text-muted-foreground no-underline hover:text-foreground"
-          >
-            Service settings
-          </Link>
+          <Button asChild>
+            <Link to="/quasar/sites">Open your sites</Link>
+          </Button>
+          <Button asChild variant="outline">
+            <Link to="/quasar/new">New site</Link>
+          </Button>
+          <Button asChild variant="ghost">
+            <Link to="/quasar/settings">Service settings</Link>
+          </Button>
         </div>
-        <div className="mt-6">
+        <div className="mt-10">
           <QuasarStudio />
         </div>
       </Section>
@@ -137,10 +126,14 @@ function QuesarPage() {
             { header: "Status", cell: (row) => <StatusBadge status={row.status} /> },
           ]}
         />
-        <p className="mt-4 text-sm text-muted-foreground">
+        <p className="mt-6 max-w-[68ch] text-muted-foreground">
           Builder data and generation requests require a pairing token bound to the service origin.
           Remote service origins require HTTPS. In-browser studio above. Setup notes:{" "}
-          <Link to="/docs/$slug" params={{ slug: "getting-started" }} className="text-link">
+          <Link
+            to="/docs/$slug"
+            params={{ slug: "getting-started" }}
+            className="text-link underline underline-offset-4"
+          >
             getting started
           </Link>
           .

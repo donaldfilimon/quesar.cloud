@@ -3,6 +3,7 @@ import { useMemo, useState } from "react";
 import { CopyGrid, FilterChips, PageClose, PageHero, RouteFrame, Section } from "@/components/site";
 import { blog } from "@/lib/mlai/categories/blog";
 import { blogRubrics } from "@/lib/mlai/pages";
+import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/seo";
 import { collectionPageLd, jsonLdScript } from "@/lib/mlai/structured-data";
 
@@ -53,15 +54,16 @@ function BlogPage() {
         lede="Research notes for teams building serious AI systems: retrieval, autonomy, interface design, evaluation, and the discipline to move from experiments to reliable operations. If a figure appears, it is tagged or it does not ship."
       />
       <Section>
-        <CopyGrid items={blogRubrics} columns="md:grid-cols-3" />
+        <CopyGrid heading="h2" items={blogRubrics} columns="md:grid-cols-3" />
         <div className="mt-12 flex flex-wrap items-center justify-between gap-4">
           <FilterChips label="Note tag" value={tag} onChange={setTag} options={tagOptions} />
-          <a href="/feed.xml" className="font-mono text-xs tracking-wide text-link">
-            RSS feed
-          </a>
+          <Button asChild variant="link" className="px-0 text-link">
+            <a href="/feed.xml">RSS feed</a>
+          </Button>
         </div>
         <div className="mt-6">
           <CopyGrid
+            heading="h2"
             columns="md:grid-cols-1"
             items={posts.map((post) => ({
               title: post.title,

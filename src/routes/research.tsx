@@ -3,16 +3,25 @@ import { useMemo, useState } from "react";
 import {
   CopyGrid,
   FilterChips,
+  LinkItem,
   PageClose,
   PageHero,
   RouteFrame,
   Section,
-  Surface,
 } from "@/components/site";
+import { Button } from "@/components/ui/button";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyTitle,
+} from "@/components/ui/empty";
 import { research } from "@/lib/mlai/categories/research";
 import { researchContext } from "@/lib/mlai/categories/research-context";
 import { researchSources, researchTopics } from "@/lib/mlai/categories/research-topics";
 import { ogImage } from "@/lib/og-image";
+import { sentenceCase } from "@/lib/utils";
 import { pageHead } from "@/lib/seo";
 import { collectionPageLd, jsonLdScript } from "@/lib/mlai/structured-data";
 
@@ -91,21 +100,20 @@ function ResearchPage() {
         title="Start from the subject, not a paper pile."
         lede="Six research areas, from AI assistance and durable memory to evidence selection and integration. Start with practical applications, then inspect the sources, implementation status, and limitations."
       >
-        <p className="-mt-6 mb-8 text-sm text-muted-foreground">
+        <p className="mb-8 text-muted-foreground">
           Put these ideas in context:{" "}
-          <Link to="/products" className="text-link">
+          <Link to="/products" className="text-link underline underline-offset-4">
             explore ABI, Abbey, WDBX and Quasar
           </Link>
           , or{" "}
-          <Link to="/get-started" className="text-link">
+          <Link to="/get-started" className="text-link underline underline-offset-4">
             choose a starting point
           </Link>
           .
         </p>
         <CopyGrid
-          columns="md:grid-cols-2 xl:grid-cols-3"
+          columns="md:grid-cols-2"
           items={research.tracks.map((track) => ({
-            kicker: track.id,
             title: track.name,
             body: track.description,
             note: track.availability,
@@ -142,53 +150,66 @@ function ResearchPage() {
             options={kindOptions}
           />
         </div>
-        <div className="mt-6 grid gap-4">
-          {papers.length === 0 ? (
-            <p className="text-sm text-muted-foreground">No documents in that slice.</p>
-          ) : (
-            papers.map((paper) => (
-              <Link
-                key={paper.slug}
-                to="/research/$slug"
-                params={{ slug: paper.slug }}
-                className="no-underline"
+        {papers.length === 0 ? (
+          <Empty className="mt-6 border">
+            <EmptyHeader>
+              <EmptyTitle>No documents in that slice.</EmptyTitle>
+              <EmptyDescription>Choose another track or document type.</EmptyDescription>
+            </EmptyHeader>
+            <EmptyContent>
+              <Button
+                variant="outline"
+                onClick={() => {
+                  setTopic("all");
+                  setKind("all");
+                }}
               >
-                <Surface>
-                  <p className="text-xs text-link">
-                    {paper.tag} · {paper.documentType.replaceAll("-", " ")} · {paper.status} ·{" "}
-                    {paper.date} · {paper.readTime}
-                  </p>
-                  <h3 className="mt-2 text-xl">{paper.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-                    {paper.practicalSummary}
-                  </p>
-                </Surface>
-              </Link>
-            ))
-          )}
-        </div>
+                Show all documents
+              </Button>
+            </EmptyContent>
+          </Empty>
+        ) : (
+          <ul className="mt-6 flex flex-col gap-3">
+            {papers.map((paper) => (
+              <li key={paper.slug}>
+                <LinkItem
+                  to={`/research/${paper.slug}`}
+                  title={paper.title}
+                  body={paper.practicalSummary}
+                >
+                  {[
+                    ...new Set([
+                      sentenceCase(paper.tag),
+                      sentenceCase(paper.documentType.replaceAll("-", " ")),
+                    ]),
+                    paper.status,
+                    sentenceCase(paper.date),
+                    paper.readTime,
+                  ].join(" · ")}
+                </LinkItem>
+              </li>
+            ))}
+          </ul>
+        )}
       </Section>
 
       <Section
         title="Nested cases. Each one names the source it depends on."
         lede="These sit under /research/implementations. They are implementation readings, not extra benchmark claims."
       >
-        <div className="grid gap-4 md:grid-cols-2">
+        <ul className="grid gap-3 md:grid-cols-2">
           {cases.map((item) => (
-            <Link
-              key={item.slug}
-              to="/research/implementations/$slug"
-              params={{ slug: item.slug }}
-              className="no-underline"
-            >
-              <Surface className="h-full">
-                <p className="text-xs text-link">{item.relatedTopics.join(" · ")}</p>
-                <h3 className="mt-2 text-xl">{item.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.summary}</p>
-              </Surface>
-            </Link>
+            <li key={item.slug} className="flex">
+              <LinkItem
+                to={`/research/implementations/${item.slug}`}
+                title={item.title}
+                body={item.summary}
+              >
+                {item.relatedTopics.map((name) => name.toUpperCase()).join(" · ")}
+              </LinkItem>
+            </li>
           ))}
-        </div>
+        </ul>
       </Section>
 
       <Section title="Setup and claims, on this site.">

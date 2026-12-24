@@ -9,13 +9,13 @@ const data = investor.market.map((row) => ({
 
 export function TamChart() {
   return (
-    <div className="surface h-56 p-4 sm:h-64">
+    <div className="rounded-xl border h-56 p-4 sm:h-64">
       <ResponsiveContainer width="100%" height="100%">
         <BarChart data={data} layout="vertical" margin={{ top: 8, right: 16, left: 8, bottom: 0 }}>
           <CartesianGrid stroke="var(--border)" horizontal={false} />
           <XAxis
             type="number"
-            tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+            tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
             axisLine={false}
             tickLine={false}
             tickFormatter={(v: number) => `$${v}B`}
@@ -23,13 +23,13 @@ export function TamChart() {
           <YAxis
             type="category"
             dataKey="k"
-            tick={{ fill: "var(--muted-foreground)", fontSize: 11 }}
+            tick={{ fill: "var(--muted-foreground)", fontSize: 12 }}
             axisLine={false}
             tickLine={false}
             width={44}
           />
           <Tooltip
-            cursor={{ fill: "color-mix(in oklab, var(--link) 10%, transparent)" }}
+            cursor={{ fill: "color-mix(in oklab, var(--foreground) 6%, transparent)" }}
             contentStyle={{
               background: "var(--card)",
               border: "1px solid var(--border)",
@@ -44,7 +44,7 @@ export function TamChart() {
               return [label, "Illustrative design assumption · target"];
             }}
           />
-          <Bar dataKey="value" fill="var(--link)" radius={[0, 6, 6, 0]} maxBarSize={28} />
+          <Bar dataKey="value" fill="var(--chart-1)" radius={[0, 6, 6, 0]} maxBarSize={28} />
         </BarChart>
       </ResponsiveContainer>
     </div>

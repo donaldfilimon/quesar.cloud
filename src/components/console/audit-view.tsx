@@ -1,44 +1,79 @@
-import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui/sheet";
 import type { AuditRecord } from "@/lib/console";
+import { cn } from "@/lib/utils";
 import { day, when } from "./format";
 
-/** A decrypted audit: metadata, then the stored turns and reply. */
-export function AuditView({ audit, onClose }: { audit: AuditRecord; onClose: () => void }) {
+function Turn({
+  who,
+  children,
+  reply = false,
+}: {
+  who: string;
+  children: string;
+  reply?: boolean;
+}) {
   return (
-    <div className="rounded-xl bg-card p-5 ring-1 ring-border" aria-label={`Audit ${audit.id}`}>
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
-          <p className="break-all font-mono text-xs text-link">audit {audit.id}</p>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {audit.provider} · {audit.model} · {when(audit.createdAt)} · expires{" "}
-            {day(audit.expiresAt)} · policy {audit.policyVersion}
-          </p>
-        </div>
-        <Button variant="ghost" size="sm" onClick={onClose}>
-          Close
-        </Button>
-      </div>
-      <ol className="mt-4 grid gap-2">
-        {audit.content.instructions ? (
-          <li className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-            <span className="text-xs text-muted-foreground">agent instructions</span>
-            <p className="mt-1 whitespace-pre-wrap">{audit.content.instructions}</p>
-          </li>
+    <li className={cn("flex flex-col gap-1.5 rounded-lg p-3", reply ? "border" : "bg-muted")}>
+      <span className="text-xs font-medium text-muted-foreground">{who}</span>
+      <p className="break-words whitespace-pre-wrap">{children}</p>
+    </li>
+  );
+}
+
+/** A decrypted audit in a side panel: metadata, then the stored turns and reply. */
+export function AuditView({ audit, onClose }: { audit: AuditRecord | null; onClose: () => void }) {
+  return (
+    <Sheet open={audit !== null} onOpenChange={(open) => (open ? undefined : onClose())}>
+      <SheetContent className="w-full sm:max-w-xl">
+        {audit ? (
+          <>
+            <SheetHeader className="border-b">
+              <SheetTitle>Stored exchange</SheetTitle>
+              <SheetDescription>
+                {when(audit.createdAt)}, expires {day(audit.expiresAt)}
+              </SheetDescription>
+              <div className="flex flex-wrap gap-2 pt-1">
+                <Badge variant="secondary">
+                  {audit.provider} / {audit.model}
+                </Badge>
+                <Badge variant="outline">Policy {audit.policyVersion}</Badge>
+              </div>
+            </SheetHeader>
+            <div className="flex min-h-0 flex-1 flex-col gap-6 overflow-y-auto p-4 text-sm">
+              <ol className="flex flex-col gap-3">
+                {audit.content.instructions ? (
+                  <Turn who="agent instructions">{audit.content.instructions}</Turn>
+                ) : null}
+                {audit.content.messages.map((message, index) => (
+                  <Turn key={index} who={message.role}>
+                    {message.content}
+                  </Turn>
+                ))}
+                <Turn who="reply" reply>
+                  {audit.content.reply}
+                </Turn>
+              </ol>
+              <dl className="flex flex-col gap-3 text-xs">
+                <div>
+                  <dt className="text-muted-foreground">Audit id</dt>
+                  <dd className="font-mono break-all">{audit.id}</dd>
+                </div>
+                <div>
+                  <dt className="text-muted-foreground">SHA-256</dt>
+                  <dd className="font-mono break-all">{audit.contentDigest}</dd>
+                </div>
+              </dl>
+            </div>
+          </>
         ) : null}
-        {audit.content.messages.map((message, index) => (
-          <li key={index} className="rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
-            <span className="text-xs text-muted-foreground">{message.role}</span>
-            <p className="mt-1 whitespace-pre-wrap">{message.content}</p>
-          </li>
-        ))}
-        <li className="rounded-md bg-muted px-3 py-2 text-sm text-foreground">
-          <span className="text-xs text-link">reply</span>
-          <p className="mt-1 whitespace-pre-wrap">{audit.content.reply}</p>
-        </li>
-      </ol>
-      <p className="mt-3 break-all font-mono text-xs text-muted-foreground">
-        sha-256 {audit.contentDigest}
-      </p>
-    </div>
+      </SheetContent>
+    </Sheet>
   );
 }

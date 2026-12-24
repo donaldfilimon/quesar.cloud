@@ -1,5 +1,5 @@
 import { createFileRoute, useNavigate } from "@/framework/router";
-import { PageHero, Section } from "@/components/site";
+import { AppFrame } from "@/components/app/app-frame";
 import { StudioTabs } from "@/components/studio/studio-tabs";
 import { isStudioTab, type StudioTab } from "@/components/studio/tabs";
 import { RequireSession } from "@/lib/auth/gates";
@@ -28,20 +28,18 @@ function StudioPage() {
   return (
     <RequireSession feature="The studio">
       {() => (
-        <>
-          <PageHero
-            title="Build your own."
-            lede="Agents, interfaces, artifacts, projects and experiments, scoped to your account. Each save is a sealed version you can undo."
+        <AppFrame
+          wide
+          title="Build your own."
+          lede="Agents, interfaces, artifacts, projects and experiments, scoped to your account. Each save is a sealed version you can undo."
+        >
+          <StudioTabs
+            tab={tab}
+            onTab={(next) =>
+              void navigate({ search: () => ({ tab: next === "agents" ? undefined : next }) })
+            }
           />
-          <Section>
-            <StudioTabs
-              tab={tab}
-              onTab={(next) =>
-                void navigate({ search: () => ({ tab: next === "agents" ? undefined : next }) })
-              }
-            />
-          </Section>
-        </>
+        </AppFrame>
       )}
     </RequireSession>
   );

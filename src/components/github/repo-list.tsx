@@ -1,6 +1,9 @@
 import { useMemo, useState } from "react";
 import { AppLink } from "@/components/site/app-link";
+import { Badge } from "@/components/ui/badge";
+import { Empty, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Input } from "@/components/ui/input";
+import { Item, ItemContent, ItemDescription, ItemTitle } from "@/components/ui/item";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { repos, type RepoKind } from "@/lib/mlai/categories/repos";
 import { useGithubData } from "@/lib/use-github-data";
@@ -59,27 +62,28 @@ export function RepoList({ compact = false }: { compact?: boolean }) {
   }, [live, compact, query]);
 
   return (
-    <div>
-      <div className="mb-4">
-        <GithubSectionStatus
-          status={data?.sections.repos}
-          loading={loading}
-          label="repository metadata"
-          retry={retry}
-        />
-      </div>
+    <div className="flex flex-col gap-6">
+      <GithubSectionStatus
+        status={data?.sections.repos}
+        loading={loading}
+        label="repository metadata"
+        retry={retry}
+      />
 
       {!compact ? (
-        <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-3 md:flex-row md:items-center">
           <Input
+            type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Filter by name, language, or summary"
             aria-label="Filter repositories"
-            className="flex-1"
+            className="md:max-w-sm"
           />
           <ToggleGroup
             type="single"
+            variant="outline"
+            spacing={1.5}
             value={kind}
             onValueChange={(value) => {
               if (value) setKind(value as "all" | RepoKind);
@@ -88,7 +92,7 @@ export function RepoList({ compact = false }: { compact?: boolean }) {
             className="flex-wrap"
           >
             {(["all", "core", "surface", "skill", "related"] as const).map((k) => (
-              <ToggleGroupItem key={k} value={k}>
+              <ToggleGroupItem key={k} value={k} className="capitalize">
                 {k}
               </ToggleGroupItem>
             ))}
@@ -101,67 +105,71 @@ export function RepoList({ compact = false }: { compact?: boolean }) {
           const badge = repo.badge ?? (row?.archived ? "archived" : null);
           const summary = repo.pinnedSummary ? repo.summary : row?.description || repo.summary;
           return (
-            <li key={repo.name}>
-              <AppLink
-                to={repo.href}
-                external={isAbsoluteUrl(repo.href)}
-                className="surface surface-hover flex h-full flex-col p-4 no-underline"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <p className="truncate font-mono text-xs text-muted-foreground">
-                    {repo.owner}/{repo.name}
-                  </p>
-                  {badge ? <span className="text-xs text-muted-foreground">{badge}</span> : null}
-                </div>
-                <p className="mt-2 text-sm font-medium text-foreground">{summary}</p>
-                {row?.topics?.length ? (
-                  <p className="mt-2 font-mono text-xs text-muted-foreground">
-                    {row.topics.slice(0, 6).join(" · ")}
-                  </p>
-                ) : null}
-                <p className="mt-auto pt-4 font-mono text-xs text-muted-foreground">
-                  {row?.language ?? repo.language}
-                  {row ? (
-                    <>
-                      <span aria-hidden="true"> · </span>
-                      {row.stars} {row.stars === 1 ? "star" : "stars"}
-                      {row.updated ? (
+            <li key={repo.name} className="flex">
+              <Item asChild variant="outline" className="p-4">
+                <AppLink to={repo.href} external={isAbsoluteUrl(repo.href)}>
+                  <ItemContent className="gap-1.5 self-start">
+                    <ItemTitle className="line-clamp-none flex-wrap font-mono break-all">
+                      {repo.owner}/{repo.name}
+                      {badge ? (
+                        <Badge variant="secondary" className="font-sans">
+                          {badge}
+                        </Badge>
+                      ) : null}
+                    </ItemTitle>
+                    <p>{summary}</p>
+                    {row?.topics?.length ? (
+                      <ItemDescription>{row.topics.slice(0, 6).join(" · ")}</ItemDescription>
+                    ) : null}
+                    <p className="text-muted-foreground">
+                      {row?.language ?? repo.language}
+                      {row ? (
                         <>
                           <span aria-hidden="true"> · </span>
-                          {relTime(row.updated)}
+                          {row.stars} {row.stars === 1 ? "star" : "stars"}
+                          {row.updated ? (
+                            <>
+                              <span aria-hidden="true"> · </span>
+                              {relTime(row.updated)}
+                            </>
+                          ) : null}
                         </>
                       ) : null}
-                    </>
-                  ) : null}
-                </p>
-              </AppLink>
+                    </p>
+                  </ItemContent>
+                </AppLink>
+              </Item>
             </li>
           );
         })}
       </ul>
 
       {catalog.length === 0 ? (
-        <p className="mt-4 text-sm text-muted-foreground">No repositories match that filter.</p>
+        <Empty className="border">
+          <EmptyHeader>
+            <EmptyTitle>No repositories match that filter.</EmptyTitle>
+          </EmptyHeader>
+        </Empty>
       ) : null}
 
       {!compact && extras.length ? (
-        <div className="mt-10">
-          <p className="text-xs text-muted-foreground">Also public</p>
-          <ul className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 flex flex-col gap-4">
+          <h2 className="text-xl">Also public</h2>
+          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {extras.map((row) => (
-              <li key={row.name}>
-                <AppLink
-                  to={pathForRepo(row.name)}
-                  className="surface surface-hover block p-4 no-underline"
-                >
-                  <p className="font-mono text-xs text-foreground">{row.name}</p>
-                  <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                    {row.description || "No description."}
-                  </p>
-                  <p className="mt-2 font-mono text-xs text-muted-foreground">
-                    {row.language ?? "—"} · {row.stars} ★ · {relTime(row.updated)}
-                  </p>
-                </AppLink>
+              <li key={row.name} className="flex">
+                <Item asChild variant="outline">
+                  <AppLink to={pathForRepo(row.name)}>
+                    <ItemContent className="self-start">
+                      <ItemTitle className="font-mono">{row.name}</ItemTitle>
+                      <ItemDescription>{row.description || "No description."}</ItemDescription>
+                      <p className="text-muted-foreground">
+                        {row.language ? `${row.language} · ` : ""}
+                        {row.stars} {row.stars === 1 ? "star" : "stars"} · {relTime(row.updated)}
+                      </p>
+                    </ItemContent>
+                  </AppLink>
+                </Item>
               </li>
             ))}
           </ul>
@@ -169,35 +177,35 @@ export function RepoList({ compact = false }: { compact?: boolean }) {
       ) : null}
 
       {!compact ? (
-        <div className="mt-10">
-          <p className="text-xs text-muted-foreground">Recent public activity</p>
+        <div className="mt-8 flex flex-col gap-4">
+          <h2 className="text-xl">Recent public activity</h2>
           <GithubSectionStatus
             status={data?.sections.events}
             loading={loading}
             label="public activity"
             retry={retry}
           />
-          <ul className="mt-3 divide-y divide-border overflow-hidden rounded-lg ring-1 ring-border">
-            {events.map((event) => (
-              <li
-                key={event.id}
-                className="flex items-baseline justify-between gap-4 bg-card px-4 py-3"
-              >
-                <p className="text-sm text-muted-foreground">
-                  <AppLink
-                    to={pathForRepo(event.repo.split("/").pop() ?? event.repo)}
-                    className="font-mono text-foreground no-underline hover:text-link"
-                  >
-                    {event.repo}
-                  </AppLink>
-                  <span className="mx-2 text-muted-foreground">{eventLabel(event.type)}</span>
-                </p>
-                <p className="shrink-0 font-mono text-xs text-muted-foreground">
-                  {relTime(event.created)}
-                </p>
-              </li>
-            ))}
-          </ul>
+          {events.length ? (
+            <ul className="divide-y border-y">
+              {events.map((event) => (
+                <li
+                  key={event.id}
+                  className="flex items-baseline justify-between gap-4 py-3 text-sm"
+                >
+                  <p className="text-muted-foreground">
+                    <AppLink
+                      to={pathForRepo(event.repo.split("/").pop() ?? event.repo)}
+                      className="font-mono text-foreground underline-offset-4 hover:underline"
+                    >
+                      {event.repo}
+                    </AppLink>{" "}
+                    {eventLabel(event.type)}
+                  </p>
+                  <p className="shrink-0 text-muted-foreground">{relTime(event.created)}</p>
+                </li>
+              ))}
+            </ul>
+          ) : null}
         </div>
       ) : null}
     </div>

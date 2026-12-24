@@ -1,91 +1,107 @@
 "use client";
 
 import { type FormEvent, useDeferredValue, useState } from "react";
-import { Conversation, ConversationEmpty } from "@/components/ai-elements/conversation";
-import { Message, MessageContent } from "@/components/ai-elements/message";
-import {
-  PromptInput,
-  PromptInputSubmit,
-  PromptInputTextarea,
-} from "@/components/ai-elements/prompt-input";
-import { Response } from "@/components/ai-elements/response";
-import { Sources } from "@/components/ai-elements/sources";
+import { SearchIcon } from "lucide-react";
 import { scoreMessage } from "@/components/apps/persona-score";
-import { catalogHits, localDeskReply, type CatalogHit } from "@/lib/catalog-search";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter } from "@/components/ui/card";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Textarea } from "@/components/ui/textarea";
+import { catalogHits, type CatalogHit } from "@/lib/catalog-search";
 import { Link } from "@/framework/router";
 
-type Turn = {
-  id: string;
-  role: "user" | "assistant";
-  text: string;
-  hits: CatalogHit[];
-  persona: string;
-};
+type Search = { text: string; hits: CatalogHit[]; score: string };
 
 /**
- * Static-safe generative explorer: lexical catalog search + local persona
- * scoring. No live LLM — same AI Elements chrome as the signed-in desk.
+ * Lexical search over the on-site architecture catalog, with local persona scoring.
+ * No model call, so it works on the static site.
  */
 export function CatalogExplorer() {
   const [prompt, setPrompt] = useState("What does WDBX implement in this repository?");
   const deferred = useDeferredValue(prompt);
-  const previewHits = catalogHits(deferred, 3);
-  const [turns, setTurns] = useState<Turn[]>([]);
+  const [search, setSearch] = useState<Search | null>(null);
+  const hits = (search?.hits ?? catalogHits(deferred, 3)).filter((hit) => hit.score > 0);
 
   function onSubmit(event: FormEvent) {
     event.preventDefault();
     const text = prompt.trim();
     if (!text) return;
-    const hits = catalogHits(text, 4);
-    const scores = scoreMessage(text);
-    const persona = scores.alpha > 0.55 ? "abbey" : scores.alpha < 0.35 ? "aviva" : "abi";
-    const reply = `${localDeskReply(persona, hits)} Local persona score α=${scores.alpha.toFixed(2)} (${persona}).`;
-    setTurns((rows) => [
-      ...rows,
-      { id: crypto.randomUUID(), role: "user", text, hits: [], persona },
-      { id: crypto.randomUUID(), role: "assistant", text: reply, hits, persona },
-    ]);
-    setPrompt("");
+    const { alpha } = scoreMessage(text);
+    const persona = alpha > 0.55 ? "abbey" : alpha < 0.35 ? "aviva" : "abi";
+    setSearch({
+      text,
+      hits: catalogHits(text, 4),
+      score: `Local persona score α=${alpha.toFixed(2)} (${persona}).`,
+    });
   }
 
   return (
-    <div className="catalog-explorer grid gap-4">
-      <Conversation className="max-h-[min(28rem,50vh)]">
-        {turns.length === 0 ? (
-          <ConversationEmpty>
-            Ask the on-site architecture catalog. This explorer stays local — no model call.
-          </ConversationEmpty>
-        ) : (
-          turns.map((turn) => (
-            <Message key={turn.id} from={turn.role}>
-              <MessageContent>
-                <Response>{turn.text}</Response>
-                {turn.hits.length > 0 ? <Sources hits={turn.hits} /> : null}
-              </MessageContent>
-            </Message>
-          ))
-        )}
-      </Conversation>
+    <div className="grid items-start gap-8 lg:grid-cols-2 lg:gap-12">
+      <Card>
+        <form onSubmit={onSubmit} className="contents">
+          <CardContent>
+            <Field>
+              <FieldLabel htmlFor="catalog-prompt">Explore the catalog</FieldLabel>
+              <Textarea
+                id="catalog-prompt"
+                className="min-h-28 text-base"
+                value={prompt}
+                maxLength={400}
+                aria-describedby="catalog-prompt-hint"
+                onChange={(event) => {
+                  setPrompt(event.target.value);
+                  setSearch(null);
+                }}
+              />
+              <FieldDescription id="catalog-prompt-hint">
+                Lexical retrieval over architecture nodes. Sign in for the streaming desk.
+              </FieldDescription>
+            </Field>
+          </CardContent>
+          <CardFooter className="flex-wrap justify-between gap-3">
+            <Button type="submit" disabled={!prompt.trim()}>
+              <SearchIcon data-icon="inline-start" />
+              Search locally
+            </Button>
+            <Button asChild variant="ghost">
+              <Link to="/dashboard">Open the signed-in desk</Link>
+            </Button>
+          </CardFooter>
+        </form>
+      </Card>
 
-      {turns.length === 0 && previewHits.some((hit) => hit.score > 0) ? (
-        <Sources hits={previewHits} title="Live preview matches" />
-      ) : null}
-
-      <PromptInput onSubmit={onSubmit} className="bg-card">
-        <PromptInputTextarea
-          label="Explore the catalog"
-          hint="Lexical retrieval over architecture nodes. Sign in for the streaming desk."
-          value={prompt}
-          maxLength={400}
-          onChange={(event) => setPrompt(event.target.value)}
-        />
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <Link to="/dashboard" className="text-sm font-medium text-link hover:underline">
-            Open the signed-in desk →
-          </Link>
-          <PromptInputSubmit disabled={!prompt.trim()}>Search locally</PromptInputSubmit>
+      <div className="flex min-w-0 flex-col gap-4">
+        <div role="status" className="flex flex-col gap-1">
+          <p className="font-medium">
+            {search ? `Matches for “${search.text}”` : "Live preview matches"}
+          </p>
+          <p className="text-sm text-muted-foreground">
+            {search
+              ? search.score
+              : "Ask the on-site architecture catalog. This explorer stays local — no model call."}
+          </p>
         </div>
-      </PromptInput>
+        {hits.length ? (
+          <ul className="divide-y border-y">
+            {hits.map((hit) => (
+              <li key={hit.id} className="flex flex-col gap-1 py-4">
+                <Link
+                  to="/architecture"
+                  search={{ node: hit.id }}
+                  className="w-fit font-medium text-link underline-offset-4 hover:underline"
+                >
+                  {hit.title}
+                </Link>
+                <p className="line-clamp-3 text-sm text-muted-foreground">{hit.excerpt}</p>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="border-y py-4 text-sm text-muted-foreground">
+            Nothing in the on-site catalog matched that wording.
+          </p>
+        )}
+      </div>
     </div>
   );
 }

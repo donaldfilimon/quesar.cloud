@@ -1,6 +1,6 @@
 import { createFileRoute } from "@/framework/router";
 import {
-  BulletSurface,
+  BulletList,
   CopyGrid,
   HeroStatus,
   PageClose,
@@ -84,7 +84,7 @@ function AbbeyAppPage() {
         </div>
       </Section>
       <Section title="What to know first.">
-        <BulletSurface items={abbeyApp.limits} />
+        <BulletList items={abbeyApp.limits} />
       </Section>
       <PageClose
         secondary={[

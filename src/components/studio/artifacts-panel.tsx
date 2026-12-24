@@ -1,10 +1,11 @@
-import { Download } from "lucide-react";
+import { DownloadIcon } from "lucide-react";
 import { downloadText } from "@/components/console/format";
 import { Button } from "@/components/ui/button";
+import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { ArtifactDocument } from "@/lib/studio/documents";
-import { Field, StudioFrame, nativeSelect } from "./studio-frame";
+import { StudioField, StudioFrame } from "./studio-frame";
 import { useStudioEditor, type StudioIndex } from "./use-studio";
 
 const BLANK: ArtifactDocument = { title: "", format: "markdown", body: "" };
@@ -33,7 +34,7 @@ export function ArtifactsPanel({ index }: { index: StudioIndex }) {
       index={index}
       editor={editor}
     >
-      <Field label="Title">
+      <StudioField label="Title">
         {(ids) => (
           <Input
             {...ids}
@@ -43,40 +44,40 @@ export function ArtifactsPanel({ index }: { index: StudioIndex }) {
             onChange={(event) => setDraft({ ...draft, title: event.target.value })}
           />
         )}
-      </Field>
-      <Field label="Format">
+      </StudioField>
+      <StudioField label="Format">
         {(ids) => (
-          <select
+          <NativeSelect
             {...ids}
-            className={nativeSelect}
+            className="w-full max-w-sm"
             value={draft.format}
             onChange={(event) =>
               setDraft({ ...draft, format: event.target.value as ArtifactDocument["format"] })
             }
           >
             {Object.entries(FORMATS).map(([id, { label }]) => (
-              <option key={id} value={id}>
+              <NativeSelectOption key={id} value={id}>
                 {label}
-              </option>
+              </NativeSelectOption>
             ))}
-          </select>
+          </NativeSelect>
         )}
-      </Field>
-      <Field
+      </StudioField>
+      <StudioField
         label="Body"
         hint={draft.conversationId ? "Saved from a conversation, then editable here." : undefined}
       >
         {(ids) => (
           <Textarea
             {...ids}
-            className="min-h-80 font-mono"
+            className="min-h-80 font-mono text-sm"
             value={draft.body}
             maxLength={40_000}
             required
             onChange={(event) => setDraft({ ...draft, body: event.target.value })}
           />
         )}
-      </Field>
+      </StudioField>
       <div>
         <Button
           type="button"
@@ -87,7 +88,7 @@ export function ArtifactsPanel({ index }: { index: StudioIndex }) {
             downloadText(`${slug(draft.title)}.${format.extension}`, draft.body, format.mime)
           }
         >
-          <Download className="size-4" aria-hidden />
+          <DownloadIcon data-icon="inline-start" aria-hidden />
           Download
         </Button>
       </div>

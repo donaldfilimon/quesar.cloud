@@ -33,6 +33,7 @@ function ProjectsPage() {
       />
       <Section>
         <CopyGrid
+          heading="h2"
           items={projects.map((project) => ({
             title: project.name,
             body: `${project.tagline} ${project.description}`,

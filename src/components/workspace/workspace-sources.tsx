@@ -11,18 +11,34 @@
 import { useHydrated } from "@/framework/router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
+  CircleAlertIcon,
+  CircleCheckIcon,
   Cloud,
   File as FileIcon,
   FileText,
   HardDrive,
-  LayoutGrid,
-  Link2 as LinkIcon,
-  List,
+  LayoutGridIcon,
+  Link2Icon,
+  ListIcon,
   Presentation,
+  SearchIcon,
   Table2,
   type LucideIcon,
 } from "lucide-react";
+import { EmptyNote, LoadingRows } from "@/components/app/states";
+import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
+import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
+import { Item, ItemContent, ItemDescription, ItemMedia, ItemTitle } from "@/components/ui/item";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import {
   connectHref,
   describeCallbackError,
@@ -46,7 +62,6 @@ import {
   type WorkspaceSourceId,
   type WorkspaceSourceResult,
 } from "@/lib/workspace-connectors/sources";
-import { cn } from "@/lib/utils";
 
 type Connections = Partial<Record<WorkspaceProviderSlug, ProviderConnection>>;
 
@@ -70,8 +85,6 @@ const FILTERS: readonly (readonly [string, WorkspaceFileKind | null])[] = [
   [KIND_LABEL.sheet, "sheet"],
   [KIND_LABEL.pdf, "pdf"],
 ];
-
-const EYEBROW = "text-xs text-muted-foreground";
 
 export function WorkspaceSources() {
   const [view, setView] = useState<"rows" | "grid">("rows");
@@ -190,114 +203,110 @@ export function WorkspaceSources() {
   const filtering = kind !== null || query.trim().length > 0;
 
   return (
-    <div className="rounded-xl border border-border bg-card p-4 sm:p-5">
+    <section aria-labelledby="connected-files-title" className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className={cn(EYEBROW, "text-link")}>Connected sources</p>
-          <h2 className="mt-1 text-2xl">Files</h2>
-          <p className="mt-1 font-mono text-xs text-muted-foreground">
-            {sources === null ? "Loading" : `${matched.length} shown`} · last {DEFAULT_WINDOW.days}{" "}
-            days · read-only
+        <div className="flex flex-col gap-1">
+          <h2 id="connected-files-title" className="text-xl">
+            Files
+          </h2>
+          <p className="text-sm text-muted-foreground">
+            {sources === null ? "Loading" : `${matched.length} shown`} from your connected sources,
+            last {DEFAULT_WINDOW.days} days, read-only
           </p>
         </div>
-        <div className="flex items-center gap-2">
-          <input
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search files"
-            aria-label="Search connected files"
-            className="h-9 w-48 rounded-md border border-input bg-background px-2 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
-          />
-          <div className="flex rounded-md border border-border" role="group" aria-label="Layout">
-            {(
-              [
-                ["rows", "Rows", List],
-                ["grid", "Grid", LayoutGrid],
-              ] as const
-            ).map(([id, label, Icon]) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setView(id)}
-                aria-pressed={view === id}
-                className={cn(
-                  "flex h-9 items-center gap-1.5 px-3 text-xs",
-                  view === id
-                    ? "bg-primary/10 text-foreground"
-                    : "text-muted-foreground hover:bg-muted",
-                )}
-              >
-                <Icon size={14} aria-hidden />
-                {label}
-              </button>
-            ))}
-          </div>
+        <div className="flex w-full flex-wrap items-center gap-2 sm:w-auto">
+          <InputGroup className="w-auto flex-1 sm:w-64 sm:flex-none">
+            <InputGroupAddon>
+              <SearchIcon aria-hidden />
+            </InputGroupAddon>
+            <InputGroupInput
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              placeholder="Search files"
+              aria-label="Search connected files"
+            />
+          </InputGroup>
+          <ToggleGroup
+            type="single"
+            variant="outline"
+            spacing={0}
+            aria-label="Layout"
+            value={view}
+            onValueChange={(value) => {
+              // Pressing the active option again sends "": one layout is always on.
+              if (value === "rows" || value === "grid") setView(value);
+            }}
+          >
+            <ToggleGroupItem value="rows" aria-label="Rows">
+              <ListIcon aria-hidden />
+            </ToggleGroupItem>
+            <ToggleGroupItem value="grid" aria-label="Grid">
+              <LayoutGridIcon aria-hidden />
+            </ToggleGroupItem>
+          </ToggleGroup>
         </div>
       </div>
 
       {notice ? (
-        <p
-          role="status"
-          className={cn(
-            "mt-4 rounded-md border px-3 py-2 text-sm",
-            notice.tone === "ok"
-              ? "border-border text-foreground"
-              : "border-destructive/40 text-destructive",
+        <Alert role="status" variant={notice.tone === "ok" ? "default" : "destructive"}>
+          {notice.tone === "ok" ? (
+            <CircleCheckIcon className="text-success" />
+          ) : (
+            <CircleAlertIcon />
           )}
-        >
-          {notice.text}
-        </p>
+          <AlertDescription>{notice.text}</AlertDescription>
+        </Alert>
       ) : null}
 
       {connectionsError !== null ? (
-        <p className="mt-4 rounded-md border border-border px-3 py-2 text-sm text-muted-foreground">
-          {connectionsError === 401
-            ? "Sign in again to manage connected sources."
-            : `Connection status is unavailable (HTTP ${connectionsError}).`}
-        </p>
+        <Alert role="note">
+          <CircleAlertIcon />
+          <AlertDescription>
+            {connectionsError === 401
+              ? "Sign in again to manage connected sources."
+              : `Connection status is unavailable (HTTP ${connectionsError}).`}
+          </AlertDescription>
+        </Alert>
       ) : null}
 
-      <div className="mt-5 mb-6 flex flex-wrap gap-2">
-        {FILTERS.map(([label, value]) => {
-          const on = value === kind;
-          return (
-            <button
-              key={label}
-              type="button"
-              onClick={() => setKind(value)}
-              aria-pressed={on}
-              className={cn(
-                "rounded-full border px-3 py-1 text-xs transition-colors",
-                on
-                  ? "border-primary/50 bg-primary/10 text-foreground"
-                  : "border-border text-muted-foreground hover:bg-muted",
-              )}
-            >
-              {label} <span className="opacity-60">{counts[label] ?? 0}</span>
-            </button>
-          );
-        })}
-      </div>
+      <ToggleGroup
+        type="single"
+        variant="outline"
+        size="sm"
+        aria-label="File type"
+        className="flex-wrap"
+        value={kind ?? "all"}
+        onValueChange={(value) => {
+          if (value) setKind(FILTERS.find(([, id]) => id === value)?.[1] ?? null);
+        }}
+      >
+        {FILTERS.map(([label, value]) => (
+          <ToggleGroupItem key={label} value={value ?? "all"}>
+            {label}
+            <span className="text-muted-foreground tabular-nums">{counts[label] ?? 0}</span>
+          </ToggleGroupItem>
+        ))}
+      </ToggleGroup>
 
       {sources === null ? (
-        <Panel>
-          <p className="text-sm text-muted-foreground">Loading connected sources…</p>
-        </Panel>
+        <LoadingRows label="Loading connected sources…" />
       ) : (
-        sources.map((source) => (
-          <SourceSection
-            key={source.source}
-            source={source}
-            files={filterFiles(source.files, { kind, query })}
-            view={view}
-            filtering={filtering}
-            connection={connections[SOURCE_PROVIDER[source.source]]}
-            busy={busy === SOURCE_PROVIDER[source.source]}
-            onDisconnect={disconnect}
-          />
-        ))
+        <div className="flex flex-col gap-10">
+          {sources.map((source) => (
+            <SourceSection
+              key={source.source}
+              source={source}
+              files={filterFiles(source.files, { kind, query })}
+              view={view}
+              filtering={filtering}
+              connection={connections[SOURCE_PROVIDER[source.source]]}
+              busy={busy === SOURCE_PROVIDER[source.source]}
+              onDisconnect={disconnect}
+            />
+          ))}
+        </div>
       )}
-    </div>
+    </section>
   );
 }
 
@@ -318,28 +327,26 @@ function SourceSection({
   busy: boolean;
   onDisconnect: (provider: WorkspaceProviderSlug) => void;
 }) {
-  const Icon = SOURCE_ICON[source.source];
+  const icon = SOURCE_ICON[source.source];
   const provider = SOURCE_PROVIDER[source.source];
 
   return (
-    <section className="mb-7 last:mb-0" aria-label={source.label}>
-      <div className="mb-3 flex flex-wrap items-center gap-2.5">
-        <Icon size={15} aria-hidden className="text-link" />
-        <h3 className="text-sm font-semibold">{source.label}</h3>
-        <span className={EYEBROW}>
+    <section className="flex flex-col gap-4" aria-label={source.label}>
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h3 className="text-base">{source.label}</h3>
+        <span className="flex-1 text-sm text-muted-foreground">
           {source.status === "ok"
-            ? `${files.length} files · ${source.identity === "google" ? "my drive" : "tenant"}`
+            ? `${files.length} files, ${source.identity === "google" ? "my drive" : "tenant"}`
             : source.status === "unconfigured"
               ? source.message === "reauth_required"
                 ? "reconnect required"
                 : "not connected"
               : source.status}
         </span>
-        <span className="h-px min-w-4 flex-1 bg-border" aria-hidden />
         {connection?.stored ? (
           <>
             {connection.accountEmail ? (
-              <span className="font-mono text-xs text-muted-foreground">
+              <span className="text-sm break-all text-muted-foreground">
                 {connection.accountEmail}
               </span>
             ) : null}
@@ -357,41 +364,36 @@ function SourceSection({
       </div>
 
       {source.status === "error" ? (
-        <EmptyPanel
-          title={`${source.label} could not be reached.`}
-          detail={source.message ?? "The source returned an error."}
-        />
+        <EmptyNote icon={icon} title={`${source.label} could not be reached.`}>
+          {source.message ?? "The source returned an error."}
+        </EmptyNote>
       ) : source.status === "unconfigured" ? (
         source.message === "reauth_required" || connection?.reason === "reauth_required" ? (
-          <ConnectPanel label={source.label} provider={provider} reconnect />
+          <ConnectPanel icon={icon} label={source.label} provider={provider} reconnect />
         ) : connection && !connection.configured ? (
-          <EmptyPanel
-            title={`${source.label} is not available on this deployment.`}
-            detail={
-              connection.reason === "encryption_not_configured"
-                ? "APP_ENCRYPTION_KEY is not set · tokens cannot be sealed, so connect is off"
-                : "No OAuth client configured for this provider"
-            }
-          />
+          <EmptyNote icon={icon} title={`${source.label} is not available on this deployment.`}>
+            {connection.reason === "encryption_not_configured"
+              ? "APP_ENCRYPTION_KEY is not set. Tokens cannot be sealed, so connect is off."
+              : "No OAuth client configured for this provider"}
+          </EmptyNote>
         ) : (
-          <ConnectPanel label={source.label} provider={provider} />
+          <ConnectPanel icon={icon} label={source.label} provider={provider} />
         )
       ) : source.files.length === 0 ? (
-        <EmptyPanel
+        <EmptyNote
+          icon={icon}
           title={`No files returned for the last ${DEFAULT_WINDOW.days} days.`}
-          detail={
-            source.identity === "microsoft"
-              ? "Microsoft 365 connected · tenant empty or out of scope"
-              : "Source connected · nothing in window"
-          }
-        />
+        >
+          {source.identity === "microsoft"
+            ? "Microsoft 365 is connected. The tenant is empty or out of scope."
+            : "The source is connected. Nothing falls in the window."}
+        </EmptyNote>
       ) : files.length === 0 && filtering ? (
-        <EmptyPanel
-          title="Nothing matches the current filter."
-          detail={`${source.files.length} file(s) in this source are hidden by the search or type filter.`}
-        />
+        <EmptyNote icon={SearchIcon} title="Nothing matches the current filter.">
+          {source.files.length} file(s) in this source are hidden by the search or type filter.
+        </EmptyNote>
       ) : view === "rows" ? (
-        <FileRows files={files} />
+        <FileRows label={source.label} files={files} />
       ) : (
         <FileGrid files={files} />
       )}
@@ -399,115 +401,111 @@ function SourceSection({
   );
 }
 
-function FileRows({ files }: { files: WorkspaceFile[] }) {
+function FileRows({ label, files }: { label: string; files: WorkspaceFile[] }) {
   return (
-    <div className="overflow-hidden rounded-lg border border-border">
-      <div
-        className={cn(
-          EYEBROW,
-          "hidden grid-cols-[minmax(0,3fr)_110px_130px_90px] gap-3 border-b border-border px-4 py-2 sm:grid",
-        )}
-      >
-        <span>Name</span>
-        <span>Type</span>
-        <span>Modified</span>
-        <span className="text-right">Size</span>
-      </div>
-      {files.map((file) => {
-        const Icon = KIND_ICON[file.kind];
-        return (
-          <a
-            key={file.id}
-            href={file.url}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 border-b border-border px-4 py-2.5 text-sm no-underline last:border-b-0 hover:bg-muted sm:grid-cols-[minmax(0,3fr)_110px_130px_90px]"
-          >
-            <span className="flex min-w-0 items-center gap-2.5">
-              <Icon size={14} aria-hidden className="shrink-0 text-link" />
-              <span className="truncate text-foreground">{file.title}</span>
-            </span>
-            <span className="hidden font-mono text-xs text-muted-foreground sm:block">
-              {KIND_LABEL[file.kind]}
-            </span>
-            <span className="text-xs text-muted-foreground">{formatModified(file.modified)}</span>
-            <span className="hidden text-right font-mono text-xs text-muted-foreground sm:block">
-              {formatFileSize(file.sizeBytes)}
-            </span>
-          </a>
-        );
-      })}
-    </div>
+    <Table aria-label={`${label} files`} className="table-fixed">
+      <TableHeader>
+        <TableRow>
+          <TableHead>Name</TableHead>
+          <TableHead className="hidden w-32 md:table-cell">Type</TableHead>
+          <TableHead className="w-28 sm:w-36">Modified</TableHead>
+          <TableHead className="hidden w-24 text-right md:table-cell">Size</TableHead>
+        </TableRow>
+      </TableHeader>
+      <TableBody>
+        {files.map((file) => {
+          const Icon = KIND_ICON[file.kind];
+          return (
+            <TableRow key={file.id}>
+              <TableCell>
+                <a
+                  href={file.url}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="flex min-w-0 items-center gap-2.5 font-medium underline-offset-4 hover:underline"
+                >
+                  <Icon aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+                  <span className="truncate">{file.title}</span>
+                </a>
+              </TableCell>
+              <TableCell className="hidden text-muted-foreground md:table-cell">
+                {KIND_LABEL[file.kind]}
+              </TableCell>
+              <TableCell className="text-muted-foreground">
+                {formatModified(file.modified)}
+              </TableCell>
+              <TableCell className="hidden text-right text-muted-foreground tabular-nums md:table-cell">
+                {formatFileSize(file.sizeBytes)}
+              </TableCell>
+            </TableRow>
+          );
+        })}
+      </TableBody>
+    </Table>
   );
 }
 
 function FileGrid({ files }: { files: WorkspaceFile[] }) {
   return (
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(12rem,1fr))] gap-3">
+    <ul className="grid grid-cols-[repeat(auto-fill,minmax(15rem,1fr))] gap-3">
       {files.map((file) => {
         const Icon = KIND_ICON[file.kind];
         return (
-          <a
-            key={file.id}
-            href={file.url}
-            target="_blank"
-            rel="noreferrer noopener"
-            className="flex flex-col gap-3 rounded-lg border border-border p-4 no-underline hover:bg-muted"
-          >
-            <Icon size={28} aria-hidden className="text-link" />
-            <span className="min-w-0">
-              <span className="block truncate text-sm text-foreground">{file.title}</span>
-              <span className="mt-1 block font-mono text-xs text-muted-foreground">
-                {KIND_LABEL[file.kind]} · {formatModified(file.modified)} ·{" "}
-                {formatFileSize(file.sizeBytes)}
-              </span>
-            </span>
-          </a>
+          <li key={file.id}>
+            <Item asChild variant="outline" className="h-full flex-nowrap">
+              <a href={file.url} target="_blank" rel="noreferrer noopener">
+                <ItemMedia variant="icon">
+                  <Icon aria-hidden />
+                </ItemMedia>
+                <ItemContent className="min-w-0">
+                  <ItemTitle className="line-clamp-2 break-words">{file.title}</ItemTitle>
+                  <ItemDescription>
+                    {KIND_LABEL[file.kind]}, {formatModified(file.modified)},{" "}
+                    {formatFileSize(file.sizeBytes)}
+                  </ItemDescription>
+                </ItemContent>
+              </a>
+            </Item>
+          </li>
         );
       })}
-    </div>
-  );
-}
-
-function Panel({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-lg border border-dashed border-border px-5 py-6">{children}</div>;
-}
-
-function EmptyPanel({ title, detail }: { title: string; detail: string }) {
-  return (
-    <Panel>
-      <p className="text-sm text-muted-foreground">{title}</p>
-      <p className={cn(EYEBROW, "mt-1.5")}>{detail}</p>
-    </Panel>
+    </ul>
   );
 }
 
 /* A plain link, not a form: the connect route answers with a cross-origin
    redirect to the provider's consent screen. */
 function ConnectPanel({
+  icon,
   label,
   provider,
   reconnect = false,
 }: {
+  icon: LucideIcon;
   label: string;
   provider: WorkspaceProviderSlug;
   /** The stored authorization no longer opens (for example after a key rotation). */
   reconnect?: boolean;
 }) {
   return (
-    <Panel>
-      <p className="mb-3 text-sm text-muted-foreground">
-        {reconnect
-          ? `The saved ${label} authorization can no longer be used. Reconnect to see your files again, or disconnect to remove it.`
-          : `Connect ${label} to see your recent files here.`}
-      </p>
-      <Button asChild size="sm">
-        <a href={connectHref(provider)}>
-          <LinkIcon size={13} aria-hidden />
-          {reconnect ? "Reconnect" : "Connect"} {label}
-        </a>
-      </Button>
-      <p className={cn(EYEBROW, "mt-3")}>Read-only access · disconnect any time</p>
-    </Panel>
+    <EmptyNote
+      icon={icon}
+      title={reconnect ? `Reconnect ${label}` : `${label} is not connected`}
+      action={
+        <>
+          <Button asChild size="sm">
+            <a href={connectHref(provider)}>
+              <Link2Icon data-icon="inline-start" aria-hidden />
+              {reconnect ? "Reconnect" : "Connect"} {label}
+            </a>
+          </Button>
+          <p className="text-xs text-muted-foreground">Read-only access. Disconnect any time.</p>
+        </>
+      }
+    >
+      {reconnect
+        ? `The saved ${label} authorization can no longer be used. Reconnect to see your files again, or disconnect to remove it.`
+        : `Connect ${label} to see your recent files here.`}
+    </EmptyNote>
   );
 }

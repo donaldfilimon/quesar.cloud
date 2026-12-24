@@ -38,8 +38,8 @@ function PluginsPage() {
         <HeroStatus status="partial" />
       </PageHero>
       <Section>
-        <NamedGrid items={packs} nameClass="text-persona-abi" />
-        <p className="mt-10 text-xs text-muted-foreground">CLI names shown in this orientation</p>
+        <NamedGrid items={packs} />
+        <p className="mt-10 text-muted-foreground">CLI names shown in this orientation</p>
         <div className="mt-3">
           <ChipRow items={frozenCli} />
         </div>

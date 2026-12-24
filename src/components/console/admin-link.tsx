@@ -1,4 +1,5 @@
 import { Link } from "@/framework/router";
+import { Button } from "@/components/ui/button";
 import { useEffect, useState } from "react";
 import { getAdminStatus } from "@/lib/console";
 
@@ -25,13 +26,8 @@ export function AdminLink() {
   }, []);
   if (!admin) return null;
   return (
-    <div className="mb-6 flex justify-end">
-      <Link
-        to="/admin"
-        className="inline-flex h-9 items-center rounded-md bg-card px-3 text-sm text-foreground no-underline ring-1 ring-border hover:text-link"
-      >
-        Admin review
-      </Link>
-    </div>
+    <Button asChild variant="outline">
+      <Link to="/admin">Admin review</Link>
+    </Button>
   );
 }

@@ -47,7 +47,9 @@ export function Notice({
     >
       <Icon className={tone === "warn" ? "text-warning" : undefined} />
       <AlertTitle>{title}</AlertTitle>
-      <AlertDescription className="flex flex-col items-start gap-3">{children}</AlertDescription>
+      <AlertDescription className="flex min-w-0 flex-col items-start gap-3 [&_p:not(:last-child)]:mb-0">
+        {children}
+      </AlertDescription>
     </Alert>
   );
 }

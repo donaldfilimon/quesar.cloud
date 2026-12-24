@@ -2,7 +2,7 @@ import { Badge } from "@/components/ui/badge";
 import { createFileRoute, Link, notFound } from "@/framework/router";
 import { MathArticleBody } from "@/components/site/math-article";
 import { Callout } from "@/components/site/lab";
-import { PageClose, PageHero, Section } from "@/components/site";
+import { LinkItem, PageClose, PageHero, Section } from "@/components/site";
 import { Button } from "@/components/ui/button";
 import { blog } from "@/lib/mlai/categories/blog";
 import { blogPostingLd, jsonLdScript } from "@/lib/mlai/structured-data";
@@ -53,18 +53,15 @@ function BlogPost() {
           </div>
         ) : null}
         <MathArticleBody sections={post.body} />
-        <div className="mt-14 flex max-w-3xl flex-wrap items-center justify-between gap-6 border-t border-border pt-8">
+        <div className="mt-14 flex max-w-3xl flex-col items-start gap-6 border-t pt-8">
+          {next && next.slug !== post.slug ? (
+            <LinkItem to={`/blog/${next.slug}`} title={next.title} body={next.excerpt} heading="h2">
+              Next note
+            </LinkItem>
+          ) : null}
           <Button asChild>
             <Link to="/contact">Talk to our engineers</Link>
           </Button>
-          {next && next.slug !== post.slug ? (
-            <Link to="/blog/$slug" params={{ slug: next.slug }} className="text-right no-underline">
-              <span className="block text-xs text-muted-foreground">Next note</span>
-              <span className="mt-1 block text-lg text-foreground hover:underline">
-                {next.title}
-              </span>
-            </Link>
-          ) : null}
         </div>
       </Section>
       <PageClose

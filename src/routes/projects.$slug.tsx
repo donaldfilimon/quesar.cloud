@@ -1,6 +1,5 @@
 import { createFileRoute, notFound } from "@/framework/router";
-import { AppLink } from "@/components/site/app-link";
-import { BulletSurface, PageClose, PageHero, Section, Surface } from "@/components/site";
+import { BulletList, Callout, LinkItem, PageClose, PageHero, Section } from "@/components/site";
 import { projects } from "@/lib/mlai/categories/projects";
 import { jsonLdScript, projectLd } from "@/lib/mlai/structured-data";
 import { pageHead } from "@/lib/seo";
@@ -34,21 +33,15 @@ function ProjectPage() {
         <p className="mt-4 font-medium">{project.kind}</p>
       </PageHero>
       <Section>
-        <p className="max-w-3xl text-base leading-relaxed text-muted-foreground">
-          {project.description}
-        </p>
-        <div className="mt-8">
-          <BulletSurface items={project.scope} />
+        <div className="flex max-w-3xl flex-col gap-10">
+          <p className="text-lg">{project.description}</p>
+          <div className="flex flex-col gap-4">
+            <h2 className="text-xl">Scope</h2>
+            <BulletList items={project.scope} columns="" />
+          </div>
+          <Callout label="Limit">{project.limit}</Callout>
+          <LinkItem to={project.source.url} title={project.source.title} heading="h2" />
         </div>
-        <Surface className="mt-6">
-          <p className="text-xs text-link">Limit</p>
-          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{project.limit}</p>
-        </Surface>
-        <p className="mt-8 text-sm">
-          <AppLink to={project.source.url} className="text-link">
-            {project.source.title}
-          </AppLink>
-        </p>
       </Section>
       <PageClose
         primary={{ to: project.docsHref, label: "Docs" }}

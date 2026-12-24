@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Confirm } from "@/components/app/confirm";
 import {
   Card,
   CardContent,
@@ -291,9 +292,9 @@ export function QuasarSettings() {
           <CardContent>
             <ItemGroup className="gap-0">
               <Item className="px-0">
-                <ItemContent>
+                <ItemContent className="min-w-56">
                   <ItemTitle>Forget on this browser</ItemTitle>
-                  <ItemDescription>
+                  <ItemDescription className="line-clamp-none">
                     Removes the credential here. Open previews last until they expire or the service
                     restarts.
                   </ItemDescription>
@@ -320,19 +321,18 @@ export function QuasarSettings() {
               </Item>
               <ItemSeparator />
               <Item className="px-0">
-                <ItemContent>
+                <ItemContent className="min-w-56">
                   <ItemTitle>Unpair</ItemTitle>
-                  <ItemDescription>
+                  <ItemDescription className="line-clamp-none">
                     Removes the credential and ends every preview session now.
                   </ItemDescription>
                 </ItemContent>
                 <ItemActions>
-                  <Button
-                    type="button"
-                    variant="destructive"
-                    size="sm"
-                    disabled={locked || !paired}
-                    onClick={() => {
+                  <Confirm
+                    title="Unpair this browser?"
+                    description="Removes the credential and ends every preview session now."
+                    action="Unpair"
+                    onConfirm={() => {
                       setPending(true);
                       clearPairing()
                         .then(
@@ -348,8 +348,15 @@ export function QuasarSettings() {
                         .finally(() => setPending(false));
                     }}
                   >
-                    Unpair and revoke previews
-                  </Button>
+                    <Button
+                      type="button"
+                      variant="destructive"
+                      size="sm"
+                      disabled={locked || !paired}
+                    >
+                      Unpair and revoke previews
+                    </Button>
+                  </Confirm>
                 </ItemActions>
               </Item>
             </ItemGroup>

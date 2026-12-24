@@ -1,8 +1,21 @@
 import { useState } from "react";
+import { FileLockIcon } from "lucide-react";
 import { toast } from "sonner";
+import { Confirm } from "@/components/app/confirm";
+import { EmptyNote, ErrorNote } from "@/components/app/states";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Field, FieldDescription, FieldGroup, FieldLabel } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Spinner } from "@/components/ui/spinner";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 import { Textarea } from "@/components/ui/textarea";
 import {
   adminAudits,
@@ -64,8 +77,6 @@ export function AuditReview() {
   }
 
   async function remove(id: string) {
-    if (!window.confirm("Delete this user's audit now? The deletion and your reason are logged."))
-      return;
     const result = await run(
       () => adminDeleteAuditFn({ data: { id, reason: trimmed } }),
       "That audit could not be deleted.",
@@ -80,82 +91,108 @@ export function AuditReview() {
   }
 
   return (
-    <div className="grid gap-6">
-      <div className="grid gap-3 rounded-xl bg-card p-5 ring-1 ring-border">
-        <div>
-          <Label htmlFor="admin-reason">Reason for this access</Label>
-          <Textarea
-            id="admin-reason"
-            className="mt-1"
-            rows={2}
-            maxLength={REASON_MAX}
-            value={reason}
-            onChange={(event) => setReason(event.target.value)}
-            placeholder={`Why you are reviewing these records (${REASON_MIN}–${REASON_MAX} characters). Logged with every action.`}
-          />
-          <p className="mt-1 font-mono text-xs text-muted-foreground">
-            {trimmed.length}/{REASON_MAX}
-          </p>
-        </div>
-        <div>
-          <Label htmlFor="admin-user">User id (optional)</Label>
-          <Input
-            id="admin-user"
-            className="mt-1"
-            value={userId}
-            onChange={(event) => setUserId(event.target.value)}
-            placeholder="Filter to one account's audits"
-          />
-        </div>
-        <Button onClick={() => void load()} disabled={busy || !reasonOk}>
-          Load reason-logged inventory
-        </Button>
-        {error ? (
-          <p role="alert" className="text-sm text-warning">
-            {error}
-          </p>
-        ) : null}
-      </div>
+    <div className="flex flex-col gap-6">
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>Open the inventory</h2>
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <FieldGroup>
+            <Field>
+              <FieldLabel htmlFor="admin-reason">Reason for this access</FieldLabel>
+              <Textarea
+                id="admin-reason"
+                rows={2}
+                maxLength={REASON_MAX}
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+                placeholder={`Why you are reviewing these records (${REASON_MIN}–${REASON_MAX} characters). Logged with every action.`}
+              />
+              <FieldDescription className="tabular-nums">
+                {trimmed.length}/{REASON_MAX}
+              </FieldDescription>
+            </Field>
+            <Field>
+              <FieldLabel htmlFor="admin-user">User id (optional)</FieldLabel>
+              <Input
+                id="admin-user"
+                value={userId}
+                onChange={(event) => setUserId(event.target.value)}
+                placeholder="Filter to one account's audits"
+              />
+            </Field>
+            {error ? <ErrorNote>{error}</ErrorNote> : null}
+          </FieldGroup>
+        </CardContent>
+        <CardFooter className="justify-end">
+          <Button onClick={() => void load()} disabled={busy || !reasonOk}>
+            {busy ? <Spinner data-icon="inline-start" /> : null}
+            Load reason-logged inventory
+          </Button>
+        </CardFooter>
+      </Card>
 
       {audits?.length === 0 ? (
-        <p className="text-sm text-muted-foreground">No live audits match.</p>
+        <EmptyNote icon={FileLockIcon} title="No live audits match." />
       ) : null}
       {audits && audits.length > 0 ? (
-        <ul className="grid gap-2">
-          {audits.map((audit) => (
-            <li
-              key={audit.id}
-              className="grid gap-3 rounded-lg bg-card p-3 ring-1 ring-border sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center"
-            >
-              <div className="min-w-0">
-                <p className="truncate font-mono text-xs text-foreground">{audit.userId}</p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  {audit.model} · {when(audit.createdAt)} · expires {day(audit.expiresAt)}
-                </p>
-              </div>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={busy || !reasonOk}
-                  onClick={() => void read(audit.id)}
-                >
-                  Read
-                </Button>
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  disabled={busy || !reasonOk}
-                  onClick={() => void remove(audit.id)}
-                >
-                  Delete
-                </Button>
-              </div>
-            </li>
-          ))}
-        </ul>
+        <Table aria-label="Audits">
+          <TableHeader>
+            <TableRow>
+              <TableHead>User id</TableHead>
+              <TableHead className="hidden md:table-cell">Model</TableHead>
+              <TableHead className="hidden md:table-cell">Stored</TableHead>
+              <TableHead className="hidden md:table-cell">Expires</TableHead>
+              <TableHead>
+                <span className="sr-only">Actions</span>
+              </TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {audits.map((audit) => (
+              <TableRow key={audit.id}>
+                <TableCell className="whitespace-normal">
+                  <span className="font-mono text-xs break-all">{audit.userId}</span>
+                  <span className="block text-xs text-muted-foreground md:hidden">
+                    {audit.model}, {when(audit.createdAt)}, expires {day(audit.expiresAt)}
+                  </span>
+                </TableCell>
+                <TableCell className="hidden md:table-cell">{audit.model}</TableCell>
+                <TableCell className="hidden text-muted-foreground md:table-cell">
+                  {when(audit.createdAt)}
+                </TableCell>
+                <TableCell className="hidden text-muted-foreground md:table-cell">
+                  {day(audit.expiresAt)}
+                </TableCell>
+                <TableCell>
+                  <div className="flex justify-end gap-2">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      disabled={busy || !reasonOk}
+                      onClick={() => void read(audit.id)}
+                    >
+                      Read
+                    </Button>
+                    <Confirm
+                      title="Delete this user's audit now?"
+                      description="The deletion and your reason are logged."
+                      onConfirm={() => void remove(audit.id)}
+                    >
+                      <Button variant="ghost" size="sm" disabled={busy || !reasonOk}>
+                        Delete
+                      </Button>
+                    </Confirm>
+                  </div>
+                </TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
       ) : null}
-      {selected ? <AuditView audit={selected} onClose={() => setSelected(null)} /> : null}
+      <AuditView audit={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }

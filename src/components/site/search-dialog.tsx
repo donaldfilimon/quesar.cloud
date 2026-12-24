@@ -1,5 +1,6 @@
 import { Search as SearchIcon } from "lucide-react";
 import { Component, lazy, Suspense, useState, type ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -30,21 +31,17 @@ class SearchBoundary extends Component<
   render() {
     if (!this.state.failed) return this.props.children;
     return (
-      <div className="p-5">
+      <div className="flex flex-col gap-4 p-5">
         <p role="alert" className="text-sm">
           Search could not load.
         </p>
-        <div className="mt-3 flex gap-4">
-          <button
-            type="button"
-            className="min-h-11 text-sm text-primary"
-            onClick={this.props.retry}
-          >
+        <div className="flex gap-2">
+          <Button type="button" onClick={this.props.retry}>
             Retry search
-          </button>
-          <button type="button" className="min-h-11 text-sm" onClick={this.props.close}>
+          </Button>
+          <Button type="button" variant="outline" onClick={this.props.close}>
             Close search
-          </button>
+          </Button>
         </div>
       </div>
     );
@@ -54,9 +51,9 @@ class SearchBoundary extends Component<
 /** Same footprint as the panel's input row, shown while the panel loads. */
 function PanelFallback() {
   return (
-    <div className="flex items-center gap-3 border-b border-border bg-card px-4" aria-busy="true">
+    <div className="flex items-center gap-2 border-b px-4" aria-busy="true">
       <SearchIcon className="size-4 text-muted-foreground" strokeWidth={1.75} />
-      <span className="flex h-14 items-center text-sm text-muted-foreground">
+      <span className="flex h-12 items-center text-sm text-muted-foreground">
         Search pages, products, and public repositories
       </span>
     </div>

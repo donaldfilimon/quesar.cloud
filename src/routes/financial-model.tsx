@@ -1,5 +1,5 @@
 import { createFileRoute } from "@/framework/router";
-import { PageClose, PageHero, Section, Surface } from "@/components/site";
+import { CopyGrid, PageClose, PageHero, Section, StatGrid } from "@/components/site";
 import { investor } from "@/lib/mlai/categories/investor";
 import { ProvTag } from "@/components/site/prov-tag";
 import { ThreeStatementModelDemo } from "@/components/demos/three-statement-model-demo";
@@ -32,24 +32,23 @@ function FinancialModelPage() {
         </div>
       </PageHero>
       <Section title="Why on-device changes the cost curve.">
-        <div className="grid gap-4 md:grid-cols-3">
-          {about.investorThesis.map((card) => (
-            <Surface key={card.title}>
-              <h3 className="text-xl">{card.title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{card.description}</p>
-            </Surface>
-          ))}
-        </div>
+        <CopyGrid
+          columns="md:grid-cols-3"
+          items={about.investorThesis.map((card) => ({
+            title: card.title,
+            body: card.description,
+          }))}
+        />
       </Section>
       <Section title="Projection, not revenue.">
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
-          {investor.arr.map((row) => (
-            <div key={row.year} className="surface p-4 text-center">
-              <p className="text-xs text-muted-foreground">{row.year}</p>
-              <p className="mt-2 text-2xl tabular">${row.v}M</p>
-            </div>
-          ))}
-        </div>
+        <StatGrid
+          columns="grid-cols-2 sm:grid-cols-5"
+          cells={investor.arr.map((row) => ({
+            k: row.year,
+            v: `$${row.v}M`,
+            tag: "target" as const,
+          }))}
+        />
       </Section>
       <Section
         id="three-statement-model"

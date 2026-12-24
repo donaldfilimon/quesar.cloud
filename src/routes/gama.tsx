@@ -22,6 +22,7 @@ function GamaPage() {
       </PageHero>
       <Section>
         <CopyGrid
+          heading="h2"
           items={[
             {
               title: "GamaCore",

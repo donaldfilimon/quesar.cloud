@@ -27,13 +27,13 @@ function DemoPage() {
         lede="Simulated here: the embeddings (a 256-dimension feature hash), the corpus, the partition labels, the snapshot counter and the query chain. Measured here: the scan latency, timed in your browser. Not involved: the Rust WDBX engine or any WDBX store. The partition display is not a WDBX sharding claim."
       >
         <WdbxLiveDemo />
-        <p className="mt-6 text-sm text-muted-foreground">
+        <p className="mt-6 text-muted-foreground">
           The source is the truth:{" "}
           <a
             href="https://github.com/donaldfilimon/wdbx"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-link underline-offset-4 hover:underline"
+            className="text-link underline underline-offset-4"
           >
             open the WDBX repository
           </a>

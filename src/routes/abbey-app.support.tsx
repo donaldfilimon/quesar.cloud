@@ -1,5 +1,5 @@
 import { createFileRoute } from "@/framework/router";
-import { PageClose, PageHero, Section, Surface } from "@/components/site";
+import { PageClose, PageHero, Section, TruthList } from "@/components/site";
 import { AbbeyBetaButton } from "@/components/site/abbey-beta";
 import { Button } from "@/components/ui/button";
 import { abbeyAppSupport } from "@/lib/mlai/categories/abbey-app";
@@ -30,14 +30,7 @@ function AbbeyAppSupportPage() {
         </div>
       </PageHero>
       <Section title="Common questions">
-        <div className="grid max-w-3xl gap-4">
-          {abbeyAppSupport.map((item) => (
-            <Surface key={item.q}>
-              <h3 className="text-xl">{item.q}</h3>
-              <p className="mt-3 text-base leading-relaxed text-muted-foreground">{item.a}</p>
-            </Surface>
-          ))}
-        </div>
+        <TruthList items={abbeyAppSupport.map((item) => ({ title: item.q, body: item.a }))} />
         <div className="mt-8">
           <AbbeyBetaButton />
         </div>

@@ -5,8 +5,22 @@
 // connection asks for.
 import { Link } from "@/framework/router";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ChevronDownIcon } from "lucide-react";
+import { LoadingRows } from "@/components/app/states";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
+import {
+  Card,
+  CardAction,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/components/ui/card";
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
+import { Field, FieldDescription, FieldLabel } from "@/components/ui/field";
+import { Spinner } from "@/components/ui/spinner";
 import { Textarea } from "@/components/ui/textarea";
 import {
   editSite,
@@ -146,9 +160,9 @@ export function QuasarSiteDetail({ id }: { id: string }) {
   if (missing) {
     return (
       <QuasarFrame title="Site not found" lede={`The service has no site with id ${id}.`}>
-        <Link to="/quasar/sites" className="text-link">
-          Back to sites
-        </Link>
+        <Button asChild variant="outline">
+          <Link to="/quasar/sites">Back to sites</Link>
+        </Button>
       </QuasarFrame>
     );
   }
@@ -158,97 +172,121 @@ export function QuasarSiteDetail({ id }: { id: string }) {
       title={site?.name ?? "Loading site…"}
       lede={
         site
-          ? `~/.quasar/sites/${site.slug} · created ${formatDate(site.createdAt)}. The feed and preview state are polled from the service every second.`
+          ? `~/.quasar/sites/${site.slug}, created ${formatDate(site.createdAt)}. The feed and preview state are polled from the service every second.`
           : "Reading this site from the service."
       }
+      actions={
+        <Button asChild variant="outline">
+          <Link to="/quasar/sites">Back to sites</Link>
+        </Button>
+      }
     >
-      {pollError && !site && isUnreachable(pollError) ? (
-        <ServiceUnreachable origin={origin} error={pollError} onRetry={() => void poll()} />
-      ) : null}
-      {pollError && site ? (
-        <Notice tone="warn" title="Lost contact" className="mb-6">
-          <p>
-            The last poll failed ({errorText(pollError)}). Showing the state last read; it is
-            retrying every second.
-          </p>
-        </Notice>
-      ) : null}
-      {pollError && !site && !isUnreachable(pollError) ? (
-        <Notice tone="error" title="The service refused the request" className="mb-6">
-          <p>{errorText(pollError)}</p>
-        </Notice>
-      ) : null}
+      <div className="flex flex-col gap-6">
+        {pollError && !site && isUnreachable(pollError) ? (
+          <ServiceUnreachable origin={origin} error={pollError} onRetry={() => void poll()} />
+        ) : null}
+        {pollError && site ? (
+          <Notice tone="warn" title="Lost contact">
+            <p>
+              The last poll failed ({errorText(pollError)}). Showing the state last read; it is
+              retrying every second.
+            </p>
+          </Notice>
+        ) : null}
+        {pollError && !site && !isUnreachable(pollError) ? (
+          <Notice tone="error" title="The service refused the request">
+            <p>{errorText(pollError)}</p>
+          </Notice>
+        ) : null}
 
-      {site ? (
-        <div className="grid gap-6 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
-          <div className="space-y-6">
-            <section className="surface p-5" aria-labelledby="quasar-status">
-              <div className="flex items-center justify-between gap-3">
-                <h2 id="quasar-status" className="text-xl">
-                  Status
-                </h2>
-                <SiteStatusBadge status={site.status} />
-              </div>
-              {site.lastError ? (
-                <p className="mt-2 text-sm text-destructive">Last error: {site.lastError}</p>
-              ) : null}
-              {site.cleanupPending ? (
-                <p className="mt-2 text-sm text-destructive">
-                  Cleanup pending. Accepted writes are draining; edits and deletion remain fenced.
+        {actionError || uncertain ? (
+          <Notice tone="error" title={uncertain ? "Outcome unknown" : "Action failed"}>
+            {actionError ? <p>{errorText(actionError)}</p> : null}
+            {uncertain ? (
+              <>
+                <p>
+                  The last action may or may not have reached the service. Refresh state before
+                  taking another action.
                 </p>
-              ) : null}
-              {site.job ? (
-                <p className="mt-2 text-xs text-muted-foreground">
-                  Job {site.job.id}: {site.job.outcome ?? "running or draining"}. Cancel/failure
-                  retains partial files, not a rollback. Inspect the project before an explicit edit
-                  retry.
-                </p>
-              ) : null}
-              {site.status === "generating" && site.job ? (
                 <Button
-                  className="mt-3"
-                  disabled={busy !== null || uncertain}
-                  onClick={() =>
-                    act(
-                      "cancel",
-                      () => cancelSite(id, site.job!.id),
-                      () => {
-                        void poll();
-                      },
-                    )
-                  }
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={retry}
+                  disabled={busy !== null}
                 >
-                  Cancel generation
+                  {busy === "retry" ? "Refreshing…" : "Retry: refresh state"}
                 </Button>
-              ) : null}
-              <ol className="mt-4 space-y-2 text-sm text-muted-foreground">
-                {site.promptHistory.map((entry, index) => (
-                  <li key={`${entry.at}-${index}`}>
-                    <span className="font-mono text-xs text-muted-foreground">
-                      {formatDate(entry.at)}
-                    </span>
-                    <p className="mt-0.5 text-foreground">{entry.prompt}</p>
-                  </li>
-                ))}
-              </ol>
-            </section>
+              </>
+            ) : null}
+          </Notice>
+        ) : null}
+        {site ? (
+          <div className="grid items-start gap-6 lg:grid-cols-2">
+            <div className="flex min-w-0 flex-col gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>
+                    <h2>Status</h2>
+                  </CardTitle>
+                  <CardAction>
+                    <SiteStatusBadge status={site.status} />
+                  </CardAction>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-4">
+                  {site.job ? (
+                    <p className="text-muted-foreground">
+                      Job <span className="font-mono text-xs break-all">{site.job.id}</span>:{" "}
+                      {site.job.outcome ?? "running or draining"}. Cancel/failure retains partial
+                      files, not a rollback. Inspect the project before an explicit edit retry.
+                    </p>
+                  ) : null}
+                  {site.lastError ? (
+                    <p className="text-destructive">Last error: {site.lastError}</p>
+                  ) : null}
+                  {site.cleanupPending ? (
+                    <p className="text-destructive">
+                      Cleanup pending. Accepted writes are draining; edits and deletion remain
+                      fenced.
+                    </p>
+                  ) : null}
+                  <div className="flex flex-col gap-2">
+                    <h3 className="text-sm">Prompts</h3>
+                    <ol className="flex flex-col divide-y border-y">
+                      {site.promptHistory.map((entry, index) => (
+                        <li key={`${entry.at}-${index}`} className="flex flex-col gap-1 py-3">
+                          <p className="break-words whitespace-pre-wrap">{entry.prompt}</p>
+                          <span className="text-xs text-muted-foreground">
+                            {formatDate(entry.at)}
+                          </span>
+                        </li>
+                      ))}
+                    </ol>
+                  </div>
+                </CardContent>
+                {site.status === "generating" && site.job ? (
+                  <CardFooter className="justify-end">
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={busy !== null || uncertain}
+                      onClick={() =>
+                        act(
+                          "cancel",
+                          () => cancelSite(id, site.job!.id),
+                          () => {
+                            void poll();
+                          },
+                        )
+                      }
+                    >
+                      Cancel generation
+                    </Button>
+                  </CardFooter>
+                ) : null}
+              </Card>
 
-            <section className="surface p-5" aria-labelledby="quasar-feed">
-              <h2 id="quasar-feed" className="text-xl">
-                Generation feed
-              </h2>
-              <p className="mt-1 text-xs text-muted-foreground">
-                Events buffered by the service for the latest job (cursor {feed.next}).
-              </p>
-              <FeedList events={feed.events} />
-            </section>
-
-            <section className="surface p-5" aria-labelledby="quasar-edit">
-              <h2 id="quasar-edit" className="text-xl">
-                Edit
-              </h2>
               <form
-                className="mt-3 space-y-3"
                 onSubmit={(event) => {
                   event.preventDefault();
                   if (!editValid || generating || uncertain) return;
@@ -265,153 +303,173 @@ export function QuasarSiteDetail({ id }: { id: string }) {
                   );
                 }}
               >
-                <Label htmlFor="quasar-edit-prompt">Change request</Label>
-                <Textarea
-                  id="quasar-edit-prompt"
-                  value={editPrompt}
-                  maxLength={4000}
-                  rows={4}
-                  placeholder="Add a colophon with the fonts used."
-                  onChange={(event) => setEditPrompt(event.target.value)}
-                />
-                <Button
-                  type="submit"
-                  disabled={!editValid || generating || uncertain || busy !== null}
-                >
-                  {busy === "edit" ? "Sending…" : "Send edit"}
-                </Button>
-                {generating ? (
-                  <p className="text-xs text-muted-foreground">
-                    A job is running. The service refuses edits until it finishes.
-                  </p>
-                ) : null}
+                <Card>
+                  <CardHeader>
+                    <CardTitle>
+                      <h2>Edit</h2>
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <Field>
+                      <FieldLabel htmlFor="quasar-edit-prompt">Change request</FieldLabel>
+                      <Textarea
+                        id="quasar-edit-prompt"
+                        value={editPrompt}
+                        maxLength={4000}
+                        rows={4}
+                        placeholder="Add a colophon with the fonts used."
+                        onChange={(event) => setEditPrompt(event.target.value)}
+                      />
+                      {generating ? (
+                        <FieldDescription>
+                          A job is running. The service refuses edits until it finishes.
+                        </FieldDescription>
+                      ) : null}
+                    </Field>
+                  </CardContent>
+                  <CardFooter className="justify-end">
+                    <Button
+                      type="submit"
+                      disabled={!editValid || generating || uncertain || busy !== null}
+                    >
+                      {busy === "edit" ? <Spinner data-icon="inline-start" /> : null}
+                      {busy === "edit" ? "Sending…" : "Send edit"}
+                    </Button>
+                  </CardFooter>
+                </Card>
               </form>
-            </section>
+            </div>
+
+            <div className="flex min-w-0 flex-col gap-6">
+              <Card>
+                <CardHeader>
+                  <CardTitle>
+                    <h2>Preview</h2>
+                  </CardTitle>
+                  <CardAction>
+                    <Badge variant="outline" className={running ? "text-success" : undefined}>
+                      {preview ? preview.state : "unknown"}
+                      {preview?.port ? `, port ${preview.port}` : ""}
+                    </Badge>
+                  </CardAction>
+                </CardHeader>
+                <CardContent className="flex flex-col gap-4">
+                  <p className="text-muted-foreground">
+                    Starting runs a protected Next development preview for this site on the service
+                    machine and can take up to two minutes the first time.
+                  </p>
+                  {href && running ? (
+                    <div className="flex flex-col gap-2">
+                      <code className="block overflow-x-auto rounded-lg bg-muted px-3 py-2 font-mono text-sm">
+                        {href}
+                      </code>
+                      <p className="text-muted-foreground">
+                        Open the preview in a new tab to establish a protected session. Sessions
+                        expire after 30 minutes and are revoked when the preview stops.
+                      </p>
+                    </div>
+                  ) : (
+                    <p className="text-muted-foreground">
+                      {preview?.state === "crashed"
+                        ? "The preview server exited. Its last log lines are below."
+                        : preview?.state === "starting"
+                          ? "The preview server is starting."
+                          : "No preview running."}
+                    </p>
+                  )}
+                  {preview && preview.logTail.length > 0 ? (
+                    // Keyed by state so a crash opens the log it points at.
+                    <Collapsible
+                      key={preview.state === "crashed" ? "crashed" : "log"}
+                      defaultOpen={preview.state === "crashed"}
+                    >
+                      <CollapsibleTrigger asChild>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          className="group/log -ml-2.5"
+                        >
+                          Preview log
+                          <ChevronDownIcon
+                            data-icon="inline-end"
+                            className="transition-transform group-data-[state=open]/log:rotate-180"
+                          />
+                        </Button>
+                      </CollapsibleTrigger>
+                      <CollapsibleContent className="pt-2">
+                        <pre className="max-h-64 overflow-auto rounded-lg bg-muted p-3 font-mono text-xs">
+                          {preview.logTail.join("\n")}
+                        </pre>
+                      </CollapsibleContent>
+                    </Collapsible>
+                  ) : null}
+                </CardContent>
+                <CardFooter className="flex-wrap justify-end gap-2">
+                  {href && running ? (
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      onClick={() => {
+                        void openPreview(id).catch(setActionError);
+                      }}
+                    >
+                      Open in a new tab
+                    </Button>
+                  ) : null}
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={busy !== null || uncertain || !preview || preview.state === "stopped"}
+                    onClick={() => act("stop", () => previewStop(id), setPreview)}
+                  >
+                    {busy === "stop" ? "Stopping…" : "Stop preview"}
+                  </Button>
+                  <Button
+                    type="button"
+                    disabled={busy !== null || uncertain || running}
+                    onClick={() => act("start", () => previewStart(id), setPreview)}
+                  >
+                    {busy === "start" ? <Spinner data-icon="inline-start" /> : null}
+                    {busy === "start" ? "Starting…" : "Start preview"}
+                  </Button>
+                </CardFooter>
+              </Card>
+
+              <Card>
+                <CardHeader>
+                  <CardTitle>
+                    <h2>Generation feed</h2>
+                  </CardTitle>
+                  <CardDescription>
+                    Events buffered by the service for the latest job (cursor {feed.next}).
+                  </CardDescription>
+                </CardHeader>
+                <CardContent>
+                  <FeedList events={feed.events} />
+                </CardContent>
+              </Card>
+            </div>
           </div>
-
-          <section className="surface p-5" aria-labelledby="quasar-preview">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 id="quasar-preview" className="text-xl">
-                Preview
-              </h2>
-              <span className="text-xs text-muted-foreground">
-                {preview ? preview.state : "unknown"}
-                {preview?.port ? ` · port ${preview.port}` : ""}
-              </span>
-            </div>
-            <p className="mt-1 text-xs text-muted-foreground">
-              Starting runs a protected Next development preview for this site on the service
-              machine and can take up to two minutes the first time.
-            </p>
-            <div className="mt-4 flex flex-wrap gap-3">
-              <Button
-                type="button"
-                disabled={busy !== null || uncertain || running}
-                onClick={() => act("start", () => previewStart(id), setPreview)}
-              >
-                {busy === "start" ? "Starting…" : "Start preview"}
-              </Button>
-              <Button
-                type="button"
-                variant="outline"
-                disabled={busy !== null || uncertain || !preview || preview.state === "stopped"}
-                onClick={() => act("stop", () => previewStop(id), setPreview)}
-              >
-                {busy === "stop" ? "Stopping…" : "Stop preview"}
-              </Button>
-              {href && running ? (
-                <Button
-                  variant="ghost"
-                  onClick={() => {
-                    void openPreview(id).catch(setActionError);
-                  }}
-                >
-                  Open in a new tab
-                </Button>
-              ) : null}
-            </div>
-
-            {href && running ? (
-              <div className="mt-5 overflow-hidden rounded-3xl bg-background ring-1 ring-border">
-                <p className="border-b border-border px-4 py-2 font-mono text-xs text-muted-foreground">
-                  {href}
-                </p>
-                <p className="p-4 text-sm text-muted-foreground">
-                  Open the preview in a new tab to establish a protected session. Sessions expire
-                  after 30 minutes and are revoked when the preview stops.
-                </p>
-              </div>
-            ) : (
-              <p className="mt-5 text-sm text-muted-foreground">
-                {preview?.state === "crashed"
-                  ? "The preview server exited. Its last log lines are below."
-                  : preview?.state === "starting"
-                    ? "The preview server is starting."
-                    : "No preview running."}
-              </p>
-            )}
-
-            {preview && preview.logTail.length > 0 ? (
-              <details className="mt-4" open={preview.state === "crashed"}>
-                <summary className="cursor-pointer text-sm text-muted-foreground">
-                  Preview log
-                </summary>
-                <pre className="mt-2 max-h-64 overflow-auto rounded-md bg-muted p-3 font-mono text-xs text-muted-foreground">
-                  {preview.logTail.join("\n")}
-                </pre>
-              </details>
-            ) : null}
-          </section>
-        </div>
-      ) : !pollError ? (
-        <p className="text-sm text-muted-foreground" aria-live="polite">
-          Reading this site from the service…
-        </p>
-      ) : null}
-
-      {actionError || uncertain ? (
-        <Notice
-          tone="error"
-          title={uncertain ? "Outcome unknown" : "Action failed"}
-          className="mt-6"
-        >
-          {actionError ? <p>{errorText(actionError)}</p> : null}
-          {uncertain ? (
-            <>
-              <p>
-                The last action may or may not have reached the service. Refresh state before taking
-                another action.
-              </p>
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={retry}
-                disabled={busy !== null}
-              >
-                {busy === "retry" ? "Refreshing…" : "Retry: refresh state"}
-              </Button>
-            </>
-          ) : null}
-        </Notice>
-      ) : null}
+        ) : !pollError ? (
+          <LoadingRows label="Reading this site from the service…" />
+        ) : null}
+      </div>
     </QuasarFrame>
   );
 }
 
 function FeedList({ events }: { events: GenerationEvent[] }) {
   if (events.length === 0) {
-    return (
-      <p className="mt-4 text-sm text-muted-foreground">No events buffered for the latest job.</p>
-    );
+    return <p className="text-muted-foreground">No events buffered for the latest job.</p>;
   }
   return (
-    <ol className="mt-4 max-h-[28rem] space-y-1.5 overflow-auto text-sm" aria-live="polite">
+    <ol className="flex max-h-[28rem] flex-col gap-1.5 overflow-auto" aria-live="polite">
       {events.map((event, index) => (
         <li
           key={index}
           className={cn(
-            event.type === "text" ? "whitespace-pre-wrap text-foreground" : "font-mono text-xs",
+            event.type === "text" ? "break-words whitespace-pre-wrap" : "font-mono text-xs",
             event.type === "tool" && "text-muted-foreground",
             event.type === "done" && "text-success",
             event.type === "error" && "text-destructive",

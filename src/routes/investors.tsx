@@ -47,7 +47,7 @@ function InvestorsPage() {
           <ProvTag tag="target" />
         </div>
         <TamChart />
-        <div className="mt-4 grid gap-4 md:grid-cols-3">
+        <div className="mt-8 grid gap-x-8 gap-y-6 md:grid-cols-3">
           {investor.market.map((row) => (
             <MetricCard key={row.k} k={row.k} v={row.v} note={row.note}>
               <ProvTag tag={row.tag} />
@@ -63,7 +63,7 @@ function InvestorsPage() {
         <div className="mb-4">
           <ProvTag tag="target" />
         </div>
-        <div className="grid gap-4 sm:grid-cols-3">
+        <div className="grid gap-x-8 gap-y-6 sm:grid-cols-3">
           {investor.funds.map((row) => (
             <MetricCard key={row.k} k={row.k} v={row.v} sub={row.p} />
           ))}
@@ -88,10 +88,10 @@ function InvestorsPage() {
           <ProvTag tag="target" />
         </div>
         <ArrChart />
-        <p className="mt-3 text-xs text-muted-foreground">
+        <p className="mt-3 text-muted-foreground">
           Million-dollar ARR figures on this chart are targets, not results.
         </p>
-        <div className="mt-4">
+        <div className="mt-8">
           <StatGrid
             cells={investor.arr.map((row) => ({
               k: row.year,
@@ -104,13 +104,10 @@ function InvestorsPage() {
       </Section>
 
       <Section title="Source reports and proposed acceptance.">
-        <ul className="space-y-3">
+        <ul className="divide-y border-y">
           {investor.founder.map((row) => (
-            <li
-              key={row.k}
-              className="surface flex flex-wrap items-center justify-between gap-3 p-4"
-            >
-              <span className="text-sm text-foreground">{row.k}</span>
+            <li key={row.k} className="flex flex-wrap items-center justify-between gap-3 py-4">
+              <span>{row.k}</span>
               <ProvTag tag={row.tag} />
             </li>
           ))}

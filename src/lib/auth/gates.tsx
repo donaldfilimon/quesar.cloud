@@ -8,6 +8,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Spinner } from "@/components/ui/spinner";
 import { signOut } from "./client";
 import { ServerOnlyNotice } from "@/components/site/server-only-notice";
 import { staticSite } from "@/lib/static-site";
@@ -66,9 +68,15 @@ function RedirectToSignIn({ to = SIGN_IN_PATH }: { to?: string }) {
     if (to !== SIGN_IN_PATH) void navigate({ to, replace: true });
     else void navigate({ to: "/login", search: { next: next || "/console" }, replace: true });
   }, [navigate, next, router, to]);
+  return <SessionWait>Redirecting to sign in…</SessionWait>;
+}
+
+/** Fills the page (or the app frame's column) while the session settles. */
+function SessionWait({ children }: { children: ReactNode }) {
   return (
-    <div className="mx-auto max-w-3xl px-4 py-24 text-sm text-muted-foreground">
-      Redirecting to sign in…
+    <div className="flex min-h-[60dvh] items-center justify-center gap-2.5 px-4 text-sm text-muted-foreground">
+      <Spinner />
+      {children}
     </div>
   );
 }
@@ -84,11 +92,7 @@ export function RequireSession({
   const { user, isPending } = useCurrentUserState();
   if (staticSite) return <ServerOnlyNotice feature={feature} className="my-24" />;
   if (isPending) {
-    return (
-      <div className="mx-auto max-w-3xl px-4 py-24 text-sm text-muted-foreground">
-        Loading session…
-      </div>
-    );
+    return <SessionWait>Loading session…</SessionWait>;
   }
   if (!user) return <RedirectToSignIn />;
   return <>{children(user)}</>;
@@ -109,16 +113,13 @@ export function UserButton() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        className="inline-flex size-11 items-center justify-center rounded-md"
+        className="inline-flex size-11 items-center justify-center rounded-full"
         aria-label={`Account menu for ${label}`}
       >
-        {user.profileImageUrl ? (
-          <img src={user.profileImageUrl} alt="" className="size-8 rounded-full object-cover" />
-        ) : (
-          <span className="grid size-8 place-items-center rounded-full bg-primary text-sm font-medium text-primary-foreground">
-            {initial}
-          </span>
-        )}
+        <Avatar>
+          {user.profileImageUrl ? <AvatarImage src={user.profileImageUrl} alt="" /> : null}
+          <AvatarFallback>{initial}</AvatarFallback>
+        </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="min-w-56">
         <DropdownMenuLabel>Signed in</DropdownMenuLabel>

@@ -1,17 +1,9 @@
 import { createFileRoute, Link } from "@/framework/router";
 import { RepoList } from "@/components/github/repo-list";
 import { GithubStatusLine, SourcePanel } from "@/components/github/source-panel";
-import {
-  CodeBlock,
-  CopyGrid,
-  IntegrityList,
-  JourneyRail,
-  PageClose,
-  PageHero,
-  Section,
-  Surface,
-} from "@/components/site";
-import { fieldNotesOffline } from "@/lib/mlai/categories/site-copy";
+import { CodeBlock, CopyGrid, JourneyRail, PageClose, PageHero, Section } from "@/components/site";
+import { Button } from "@/components/ui/button";
+import { fieldNotesOffline, integrityRules } from "@/lib/mlai/categories/site-copy";
 import { setups } from "@/lib/mlai/categories/surfaces";
 import { pageHead } from "@/lib/seo";
 import { staticSite } from "@/lib/static-site";
@@ -45,25 +37,25 @@ function DevelopersPage() {
       </Section>
 
       <Section title="Check each source tree on its own terms.">
-        <div className="grid gap-4 lg:grid-cols-2">
+        <ul className="flex flex-col gap-12">
           {setups.map((item) => (
-            <Surface key={item.title}>
-              <h3 className="text-xl">{item.title}</h3>
-              <p className="mt-2 text-sm text-muted-foreground">{item.body}</p>
-              {item.code ? (
-                <div className="mt-4">
-                  <CodeBlock code={item.code} label={item.title} />
-                </div>
-              ) : null}
-              <Link
-                to={item.href as never}
-                className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-link"
-              >
-                Read details
-              </Link>
-            </Surface>
+            <li
+              key={item.title}
+              className="grid gap-x-10 gap-y-5 border-t pt-6 lg:grid-cols-[2fr_3fr]"
+            >
+              <div className="flex flex-col items-start gap-3">
+                <h3 className="text-xl">{item.title}</h3>
+                <p className="text-muted-foreground">{item.body}</p>
+                <Button asChild variant="outline">
+                  <Link to={item.href as never} aria-label={`Read details: ${item.title}`}>
+                    Read details
+                  </Link>
+                </Button>
+              </div>
+              {item.code ? <CodeBlock code={item.code} label={item.title} /> : null}
+            </li>
           ))}
-        </div>
+        </ul>
       </Section>
 
       <Section title="What you can call today vs. what is not a product yet.">
@@ -82,15 +74,15 @@ function DevelopersPage() {
       </Section>
 
       <Section title="The same rules this site is written under.">
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
+        <p className="max-w-[68ch] leading-7">
           This site uses integrity rules for Apple framing, provenance, named repository licensing,
           and toolchain facts. Figures require a named source artifact and the appropriate measured,
           reported, or target tag. Repository toolchain claims follow the source README. The skill
           composer on this site is a browser preview; copied external-skill attribution has not been
           established.
         </p>
-        <div className="mt-6">
-          <IntegrityList />
+        <div className="mt-10">
+          <CopyGrid items={integrityRules} />
         </div>
       </Section>
       <PageClose

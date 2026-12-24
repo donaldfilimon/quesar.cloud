@@ -1,4 +1,5 @@
 import { RotateCw } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import type { Freshness } from "@/lib/github";
 
 export function GithubSectionStatus({
@@ -14,7 +15,7 @@ export function GithubSectionStatus({
 }) {
   const state = status?.state ?? "unavailable";
   return (
-    <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+    <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
       <p role="status">
         {loading
           ? `Loading ${label}...`
@@ -36,15 +37,16 @@ export function GithubSectionStatus({
         ) : null}
       </p>
       {!loading && state !== "fresh" ? (
-        <button
+        <Button
           type="button"
-          className="inline-flex min-h-11 items-center gap-1 text-primary"
+          variant="outline"
+          size="sm"
           onClick={() => void retry()}
           aria-label={`Retry ${label}`}
         >
-          <RotateCw className="size-3.5" aria-hidden="true" />
+          <RotateCw data-icon="inline-start" />
           Retry
-        </button>
+        </Button>
       ) : null}
     </div>
   );

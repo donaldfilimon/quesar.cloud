@@ -24,7 +24,6 @@ vi.mock("@/lib/inquiries", async () => ({
   sendInquiry: vi.fn(),
 }));
 vi.mock("@/components/site/trailer", () => ({ Trailer: () => <div>Film preview</div> }));
-vi.mock("@/components/site/backtrace", () => ({ Backtrace: () => <div>Trace illustration</div> }));
 vi.mock("@/components/charts/arr-chart", () => ({ ArrChart: () => <div>ARR chart</div> }));
 vi.mock("@/components/charts/tam-chart", () => ({ TamChart: () => <div>TAM chart</div> }));
 

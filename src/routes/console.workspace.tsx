@@ -1,7 +1,7 @@
 import { createFileRoute } from "@/framework/router";
 import { WorkspaceApp } from "@/components/apps/workspace-app";
 import { WorkspaceSources } from "@/components/workspace/workspace-sources";
-import { PageClose, PageHero, Section } from "@/components/site";
+import { AppFrame } from "@/components/app/app-frame";
 import { RequireSession } from "@/lib/auth/gates";
 import { pageHead } from "@/lib/seo";
 
@@ -20,28 +20,16 @@ function ConsoleWorkspacePage() {
   return (
     <RequireSession feature="The console workspace">
       {(user) => (
-        <>
-          <PageHero
-            title={`Documents for ${user.displayName ?? user.primaryEmail ?? "operator"}`}
-            lede="Signed in. Documents in this panel stay in the browser. Architecture field notes live in the console and are scoped to your account."
-          />
-          <Section>
+        <AppFrame
+          wide
+          title={`Documents for ${user.displayName ?? user.primaryEmail ?? "operator"}`}
+          lede="Signed in. Documents in this panel stay in the browser. Architecture field notes live in the console and are scoped to your account."
+        >
+          <div className="flex flex-col gap-14">
             <WorkspaceApp />
-          </Section>
-          <Section>
             <WorkspaceSources />
-          </Section>
-          <PageClose
-            primary={{ to: "/console", label: "Console" }}
-            next={[
-              {
-                to: "/workspace",
-                label: "Public workspace",
-                body: "The same loop, without the console chrome.",
-              },
-            ]}
-          />
-        </>
+          </div>
+        </AppFrame>
       )}
     </RequireSession>
   );
