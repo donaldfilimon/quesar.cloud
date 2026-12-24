@@ -9,7 +9,12 @@ use crate::{
         BillingPlan, BillingPlansResult, BillingReason, CheckoutResult, CreateCheckout,
         CreateCheckoutInput, GetBillingPlans,
     },
-    commerce::{CommerceReadiness, CommerceStorage, GetCommerceReadiness, PaymentMode},
+    commerce::{
+        AdminSettleCommerceOrder, CancelCommerceOrder, CancelCommerceOrderInput, CommerceCurrency,
+        CommerceOrder, CommerceOrderStatus, CommerceProduct, CommerceReadiness, CommerceStorage,
+        CreatePilotOrder, CreatePilotOrderInput, GetCommerceReadiness, ListCommerceOrders,
+        PaymentMode, SettleCommerceOrderInput,
+    },
     connections::{
         ConnectionReason, WorkspaceConnection, WorkspaceConnections, WorkspaceDisconnected,
         WorkspaceFile, WorkspaceFileKind, WorkspaceFiles, WorkspaceProvider, WorkspaceSource,
@@ -79,6 +84,10 @@ fn functions() -> Vec<Entry> {
         entry::<GetTurnstileConfig>(),
         entry::<GetQuasarDefaultOrigin>(),
         entry::<GetCommerceReadiness>(),
+        entry::<CreatePilotOrder>(),
+        entry::<ListCommerceOrders>(),
+        entry::<CancelCommerceOrder>(),
+        entry::<AdminSettleCommerceOrder>(),
         entry::<ListNotes>(),
         entry::<AddNote>(),
         entry::<DeleteNote>(),
@@ -172,6 +181,13 @@ pub fn files() -> Vec<(String, String)> {
     one::<PaymentMode>(&mut out);
     one::<CommerceStorage>(&mut out);
     one::<CommerceReadiness>(&mut out);
+    one::<CommerceProduct>(&mut out);
+    one::<CommerceCurrency>(&mut out);
+    one::<CommerceOrderStatus>(&mut out);
+    one::<CommerceOrder>(&mut out);
+    one::<CreatePilotOrderInput>(&mut out);
+    one::<CancelCommerceOrderInput>(&mut out);
+    one::<SettleCommerceOrderInput>(&mut out);
     one::<AddNoteInput>(&mut out);
     one::<DeleteNoteInput>(&mut out);
     one::<FieldNote>(&mut out);

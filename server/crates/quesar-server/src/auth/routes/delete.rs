@@ -89,7 +89,15 @@ pub async fn delete_account(
         }
     }
 
-    match purge_and_delete(&services.pool, &auth.user.id, &services.deletion).await {
+    // In its own task: once the external cleanup has begun, a client that goes
+    // away must not stop the purge from following it.
+    let (pool, hooks) = (services.pool.clone(), services.deletion.clone());
+    let user_id = auth.user.id;
+    let purge = tokio::spawn(async move { purge_and_delete(&pool, &user_id, &hooks).await });
+    match purge
+        .await
+        .map_err(|error| ApiError::internal("delete-account", error))?
+    {
         Ok(report) => {
             tracing::info!(
                 workspace = report.workspace.len(),

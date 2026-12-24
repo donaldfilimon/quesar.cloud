@@ -43,9 +43,11 @@ pub type BoxFuture<'a, T> = Pin<Box<dyn Future<Output = T> + Send + 'a>>;
 /// not deleted.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CommerceUnlinkError {
-    /// The store is fully configured but cannot be reached from this server
-    /// yet (nothing implements it before M6), so deletion must not proceed.
+    /// The store is fully configured but nothing here reaches it (only
+    /// [`WdbxConfigGuard`] says so), so deletion must not proceed.
     Unavailable,
+    /// The store refused or failed; the hook logged why.
+    Failed,
     /// Some `WDBX_COMMERCE_*` setting is present but the configuration is not
     /// complete: cleanup cannot be trusted, so deletion fails closed.
     PartialConfiguration,
@@ -55,6 +57,7 @@ impl fmt::Display for CommerceUnlinkError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
             Self::Unavailable => "commerce account cleanup is not available",
+            Self::Failed => "commerce account cleanup failed",
             Self::PartialConfiguration => {
                 "commerce account cleanup requires complete configuration"
             }
@@ -65,7 +68,7 @@ impl fmt::Display for CommerceUnlinkError {
 impl std::error::Error for CommerceUnlinkError {}
 
 /// Removes a user's associations from the commerce store
-/// (`unlinkCommerceAccount`). M6 implements it for real.
+/// (`unlinkCommerceAccount`); implemented by `quesar_services::commerce`.
 pub trait CommerceUnlinker: Send + Sync {
     /// The number of associations removed. An error aborts the deletion.
     fn unlink_account<'a>(
@@ -291,6 +294,11 @@ pub async fn purge_and_delete(
     user_id: &str,
     hooks: &DeletionHooks,
 ) -> Result<PurgeReport, DeletionError> {
+    // Unlinking cannot be undone, so what can refuse without a side effect
+    // refuses first.
+    if !hooks.workspace.available() && !connections(pool, user_id).await?.is_empty() {
+        return Err(DeletionError::WorkspaceRevocationUnavailable);
+    }
     hooks
         .commerce
         .unlink_account(user_id)
@@ -302,12 +310,7 @@ pub async fn purge_and_delete(
     // counts as one not attempted yet.
     let mut attempted: Vec<(String, String)> = Vec::new();
     for _ in 0..REVOKE_ROUNDS {
-        let found: Vec<(String, String)> = sqlx::query_as(
-            "select provider, sealed from workspace_connections where user_id = $1 order by provider",
-        )
-        .bind(user_id)
-        .fetch_all(pool)
-        .await?;
+        let found = connections(pool, user_id).await?;
         if !found.is_empty() && !hooks.workspace.available() {
             return Err(DeletionError::WorkspaceRevocationUnavailable);
         }
@@ -337,6 +340,16 @@ pub async fn purge_and_delete(
         }
     }
     Err(DeletionError::WorkspaceChanged)
+}
+
+/// The user's connections as (provider, envelope).
+async fn connections(pool: &PgPool, user_id: &str) -> Result<Vec<(String, String)>, sqlx::Error> {
+    sqlx::query_as(
+        "select provider, sealed from workspace_connections where user_id = $1 order by provider",
+    )
+    .bind(user_id)
+    .fetch_all(pool)
+    .await
 }
 
 /// The transaction. `None`, with nothing changed, when it finds a connection

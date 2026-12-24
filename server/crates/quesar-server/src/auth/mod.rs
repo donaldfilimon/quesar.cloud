@@ -28,6 +28,7 @@ use quesar_auth::password::{Argon2Hasher, HashError};
 use quesar_auth::providers::apple::AppleSecrets;
 use quesar_auth::{AppleConfig, AuthConfig, Clock};
 use quesar_db::PgPool;
+use quesar_services::commerce::{CommerceRepository, WdbxOptions, WdbxStore};
 use quesar_services::crypto::SealingKeys;
 use quesar_services::rate_limit::{self, Bucket, RateLimiter, SecretMissing};
 use quesar_services::workspace::{WorkspaceConfig, WorkspaceService};
@@ -130,12 +131,14 @@ pub struct AuthServices {
     /// The WebAuthn relying party. `None` when the configured origin cannot
     /// host passkeys (for example an IP address); passkeys are then off.
     passkeys: Option<Passkeys>,
-    /// The external cleanups an account deletion calls: the WDBX configuration
-    /// guard (M6 replaces it) and `workspace`, which revokes.
+    /// The external cleanups an account deletion calls: `commerce`, or the
+    /// WDBX configuration guard without it, and `workspace`, which revokes.
     pub deletion: DeletionHooks,
     /// Google Drive and SharePoint connections. Replace it with
     /// [`Self::set_workspace`].
     pub workspace: Arc<WorkspaceService>,
+    /// Pilot invoices. `None` unless all four WDBX paths are set.
+    pub commerce: Option<Arc<CommerceRepository>>,
 }
 
 impl std::fmt::Debug for AuthServices {
@@ -178,24 +181,35 @@ impl AuthServices {
             .map_err(BuildError::HttpClient)?;
         let hashing = Hashing::new(Arc::new(Argon2Hasher), MAX_CONCURRENT_HASHES)
             .map_err(BuildError::Hashing)?;
-        let workspace = Arc::new(WorkspaceService::new(
-            pool.clone(),
+        let sealing = || {
             SealingKeys::new(
                 environment.read("APP_ENCRYPTION_KEY"),
                 environment.read("APP_ENCRYPTION_KEY_PREVIOUS"),
-            ),
+            )
+        };
+        let commerce = WdbxOptions::from_lookup(|name| environment.raw(name)).map(|options| {
+            Arc::new(CommerceRepository::new(
+                WdbxStore::new(options),
+                sealing(),
+                clock.clone(),
+            ))
+        });
+        let workspace = Arc::new(WorkspaceService::new(
+            pool.clone(),
+            sealing(),
             WorkspaceConfig::from_lookup(|name| environment.read(name), server.production),
             http.clone(),
             clock.clone(),
         ));
-        let deletion = DeletionHooks {
-            workspace: workspace.clone(),
-            ..DeletionHooks::defaults(
-                environment
-                    .raw_pairs()
-                    .map(|(name, value)| (name.to_owned(), value.to_owned())),
-            )
-        };
+        let mut deletion = DeletionHooks::defaults(
+            environment
+                .raw_pairs()
+                .map(|(name, value)| (name.to_owned(), value.to_owned())),
+        );
+        deletion.workspace = workspace.clone();
+        if let Some(commerce) = &commerce {
+            deletion.commerce = commerce.clone();
+        }
         Ok(Self {
             pool,
             limiter,
@@ -210,6 +224,7 @@ impl AuthServices {
             passkeys,
             deletion,
             workspace,
+            commerce,
         })
     }
 

@@ -105,15 +105,17 @@ async fn quasar_origin_is_normalised_or_null() {
 }
 
 #[tokio::test]
-async fn commerce_readiness_is_false_even_for_a_complete_environment() {
-    let expected = json!({
-        "ok": true,
-        "result": {"configured": false, "paymentMode": "manual_invoice", "storage": "wdbx"}
-    });
+async fn commerce_readiness_needs_a_complete_environment() {
+    let expected = |configured: bool| {
+        json!({
+            "ok": true,
+            "result": {"configured": configured, "paymentMode": "manual_invoice", "storage": "wdbx"}
+        })
+    };
     let unset = NoDatabase::new(&[], functions(), |_| {});
-    assert_eq!(ask(&unset, COMMERCE).await.json(), expected);
+    assert_eq!(ask(&unset, COMMERCE).await.json(), expected(false));
     let complete = NoDatabase::new(&complete_commerce(), functions(), |_| {});
-    assert_eq!(ask(&complete, COMMERCE).await.json(), expected);
+    assert_eq!(ask(&complete, COMMERCE).await.json(), expected(true));
 }
 
 #[tokio::test]

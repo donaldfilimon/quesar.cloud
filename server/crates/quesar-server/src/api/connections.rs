@@ -171,7 +171,7 @@ async fn callback(
 
 fn unavailable(status: StatusCode, code: &'static str, message: &str, error: &str) -> ApiError {
     tracing::error!(error, code, "a workspace request failed");
-    ApiError::auth(status, code, message)
+    ApiError::refused(status, code, message)
 }
 
 async fn connections(State(state): Shared, auth: AuthUser) -> Result<Response, ApiError> {

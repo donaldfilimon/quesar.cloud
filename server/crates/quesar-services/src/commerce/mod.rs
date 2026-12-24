@@ -1,7 +1,18 @@
-//! `commerce.getCommerceReadiness` (`commerceReadiness` in
-//! `src/lib/server/commerce.server.ts`): environment-only, no secrets.
+//! Pilot invoices (`src/lib/server/commerce*.server.ts`). Each is one sealed
+//! snapshot in its own WDBX ledger, written by running the native `wdbx`
+//! binary; nothing about money is in Postgres. `store` is the ledger adapter
+//! and `repository` the invoice rules.
+//!
+//! [`readiness`] reads the environment only and answers no secrets.
 
+mod repository;
+mod store;
+
+use std::fmt;
 use std::path::Path;
+
+pub use repository::CommerceRepository;
+pub use store::{WdbxOptions, WdbxStore};
 
 use crate::text::js_trim;
 
@@ -24,10 +35,59 @@ pub struct CommerceInputs {
     pub encryption_configured: bool,
 }
 
+/// Why an invoice operation stopped. No variant names a path, a user or
+/// anything of an invoice; [`Self::Operator`] is for the log, not the caller.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum CommerceError {
+    /// Cancel or settle: missing, someone else's, or no longer awaiting payment.
+    InvoiceUnavailable,
+    /// The invoice of this key belongs to another request.
+    RequestUnavailable,
+    /// The acting account was deleted.
+    AccountUnavailable,
+    InvalidReference,
+    /// Another writer holds the account's or the creation lock.
+    Busy,
+    /// Every attempt ended without confirmation; the same key is safe to retry.
+    Unconfirmed,
+    /// The native command failed before anything was written.
+    LedgerUnavailable,
+    /// No room for another invoice.
+    Capacity,
+    /// The host needs its operator: what is wrong with it.
+    Operator(&'static str),
+}
+
+impl fmt::Display for CommerceError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(match self {
+            Self::InvoiceUnavailable => "Invoice unavailable or no longer awaiting payment.",
+            Self::RequestUnavailable => "Invoice request unavailable.",
+            Self::AccountUnavailable => "Invoice account unavailable.",
+            Self::InvalidReference => "A payment reference of 3–160 characters is required.",
+            Self::Busy => {
+                "Invoice admission is busy; retry later. A stopped writer lock requires operator review."
+            }
+            Self::Unconfirmed => {
+                "WDBX invoice operation could not be confirmed; retry the same request identifier."
+            }
+            Self::LedgerUnavailable => {
+                "WDBX invoice ledger unavailable; operator review required."
+            }
+            Self::Capacity => "Commerce invoice capacity reached; contact sales.",
+            Self::Operator(what) => what,
+        })
+    }
+}
+
+impl std::error::Error for CommerceError {}
+
+fn is_absolute(value: &str) -> bool {
+    !value.is_empty() && Path::new(value).is_absolute()
+}
+
 fn absolute(value: &Option<String>) -> bool {
-    value
-        .as_deref()
-        .is_some_and(|value| !value.is_empty() && Path::new(value).is_absolute())
+    value.as_deref().is_some_and(is_absolute)
 }
 
 fn present(value: &Option<String>) -> bool {
@@ -37,12 +97,9 @@ fn present(value: &Option<String>) -> bool {
 }
 
 /// Whether invoicing could run: all four WDBX paths absolute, a database, a
-/// public origin and a sealing key. `functions_available` is false until the
-/// invoice functions exist, and forces the answer to `false` so the server
-/// never reports invoicing ready while it cannot create an invoice.
-pub fn readiness(inputs: &CommerceInputs, functions_available: bool) -> bool {
-    functions_available
-        && absolute(&inputs.wdbx_binary)
+/// public origin and a sealing key. It proves nothing about the binary itself.
+pub fn readiness(inputs: &CommerceInputs) -> bool {
+    absolute(&inputs.wdbx_binary)
         && absolute(&inputs.wdbx_directory)
         && absolute(&inputs.wdbx_config)
         && absolute(&inputs.wdbx_host_key)
@@ -68,9 +125,8 @@ mod tests {
     }
 
     #[test]
-    fn a_complete_environment_is_false_until_the_functions_exist() {
-        assert!(!readiness(&complete(), false));
-        assert!(readiness(&complete(), true));
+    fn a_complete_environment_is_ready() {
+        assert!(readiness(&complete()));
     }
 
     #[test]
@@ -95,7 +151,7 @@ mod tests {
         for (name, edit) in cases {
             let mut inputs = complete();
             edit(&mut inputs);
-            assert!(!readiness(&inputs, true), "{name}");
+            assert!(!readiness(&inputs), "{name}");
         }
     }
 
@@ -103,6 +159,6 @@ mod tests {
     fn wdbx_values_are_not_trimmed() {
         let mut inputs = complete();
         inputs.wdbx_binary = Some(" /opt/wdbx/bin/wdbx".into());
-        assert!(!readiness(&inputs, true));
+        assert!(!readiness(&inputs));
     }
 }
