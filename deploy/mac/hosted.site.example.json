@@ -1,0 +1,12 @@
+{
+  "site": {
+    "names": ["staging.quesar.cloud"],
+    "url": "http://127.0.0.1:8787",
+    "run": {
+      "program": "/ABSOLUTE/PATH/quesar.cloud/server/target/release/quesar-server",
+      "folder": "/ABSOLUTE/PATH/quesar.cloud",
+      "settings_file": "/ABSOLUTE/PATH/site.env"
+    }
+  },
+  "public": { "names": [], "address_header": "cf-connecting-ip" }
+}

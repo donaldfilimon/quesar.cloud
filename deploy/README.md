@@ -12,6 +12,8 @@ its DNS is moved (see [Cutover](#cutover)).
 | [`Caddyfile`](Caddyfile)         | HTTPS, compression, HSTS and the trusted client-address header.     |
 | [`env.example`](env.example)     | Every setting. Copy it to `deploy/.env`, which git ignores.         |
 
+To run it from a Mac behind DarkMind instead, without Docker, see [`mac/README.md`](mac/README.md).
+
 ## You need
 
 - A Linux machine with Docker Engine and the Compose plugin, and ports 80 and 443 open.
@@ -110,6 +112,12 @@ docker compose up -d --wait
 ```
 
 `docker compose down` keeps the data. `docker compose down -v` deletes the database.
+
+## Our own models
+
+`DARKMIND_URL` accepts plain `http` only on the same machine. In a container `127.0.0.1` is the
+container itself, so with Docker, DarkMind needs an `https` address. Run it as in
+[`mac/README.md`](mac/README.md) if both are on one Mac.
 
 ## Another host
 
