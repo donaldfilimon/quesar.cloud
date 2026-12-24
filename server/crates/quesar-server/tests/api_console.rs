@@ -674,3 +674,76 @@ async fn the_sweep_deletes_only_expired_audits_and_logs_them() {
     );
     h.finish().await;
 }
+
+/// A stand-in for darkmind's gateway: answers `replies` in turn, over HTTP.
+async fn darkmind(replies: Vec<(StatusCode, Value)>) -> String {
+    let replies = Arc::new(std::sync::Mutex::new(std::collections::VecDeque::from(
+        replies,
+    )));
+    let answer = move || {
+        let next = replies.lock().unwrap().pop_front();
+        async move { next.map(|(status, body)| (status, axum::Json(body))) }
+    };
+    let app = axum::Router::new().route(
+        "/v1/chat/completions",
+        axum::routing::post(move || {
+            let next = answer();
+            async move { next.await.expect("an unscripted request") }
+        }),
+    );
+    let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+    let origin = format!("http://{}", listener.local_addr().unwrap());
+    tokio::spawn(async move { axum::serve(listener, app).await.unwrap() });
+    origin
+}
+
+#[tokio::test]
+async fn our_own_models_are_audited_by_name_and_their_refusals_store_nothing() {
+    let refusal = |text: &str| json!({ "error": { "message": text } });
+    let origin = darkmind(vec![
+        (
+            StatusCode::OK,
+            json!({
+                "choices": [{ "message": { "role": "assistant", "content": "from darkmind" } }],
+                "usage": { "prompt_tokens": 9, "completion_tokens": 3 },
+            }),
+        ),
+        (
+            StatusCode::PAYMENT_REQUIRED,
+            refusal("Your plan and points are used up."),
+        ),
+        (
+            StatusCode::SERVICE_UNAVAILABLE,
+            refusal("The model can't be reached right now."),
+        ),
+    ])
+    .await;
+    let h = Harness::with(&[
+        ("APP_ENCRYPTION_KEY", KEY),
+        ("LLM_PROVIDER", "darkmind"),
+        ("DARKMIND_URL", &origin),
+        ("DARKMIND_KEY", "dh-test"),
+    ])
+    .await;
+    let (cookie, _) = h.consenting("own@example.com").await;
+
+    let said = h.result(&cookie, "console.sendChat", ask("hi")).await;
+    assert_eq!(said["text"], "from darkmind");
+    let row: (String, String, Option<i32>) =
+        sqlx::query_as("select provider, model, output_tokens from conversation_audits")
+            .fetch_one(&h.db.pool)
+            .await
+            .unwrap();
+    assert_eq!(row, ("darkmind".into(), "abbey".into(), Some(3)));
+
+    for _ in 0..2 {
+        let failed = h.call(&cookie, "console.sendChat", ask("again")).await;
+        assert_eq!(failed.result()["reason"], "provider_error");
+        assert!(!failed.text().contains("points"), "{}", failed.text());
+    }
+    assert_eq!(
+        count(&h, "select count(*) from conversation_audits").await,
+        1
+    );
+    h.finish().await;
+}

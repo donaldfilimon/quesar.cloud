@@ -29,6 +29,7 @@ in `server/crates/` now:
 | Studio, interfaces, experiments, agents, API keys, `/api/v1` | tested | `quesar-server/tests/api_studio.rs`. |
 | Workspace connections | tested | `quesar-server/tests/api_workspace.rs`, against an in-process provider. Never run against Google or Microsoft. |
 | Commerce | tested | Against a stand-in only; never run with the native `wdbx` binary. |
-| The pages on the Rust server | tested in Chromium | `bun run test:e2e:server`: sign-up, sign-in, passkey, sessions, deletion, notes, chat, history, usage, studio, API key, contact. Workspace connections, invoices, projects and the lab are not driven there. |
+| The pages on the Rust server | tested in Chromium | `bun run test:e2e:server`: sign-up, sign-in, passkey, sessions, deletion, notes, chat, history, usage, studio (agents, an experiment, an artifact, a project), API key, contact. Workspace connections and invoices are not driven there. |
+| Our own models (`LLM_PROVIDER=darkmind`) | tested | `quesar-services/tests/llm.rs`, and `api_console.rs` over HTTP against a stand-in gateway. |
 
 Model behaviour was exercised with scripted replies, not a live provider.

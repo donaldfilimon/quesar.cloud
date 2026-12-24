@@ -35,7 +35,7 @@ export const homeBoundaries: readonly ({
   },
   {
     title: "One server-side model interface",
-    body: "Website model requests use a server-side interface configured for xAI or Cloudflare AI Gateway to Gemini. Console Chat checks provider availability and a per-user rate limit; the request builder does not automatically add account email. Provider and deployment acceptance require separate evidence.",
+    body: "Website model requests use a server-side interface configured for xAI, Cloudflare AI Gateway to Gemini, or MLAI's own DarkMind model server. Console Chat checks provider availability and a per-user rate limit; the request builder does not automatically add account email. Provider and deployment acceptance require separate evidence.",
     accent: "abbey",
     status: "current",
   },
@@ -328,7 +328,7 @@ export const docsHub = {
     },
     {
       title: "Server-only provider keys",
-      body: "Set XAI_API_KEY, or the Cloudflare AI Gateway URL, token and id, plus LLM_PROVIDER. Never expose them to browser bundles.",
+      body: "Set XAI_API_KEY, the Cloudflare AI Gateway URL, token and id, or DARKMIND_URL and DARKMIND_KEY. LLM_PROVIDER picks one when several are set. Never expose them to browser bundles.",
     },
     {
       title: "Administrators",
@@ -627,7 +627,7 @@ export const privacyPolicy = [
   },
   {
     title: "Model calls",
-    body: "Console Chat, persona chat, configured desk requests, workspace Ask Abbey, and Studio agents, interface drafts, and experiments can send submitted content to xAI or Gemini through Cloudflare AI Gateway, after the shared consent and audit checks. Desk requests include catalog excerpts. Workspace Ask Abbey sends the document title, its first 800 body characters, and your question; editing alone stays in this browser. An unconfigured desk answers from the catalog without a model call or conversation audit. Static preview functions do not call the website model server. The separate local Quasar service uses its own configured Anthropic provider.",
+    body: "Console Chat, persona chat, configured desk requests, workspace Ask Abbey, and Studio agents, interface drafts, and experiments can send submitted content to one configured provider, after the shared consent and audit checks: xAI, Gemini through Cloudflare AI Gateway, or DarkMind, a model server MLAI runs itself. DarkMind's gateway is built to keep counts, not the text of messages or answers. The consent panel names the provider in use. Desk requests include catalog excerpts. Workspace Ask Abbey sends the document title, its first 800 body characters, and your question; editing alone stays in this browser. An unconfigured desk answers from the catalog without a model call or conversation audit. Static preview functions do not call the website model server. The separate local Quasar service uses its own configured Anthropic provider.",
   },
   {
     title: "Security and retention",
