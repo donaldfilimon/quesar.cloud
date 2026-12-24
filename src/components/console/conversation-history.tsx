@@ -35,7 +35,13 @@ export function ConversationHistory({
     <section aria-label="Conversations" className="grid content-start gap-3">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-medium text-fg">Conversations</h2>
-        <Button type="button" variant="secondary" size="sm" onClick={conversations.startNew}>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          aria-label="New conversation"
+          onClick={conversations.startNew}
+        >
           <Plus className="size-4" aria-hidden />
           New
         </Button>

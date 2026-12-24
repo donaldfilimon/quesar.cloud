@@ -19,6 +19,12 @@ export function AuditView({ audit, onClose }: { audit: AuditRecord; onClose: () 
         </Button>
       </div>
       <ol className="mt-4 grid gap-2">
+        {audit.content.instructions ? (
+          <li className="rounded-md bg-bg-subtle px-3 py-2 text-sm text-fg-muted">
+            <span className="text-xs text-fg-subtle">agent instructions</span>
+            <p className="mt-1 whitespace-pre-wrap">{audit.content.instructions}</p>
+          </li>
+        ) : null}
         {audit.content.messages.map((message, index) => (
           <li key={index} className="rounded-md bg-bg-subtle px-3 py-2 text-sm text-fg-muted">
             <span className="text-xs text-fg-subtle">{message.role}</span>

@@ -21,6 +21,7 @@ import {
   type DeskId,
   type PersonaId,
 } from "@/lib/chat-surfaces";
+import { SaveReply } from "@/components/ai-elements/save-reply";
 import { chatErrorText } from "@/lib/chat-client";
 import type { ConversationMessage } from "@/lib/conversations";
 import { day } from "@/components/console/format";
@@ -76,6 +77,7 @@ export function StreamChat({
   empty,
   onAudited,
   maxLength = 16_000,
+  agentId,
   conversationId,
   history,
 }: {
@@ -89,6 +91,8 @@ export function StreamChat({
   empty?: string;
   onAudited?: (audit: AuditPayload) => void;
   maxLength?: number;
+  /** The studio agent, for the `agent` surface. */
+  agentId?: string;
   /** Saves each audited exchange to this conversation. Give the component a matching `key`. */
   conversationId?: string;
   /** A reopened conversation's messages; read once, on mount. */
@@ -107,11 +111,12 @@ export function StreamChat({
             surface,
             ...(desk ? { desk } : {}),
             ...(persona ? { persona } : {}),
+            ...(agentId ? { agentId } : {}),
             ...(conversationId ? { conversationId } : {}),
           },
         }),
       }),
-    [surface, desk, persona, conversationId],
+    [surface, desk, persona, agentId, conversationId],
   );
 
   const { messages, sendMessage, setMessages, status, error, clearError, stop, regenerate } =
@@ -170,6 +175,9 @@ export function StreamChat({
             <Message key={message.id} from={message.role === "user" ? "user" : "assistant"}>
               <MessageContent>
                 <Response>{messageText(message)}</Response>
+                {conversationId && message.role === "assistant" && !busy ? (
+                  <SaveReply text={messageText(message)} conversationId={conversationId} />
+                ) : null}
               </MessageContent>
             </Message>
           ))

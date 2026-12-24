@@ -10,10 +10,6 @@ vi.mock("@/lib/auth/verify.server", () => ({
   requireUserId: vi.fn(async () => "user-1"),
 }));
 
-vi.mock("@/lib/server/crypto.server", () => ({
-  encryptionConfigured: () => true,
-}));
-
 vi.mock("@/lib/console.server", async () => {
   const actual = await vi.importActual<typeof import("@/lib/console.server")>(
     "@/lib/console.server",
@@ -54,6 +50,9 @@ vi.mock("@/lib/server/rate-limit.server", () => ({
 
 import { sealConversationAudit } from "@/lib/console.server";
 import { handleChatRequest } from "./chat.server";
+import { saveDocument } from "./studio.server";
+
+process.env.APP_ENCRYPTION_KEY = Buffer.alloc(32, 7).toString("base64");
 
 const REPLY = "cobalt-heron-9902";
 const usage = {
@@ -218,6 +217,34 @@ describe("handleChatRequest", () => {
     expect(sent).toEqual(audited.map((turn) => turn.content));
     expect(JSON.stringify(model.doStreamCalls[0].prompt)).not.toContain("client-system-prompt");
     expect(model.doStreamCalls[0].providerOptions).toEqual({ xai: { store: false } });
+  });
+
+  it("runs an owner's agent with its stored instructions and only its granted tools", async () => {
+    const save = async (tools: string[]) => {
+      const saved = await saveDocument("user-1", {
+        kind: "agent",
+        content: { title: "A", description: "", instructions: "Answer as a pirate.", tools },
+      });
+      if (!saved.ok) throw new Error(saved.message);
+      return saved.document.id;
+    };
+    const run = async (agentId: string) => {
+      const model = mockModel(textChunks);
+      const body = { surface: "agent", agentId, messages: [user("m1", "Hello")] };
+      const response = await handleChatRequest(request(body));
+      return { status: response.status, text: await response.text(), calls: model.doStreamCalls };
+    };
+    const plain = await run(await save([]));
+    expect(JSON.stringify(plain.calls[0].prompt)).toContain("Answer as a pirate.");
+    expect(plain.calls[0].tools ?? []).toEqual([]);
+    expect(vi.mocked(sealConversationAudit).mock.calls[0][1]).toMatchObject({
+      instructions: "Answer as a pirate.",
+    });
+    const granted = await run(await save(["searchCatalog"]));
+    expect(granted.calls[0].tools?.map((item) => item.name)).toEqual(["searchCatalog"]);
+    const foreign = await run("00000000-0000-4000-8000-0000000000bb");
+    expect(foreign.status).toBe(404);
+    expect(foreign.calls).toHaveLength(0);
   });
 
   it("links the audit to its conversation and refuses a malformed id", async () => {
