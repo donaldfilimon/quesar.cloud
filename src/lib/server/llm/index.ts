@@ -22,7 +22,14 @@ export interface CompleteRequest {
 }
 
 export type CompleteResult =
-  | { ok: true; provider: LlmProviderId; model: string; text: string }
+  | {
+      ok: true;
+      provider: LlmProviderId;
+      model: string;
+      text: string;
+      /** As the provider reported it; missing when it did not. */
+      usage: { inputTokens?: number; outputTokens?: number };
+    }
   | { ok: false; reason: "not_configured"; message: string }
   | { ok: false; reason: "provider_error"; provider: LlmProviderId; message: string };
 
@@ -51,6 +58,16 @@ function extractText(data: unknown): string {
   return typeof content === "string" ? content.trim() : "";
 }
 
+function extractUsage(data: unknown): { inputTokens?: number; outputTokens?: number } {
+  const usage = (data as { usage?: { prompt_tokens?: unknown; completion_tokens?: unknown } } | null)
+    ?.usage;
+  const count = (value: unknown) => (typeof value === "number" ? value : undefined);
+  return {
+    inputTokens: count(usage?.prompt_tokens),
+    outputTokens: count(usage?.completion_tokens),
+  };
+}
+
 async function completeXai(req: CompleteRequest): Promise<CompleteResult> {
   const apiKey = env("XAI_API_KEY");
   if (!apiKey)
@@ -73,7 +90,8 @@ async function completeXai(req: CompleteRequest): Promise<CompleteResult> {
       provider: "xai",
       message: `Model error ${res.status}`,
     };
-  const text = extractText(await res.json());
+  const data: unknown = await res.json();
+  const text = extractText(data);
   if (!text)
     return {
       ok: false,
@@ -81,7 +99,7 @@ async function completeXai(req: CompleteRequest): Promise<CompleteResult> {
       provider: "xai",
       message: "The model returned no text.",
     };
-  return { ok: true, provider: "xai", model: XAI_MODEL, text };
+  return { ok: true, provider: "xai", model: XAI_MODEL, text, usage: extractUsage(data) };
 }
 
 async function completeGemini(req: CompleteRequest): Promise<CompleteResult> {
@@ -125,7 +143,8 @@ async function completeGemini(req: CompleteRequest): Promise<CompleteResult> {
       message: `Gateway error ${res.status}`,
     };
   }
-  const text = extractText(await res.json());
+  const data: unknown = await res.json();
+  const text = extractText(data);
   if (!text)
     return {
       ok: false,
@@ -133,7 +152,7 @@ async function completeGemini(req: CompleteRequest): Promise<CompleteResult> {
       provider: "gemini",
       message: "The model returned no text.",
     };
-  return { ok: true, provider: "gemini", model: GEMINI_MODEL, text };
+  return { ok: true, provider: "gemini", model: GEMINI_MODEL, text, usage: extractUsage(data) };
 }
 
 export async function complete(req: CompleteRequest): Promise<CompleteResult> {

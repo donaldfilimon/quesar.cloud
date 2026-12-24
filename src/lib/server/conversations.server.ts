@@ -24,6 +24,7 @@ export interface ConversationSummary {
   title: string | null;
   exchanges: number;
   updatedAt: string;
+  projectId: string | null;
 }
 
 export interface ConversationMessage {
@@ -83,15 +84,17 @@ export async function listConversations(
   userId: string,
   /** Omit for every surface. */
   surface?: ChatSurface,
-  /** Only these conversations. */
-  ids: string[] | null = null,
+  only: { ids?: string[]; projectId?: string } = {},
 ): Promise<{ ok: true; conversations: ConversationSummary[] } | Failure> {
   if (!encryptionConfigured()) return NO_KEY;
   const actor = { auditId: null, actorUserId: userId, actorType: "user", action: "list" } as const;
   await accessEvent({ ...actor, outcome: "requested" });
+  const ids = only.ids ?? null;
+  const project = only.projectId ?? null;
   const sql = await getSql();
   const rows = await sql<{
     conversation_id: string;
+    project_id: string | null;
     surface: ChatSurface;
     variant: string | null;
     exchanges: number;
@@ -100,10 +103,11 @@ export async function listConversations(
     sealed: string;
   }>`
     with mine as (
-      select id, conversation_id, surface, variant, sealed, created_at, seq from conversation_audits
+      select id, conversation_id, surface, variant, sealed, created_at, seq, project_id from conversation_audits
       where user_id = ${userId}
         and (${surface ?? null}::text is null or surface = ${surface ?? null})
         and (${ids}::text[] is null or conversation_id = any(${ids}::text[]))
+        and (${project}::text is null or project_id = ${project})
         and conversation_id is not null and expires_at > now()
     ), threads as (
       select conversation_id, count(*)::int as exchanges, max(created_at) as updated_at
@@ -111,7 +115,7 @@ export async function listConversations(
     )
     select distinct on (threads.updated_at, threads.conversation_id)
       threads.conversation_id, threads.exchanges, threads.updated_at,
-      mine.id, mine.surface, mine.variant, mine.sealed
+      mine.id, mine.surface, mine.variant, mine.sealed, mine.project_id
     from threads join mine on mine.conversation_id = threads.conversation_id
     order by threads.updated_at desc, threads.conversation_id, mine.seq`;
   await accessEvent({ ...actor, outcome: "succeeded" });
@@ -124,6 +128,7 @@ export async function listConversations(
       title: titleOf(row, userId),
       exchanges: row.exchanges,
       updatedAt: new Date(row.updated_at as string).toISOString(),
+      projectId: row.project_id,
     })),
   };
 }
@@ -162,7 +167,7 @@ export async function searchConversations(
     }
   }
   await accessEvent({ ...actor, outcome: "succeeded", reason: "history search" });
-  const list = await listConversations(userId, surface, [...ids]);
+  const list = await listConversations(userId, surface, { ids: [...ids] });
   return list.ok ? { ...list, complete: rows.length <= SEARCH_AUDITS } : list;
 }
 
@@ -211,6 +216,24 @@ export async function readConversation(
   await outcome("succeeded");
   const { surface, variant } = rows[0];
   return { ok: true, conversation: { id, surface, variant, messages } };
+}
+
+/** File a conversation under one of the owner's projects, or under none. */
+export async function fileConversation(
+  userId: string,
+  id: unknown,
+  projectId: string | null,
+): Promise<{ ok: true } | Failure> {
+  if (!isAuditId(id)) return INVALID;
+  const sql = await getSql();
+  const rows = await sql`
+    update conversation_audits set project_id = ${projectId}
+    where user_id = ${userId} and conversation_id = ${id} and expires_at > now()
+      and (${projectId}::text is null or exists (
+        select 1 from studio_documents
+        where id = ${projectId} and user_id = ${userId} and kind = 'project'))
+    returning id`;
+  return rows.length > 0 ? { ok: true } : NOT_FOUND;
 }
 
 /** Delete a conversation, which is its audits, and log each deletion in the same statement. */

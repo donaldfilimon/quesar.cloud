@@ -244,6 +244,7 @@ export async function handleChatRequest(request: Request): Promise<Response> {
   const system = [SYSTEM_PREAMBLE, systemExtra, agent?.instructions].filter(Boolean).join("\n\n");
   const canSearch = surface === "desk" || agent?.tools.includes("searchCatalog");
 
+  const started = performance.now();
   const result = streamText({
     model: model.languageModel,
     instructions: system,
@@ -266,6 +267,8 @@ export async function handleChatRequest(request: Request): Promise<Response> {
     execute: async ({ writer }) => {
       const text = (await result.text).trim();
       if (!text) throw new ChatStreamError(GENERATION_FAILED);
+      const { inputTokens, outputTokens } = await result.usage;
+      const durationMs = performance.now() - started;
       let audit: Awaited<ReturnType<typeof sealConversationAudit>>;
       try {
         audit = await sealConversationAudit(
@@ -280,6 +283,7 @@ export async function handleChatRequest(request: Request): Promise<Response> {
                 variant: { desk, persona, agent: parsed.data.agentId ?? null, console: null }[surface],
               }
             : undefined,
+          { inputTokens, outputTokens, durationMs },
         );
       } catch {
         console.error("Conversation audit could not be stored.");

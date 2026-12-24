@@ -11,7 +11,6 @@ test("home client actions and service inquiry context work by keyboard", async (
     "href",
     "/platform",
   );
-  await expect(hero.getByRole("link", { name: "Meet Abbey" })).toHaveAttribute("href", "/abbey");
   const ecosystem = hero.getByRole("link", { name: "Explore the ecosystem" });
   await ecosystem.focus();
   await page.keyboard.press("Enter");
@@ -19,6 +18,7 @@ test("home client actions and service inquiry context work by keyboard", async (
   await expect(
     page.getByRole("heading", { name: "Distinct roles. One inspectable architecture." }),
   ).toBeInViewport();
+  await expect(page.getByRole("link", { name: "Explore Abbey" })).toHaveAttribute("href", "/abbey");
   await page.goto("/services");
   const inquiry = page.getByRole("link", { name: "Discuss this service" }).first();
   await inquiry.focus();
@@ -41,7 +41,7 @@ test("home client actions and service inquiry context work by keyboard", async (
   await expect(page.getByLabel("Service or project context (optional)")).toHaveValue("");
 });
 
-test("the blueprint opening respects reduced motion and exposes source-based builder paths", async ({
+test("the home opening respects reduced motion and exposes source-based builder paths", async ({
   page,
 }, testInfo) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -49,20 +49,22 @@ test("the blueprint opening respects reduced motion and exposes source-based bui
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Human imagination.Adaptive intelligence.",
   );
-  await expect(page.getByRole("img", { name: /Conceptual request flow/ })).toBeVisible();
   const animation = await page
-    .locator(".bp-trace")
+    .locator(".vision-rise")
     .first()
     .evaluate((element) => getComputedStyle(element).animationName);
   expect(animation).toBe("none");
-  await expect(page.getByRole("link", { name: "Open setup guide" })).toHaveAttribute(
-    "href",
-    "/docs/getting-started",
-  );
-  await expect(
-    page.getByText("Hosted Quesar APIs and platform SDKs are not published."),
-  ).toBeVisible();
+  const builders = page.locator("#builders");
+  for (const [name, href] of [
+    ["Read the developer path", "/developers"],
+    ["Visit the research library", "/research"],
+    ["Explore repositories", "/source"],
+  ])
+    await expect(builders.getByRole("link", { name })).toHaveAttribute("href", href);
   await page.screenshot({ path: testInfo.outputPath("hero.png") });
+  // The home page no longer states this limit; the MCP doc does.
+  await page.goto("/docs/mcp");
+  await expect(page.getByText("There is no hosted Quesar HTTP API")).toBeVisible();
 });
 
 test("static drafts, accepted receipts and legacy copies keep their delivery labels", async ({

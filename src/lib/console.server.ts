@@ -257,6 +257,7 @@ export async function runChat(
   if (!gate.allowed)
     return fail("rate_limited", "Too many requests in a short time. Wait a minute and try again.");
 
+  const started = performance.now();
   const result = await complete({
     messages: [
       {
@@ -267,6 +268,7 @@ export async function runChat(
     ],
     ...(options ? { maxTokens: options.maxTokens } : {}),
   });
+  const durationMs = performance.now() - started;
   if (!result.ok) {
     return result.reason === "not_configured"
       ? fail("llm_not_configured", result.message)
@@ -286,6 +288,8 @@ export async function runChat(
       },
       result.provider,
       result.model,
+      undefined,
+      { ...result.usage, durationMs },
     );
     return { ok: true, text: result.text, provider: result.provider, model: result.model, audit };
   } catch {
@@ -304,12 +308,24 @@ export interface AuditThread {
   variant: string | null;
 }
 
+/** What the model call cost. A missing or impossible figure is stored as unknown. */
+export interface AuditMeasure {
+  inputTokens?: number;
+  outputTokens?: number;
+  durationMs?: number;
+}
+function whole(value: number | undefined): number | null {
+  const rounded = Math.round(value ?? Number.NaN);
+  return rounded >= 0 && rounded <= 2_147_483_647 ? rounded : null;
+}
+
 async function recordAudit(
   userId: string,
   content: AuditContent,
   provider: string,
   model: string,
   thread?: AuditThread,
+  measure?: AuditMeasure,
 ) {
   const id = randomUUID();
   // One serialization for both the seal and the digest.
@@ -317,9 +333,13 @@ async function recordAudit(
   const sealed = seal(plaintext, auditAad(id, userId));
   const sql = await getSql();
   const rows = await sql<{ created_at: unknown; expires_at: unknown }>`
-    insert into conversation_audits (id, user_id, provider, model, policy_version, sealed, content_digest, conversation_id, surface, variant, expires_at)
+    insert into conversation_audits (id, user_id, provider, model, policy_version, sealed, content_digest, conversation_id, surface, variant, input_tokens, output_tokens, duration_ms, project_id, expires_at)
     values (${id}, ${userId}, ${provider}, ${model}, ${CHAT_AUDIT_POLICY_VERSION}, ${sealed}, ${digest(plaintext)},
       ${thread?.conversationId ?? null}, ${thread?.surface ?? null}, ${thread?.variant ?? null},
+      ${whole(measure?.inputTokens)}, ${whole(measure?.outputTokens)}, ${whole(measure?.durationMs)},
+      (select project_id from conversation_audits
+        where user_id = ${userId} and conversation_id = ${thread?.conversationId ?? null}
+        order by seq desc limit 1),
       now() + make_interval(days => ${AUDIT_RETENTION_DAYS}))
     returning created_at, expires_at`;
   const row = rows[0];
@@ -337,8 +357,9 @@ export async function sealConversationAudit(
   provider: string,
   model: string,
   thread?: AuditThread,
+  measure?: AuditMeasure,
 ) {
-  return recordAudit(userId, content, provider, model, thread);
+  return recordAudit(userId, content, provider, model, thread, measure);
 }
 
 // ------------------------------------------------------------ audit reading

@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* No markup there. As a source, webpack hashes the whole directory, Rust build output
+   included, and a cold build runs out of memory. */
+@source not "../server";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/ibm-plex-sans";

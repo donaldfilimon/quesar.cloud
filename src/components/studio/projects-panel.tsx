@@ -1,6 +1,7 @@
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { ProjectDocument } from "@/lib/studio/schemas";
+import { ProjectConversations } from "./project-conversations";
 import { Field, StudioFrame } from "./studio-frame";
 import { useStudioEditor, type StudioIndex } from "./use-studio";
 
@@ -39,8 +40,8 @@ export function ProjectsPanel({ index }: { index: StudioIndex }) {
         )}
       </Field>
       {saved ? (
-        <div className="grid gap-2">
-          <h3 className="text-sm font-medium text-fg">In this project</h3>
+        <div className="grid gap-4">
+          <h3 className="text-sm font-medium text-fg">Studio items</h3>
           {members?.length ? (
             <ul className="grid gap-1">
               {members.map((item) => (
@@ -55,6 +56,7 @@ export function ProjectsPanel({ index }: { index: StudioIndex }) {
               Nothing yet. Choose this project in an agent, interface, artifact or experiment.
             </p>
           )}
+          <ProjectConversations key={saved.id} projectId={saved.id} />
         </div>
       ) : null}
     </StudioFrame>

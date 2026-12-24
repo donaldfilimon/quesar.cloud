@@ -240,6 +240,11 @@ describe("handleChatRequest", () => {
     expect(vi.mocked(sealConversationAudit).mock.calls[0][1]).toMatchObject({
       instructions: "Answer as a pirate.",
     });
+    expect(vi.mocked(sealConversationAudit).mock.calls[0][5]).toEqual({
+      inputTokens: usage.inputTokens.total,
+      outputTokens: usage.outputTokens.total,
+      durationMs: expect.any(Number),
+    });
     const granted = await run(await save(["searchCatalog"]));
     expect(granted.calls[0].tools?.map((item) => item.name)).toEqual(["searchCatalog"]);
     const foreign = await run("00000000-0000-4000-8000-0000000000bb");

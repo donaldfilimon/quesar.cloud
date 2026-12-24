@@ -5,10 +5,12 @@ import { getSql } from "@/lib/db";
 import { purgeUserData } from "./account-deletion.server";
 import {
   deleteConversation,
+  fileConversation,
   listConversations,
   readConversation,
   searchConversations,
 } from "./conversations.server";
+import { deleteDocument, saveDocument } from "./studio.server";
 
 const newUser = () => `test-${randomUUID()}`;
 beforeEach(() => {
@@ -114,6 +116,42 @@ describe("conversation history", () => {
     expect(await searchConversations(owner, "desk", "re: and then")).toMatchObject(found);
     expect(await searchConversations(owner, "console", "heron")).toMatchObject({
       conversations: [],
+    });
+  });
+
+  it("files a conversation under its owner's project only, and later turns follow", async () => {
+    const owner = newUser();
+    const other = newUser();
+    const id = await converse(owner, ["one"]);
+    const project = async (userId: string) => {
+      const saved = await saveDocument(userId, {
+        kind: "project",
+        content: { title: "p", description: "" },
+      });
+      if (!saved.ok) throw new Error(saved.message);
+      return saved.document.id;
+    };
+    const mine = await project(owner);
+    expect(await fileConversation(owner, id, await project(other))).toMatchObject({ ok: false });
+    expect(await fileConversation(other, id, null)).toMatchObject({ ok: false });
+    expect(await fileConversation(owner, id, mine)).toEqual({ ok: true });
+    await sealConversationAudit(
+      owner,
+      { messages: [{ role: "user", content: "two" }], reply: "re: two" },
+      "xai",
+      "m",
+      { conversationId: id, surface: "desk", variant: null },
+    );
+    const sql = await getSql();
+    expect(
+      await sql`select distinct project_id from conversation_audits where conversation_id = ${id}`,
+    ).toEqual([{ project_id: mine }]);
+    expect(await listConversations(owner, undefined, { projectId: mine })).toMatchObject({
+      conversations: [{ id, exchanges: 2, projectId: mine }],
+    });
+    await deleteDocument(owner, mine);
+    expect(await listConversations(owner)).toMatchObject({
+      conversations: [{ id, projectId: null }],
     });
   });
 
