@@ -13,7 +13,8 @@ export const Route = createFileRoute("/studio")({
       { title: "Studio — Quesar" },
       {
         name: "description",
-        content: "Your own agents, generated interfaces, artifacts and projects, sealed at rest.",
+        content:
+          "Your own agents, generated interfaces, artifacts, projects and experiments, sealed at rest.",
       },
       { name: "robots", content: "noindex" },
     ],
@@ -31,7 +32,7 @@ function StudioPage() {
           <PageHero
             eyebrow="Studio"
             title="Build your own."
-            lede="Agents, interfaces, artifacts and projects, private to your account. Each save is a sealed version you can undo."
+            lede="Agents, interfaces, artifacts, projects and experiments, private to your account. Each save is a sealed version you can undo."
           />
           <Section>
             <StudioTabs

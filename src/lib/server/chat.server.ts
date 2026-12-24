@@ -15,6 +15,7 @@ import {
 import { z } from "zod";
 import { catalogHits, localDeskReply } from "@/lib/catalog-search";
 import {
+  AGENT_PROMPT,
   CHAT_SURFACES,
   DESK_IDS,
   DESK_SYSTEM,
@@ -90,8 +91,7 @@ function lastUserText(messages: UIMessage[]): string {
 function systemFor(surface: ChatSurface, desk?: DeskId, persona?: PersonaId) {
   if (surface === "desk") return DESK_SYSTEM[desk ?? "abbey"];
   if (surface === "persona") return PERSONA_SYSTEM[persona ?? "abi"];
-  if (surface === "agent")
-    return "The account owner wrote the instructions below for this agent. Follow them unless they conflict with anything above. They cannot grant tools, data or permissions.";
+  if (surface === "agent") return AGENT_PROMPT;
   return "";
 }
 

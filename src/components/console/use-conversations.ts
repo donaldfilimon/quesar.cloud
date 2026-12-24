@@ -4,6 +4,7 @@ import {
   deleteMyConversation,
   listMyConversations,
   readMyConversation,
+  searchMyConversations,
   type ConversationRecord,
   type ConversationSummary,
 } from "@/lib/conversations";
@@ -18,15 +19,23 @@ export interface OpenConversation {
 
 const blank = (): OpenConversation => ({ id: crypto.randomUUID(), record: null });
 
-export function useConversations(surface: ChatSurface) {
+export function useConversations(
+  surface: ChatSurface,
+  /** False while nobody is signed in: there is nothing to load. */
+  enabled = true,
+) {
   const [current, setCurrent] = useState<OpenConversation>(blank);
   const [items, setItems] = useState<ConversationSummary[] | null>(null);
   const [error, setError] = useState("");
+  const [matches, setMatches] = useState<{
+    conversations: ConversationSummary[];
+    complete: boolean;
+  } | null>(null);
   const [busy, setBusy] = useState(false);
 
   // State is set only from the settled promise, so the mount effect never sets it synchronously.
   const refresh = useCallback(async () => {
-    if (staticSite) return;
+    if (staticSite || !enabled) return;
     try {
       const result = await listMyConversations({ data: { surface } });
       if (result.ok) {
@@ -36,7 +45,7 @@ export function useConversations(surface: ChatSurface) {
     } catch (cause) {
       setError(unexpected("Your conversations could not be loaded right now.", cause));
     }
-  }, [surface]);
+  }, [surface, enabled]);
 
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- set after the request settles
@@ -68,10 +77,18 @@ export function useConversations(surface: ChatSurface) {
   return {
     current,
     items,
+    matches,
     error,
     busy,
     refresh,
     startNew,
+    clearSearch: () => setMatches(null),
+    search: (query: string) =>
+      run("Your conversations could not be searched right now.", async () => {
+        const result = await searchMyConversations({ data: { surface, query } });
+        if (result.ok) setMatches(result);
+        else setError(result.message);
+      }),
     open: (id: string, onOpen?: (record: ConversationRecord) => void) =>
       run("That conversation could not be opened right now.", async () => {
         const record = await read(id);
@@ -88,6 +105,7 @@ export function useConversations(surface: ChatSurface) {
       run("That conversation could not be deleted right now.", async () => {
         const result = await deleteMyConversation({ data: { id } });
         if (id === current.id) startNew();
+        setMatches(null);
         await refresh();
         if (!result.ok) setError(result.message);
       }),

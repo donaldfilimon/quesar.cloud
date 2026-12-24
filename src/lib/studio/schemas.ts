@@ -2,7 +2,7 @@
 import { z } from "zod";
 import { ACTION_IDS, AGENT_TOOL_IDS, FEED_IDS, METRIC_IDS } from "./registry";
 
-export const DOCUMENT_KINDS = ["agent", "interface", "artifact", "project"] as const;
+export const DOCUMENT_KINDS = ["agent", "interface", "artifact", "project", "experiment"] as const;
 export type DocumentKind = (typeof DOCUMENT_KINDS)[number];
 
 const MAX_DEPTH = 4;
@@ -108,7 +108,45 @@ export const projectSchema = z.strictObject({
 });
 export type ProjectDocument = z.infer<typeof projectSchema>;
 
+const runBase = {
+  agentId: z.uuid(),
+  agentTitle: line(80),
+  /** Wall-clock time of the whole request, audit included. */
+  elapsedMs: z.number().int().nonnegative(),
+};
+export const experimentSchema = z
+  .strictObject({
+    title: line(80),
+    prompt: line(8000),
+    ranAt: z.iso.datetime(),
+    runs: z
+      .array(
+        z.discriminatedUnion("ok", [
+          z.strictObject({
+            ...runBase,
+            ok: z.literal(true),
+            reply: z.string().min(1),
+            model: z.string(),
+            auditId: z.uuid(),
+          }),
+          z.strictObject({ ...runBase, ok: z.literal(false), message: z.string() }),
+        ]),
+      )
+      .min(2)
+      .max(3),
+    /** The agent whose reply the owner preferred. */
+    preferred: z.uuid().nullable(),
+    notes: z.string().max(4000),
+  })
+  .refine(
+    ({ preferred, runs }) =>
+      preferred === null || runs.some((run) => run.ok && run.agentId === preferred),
+    "Choose one of the replies in this experiment.",
+  );
+export type ExperimentDocument = z.infer<typeof experimentSchema>;
+
 export interface DocumentContent {
+  experiment: ExperimentDocument;
   agent: AgentDocument;
   interface: InterfaceDocument;
   artifact: ArtifactDocument;
@@ -120,6 +158,7 @@ const SCHEMAS = {
   interface: interfaceSchema,
   artifact: artifactSchema,
   project: projectSchema,
+  experiment: experimentSchema,
 };
 
 export function parseContent<K extends DocumentKind>(

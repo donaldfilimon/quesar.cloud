@@ -32,3 +32,18 @@ export const deleteMyConversation = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) =>
     (await import("./server/conversations.server")).deleteConversation(context.userId, data.id),
   );
+
+export const searchMyConversations = createServerFn({ method: "POST" })
+  .middleware([authMiddleware])
+  .validator((input: unknown) =>
+    z
+      .object({ surface: z.enum(CHAT_SURFACES), query: z.string().trim().min(2).max(200) })
+      .parse(input),
+  )
+  .handler(async ({ context, data }) =>
+    (await import("./server/conversations.server")).searchConversations(
+      context.userId,
+      data.surface,
+      data.query,
+    ),
+  );

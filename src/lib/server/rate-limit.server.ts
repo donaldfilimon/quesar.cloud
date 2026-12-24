@@ -18,6 +18,7 @@ export const LIMITS = {
   inquiry: { windowMs: 10 * 60_000, max: 5 },
   telemetry: { windowMs: 60_000, max: 120 },
   cspReport: { windowMs: 60_000, max: 60 },
+  api: { windowMs: 60_000, max: 60 },
   workspace: { windowMs: 60_000, max: 60 },
 } as const satisfies Record<string, Limit>;
 
