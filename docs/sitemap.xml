@@ -2,6 +2,9 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://quesar.cloud/</loc></url>
   <url><loc>https://quesar.cloud/abbey</loc></url>
+  <url><loc>https://quesar.cloud/abbey-app</loc></url>
+  <url><loc>https://quesar.cloud/abbey-app/privacy</loc></url>
+  <url><loc>https://quesar.cloud/abbey-app/support</loc></url>
   <url><loc>https://quesar.cloud/abi</loc></url>
   <url><loc>https://quesar.cloud/about</loc></url>
   <url><loc>https://quesar.cloud/apps</loc></url>
@@ -55,7 +58,9 @@
   <url><loc>https://quesar.cloud/privacy</loc></url>
   <url><loc>https://quesar.cloud/products</loc></url>
   <url><loc>https://quesar.cloud/products/abbey</loc></url>
+  <url><loc>https://quesar.cloud/products/abbey-app</loc></url>
   <url><loc>https://quesar.cloud/products/abi</loc></url>
+  <url><loc>https://quesar.cloud/products/darkmind</loc></url>
   <url><loc>https://quesar.cloud/products/quasar</loc></url>
   <url><loc>https://quesar.cloud/products/wdbx</loc></url>
   <url><loc>https://quesar.cloud/projects</loc></url>

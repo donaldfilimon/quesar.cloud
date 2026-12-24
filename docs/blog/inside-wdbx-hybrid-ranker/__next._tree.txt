@@ -1,6 +1,6 @@
-:HL["/_next/static/css/a7ed1df92bfcefb9.css","style"]
+:HL["/_next/static/css/f8e50173a38f84cd.css","style"]
 :HL["/_next/static/css/1a08ea411c815873.css","style"]
 3:[["children",{"s":"__PAGE__","h":160}]]
 2:[["children",{"s":{"n":"slug","t":"d","k":"inside-wdbx-hybrid-ranker","s":[]},"h":65632,"c":"$Q3"}]]
 1:[["children",{"s":"blog","h":131168,"c":"$Q2"}]]
-0:{"b":"ed02542d9c1c","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}
+0:{"b":"5d0fbaf2fa19","t":{"t":{"s":"","h":131152,"c":"$Q1"}}}

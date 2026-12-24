@@ -12,7 +12,7 @@
 - [Benchmarks — Quesar](https://quesar.cloud/benchmarks): Configuration facts, interactive models and workload notes. Not a borrowed scoreboard.
 - [Cell machine — research automaton](https://quesar.cloud/cell-machine): Playable cellular automaton. Founder research, not a Quesar product surface.
 - [Changelog — Quesar](https://quesar.cloud/changelog): Release history for Quesar and the MLAI stack: the Rust-era milestones, with the superseded Zig history kept as an archive.
-- [Abbey Companion — Quesar](https://quesar.cloud/companion): Browser orientation to companion concepts. Native implementation and device acceptance require separate source evidence.
+- [Abbey Companion — Quesar](https://quesar.cloud/companion): Browser illustration of companion concepts: threads, claims, and memory. The native app for iPhone, iPad and Mac is Abbey AI, in open TestFlight beta.
 - [Company — MLAI](https://quesar.cloud/company): MLAI: founder-led AI engineering, source references, implementation boundaries, and proposed engagement scopes.
 - [Contact — MLAI](https://quesar.cloud/contact): Discuss an MLAI engineering scope. The static preview requests an email draft; a configured server can accept an inquiry through the form.
 - [Live demo — WDBX in-browser miniature](https://quesar.cloud/demo): Run an in-browser WDBX query-path miniature with cosine search over deterministic embeddings, an illustrative partition model, MVCC snapshots, and a…
@@ -34,9 +34,11 @@
 - [Abbey workspace — Quesar](https://quesar.cloud/workspace): In-browser Abbey document workspace. The shipping app uses SQLite, a Python worker, and an optional local model.
 
 ## Products
-- [Products — Quesar, ABI, Abbey, WDBX](https://quesar.cloud/products): Product journeys for ABI, Abbey, WDBX, and Quasar with availability and limits named.
+- [Products — Abbey AI, DarkMind, ABI, WDBX](https://quesar.cloud/products): Abbey AI, DarkMind, ABI, Abbey, WDBX, and Quasar, each with its availability and limits named.
 - [Abbey — Quesar](https://quesar.cloud/products/abbey): Explore a browser document workspace and its optional configured server model-request path.
+- [Abbey AI — Quesar](https://quesar.cloud/products/abbey-app): An AI chat app for iPhone, iPad and Mac, with three personas, memories you choose, and things you can make and use.
 - [ABI — Quesar](https://quesar.cloud/products/abi): Explore deterministic persona routing, template completion, and source-defined tools.
+- [DarkMind — Quesar](https://quesar.cloud/products/darkmind): Train and serve AI models on your own computer, from open base models and your own examples.
 - [Quasar — Quesar](https://quesar.cloud/products/quasar): Generate a Next.js website and preview it on your own machine.
 - [WDBX — Quesar](https://quesar.cloud/products/wdbx): Store durable records and retrieve vectors with inspectable provenance.
 
@@ -145,6 +147,11 @@
 - [Film — Showcase](https://quesar.cloud/showcase/film): The full scene-library film on the shared timeline engine. Atmosphere, not a measured result.
 - [Mega — Showcase](https://quesar.cloud/showcase/mega): The ~4.7-minute mega-trailer: kinetic beats and film scenes over a 3D neural field.
 - [Trailer — Showcase](https://quesar.cloud/showcase/trailer): The 62-second MLAI vision trailer, rendered live in the browser. Orientation, not a benchmark.
+
+## Abbey app
+- [Abbey AI — chat app for iPhone, iPad and Mac](https://quesar.cloud/abbey-app): Abbey AI is in open TestFlight beta: three personas, memories you choose, and things you can use. Answers on your device by default.
+- [Abbey AI privacy policy](https://quesar.cloud/abbey-app/privacy): What the Abbey AI app stores, where your messages go when you choose a model, and what MLAI collects through the app: nothing.
+- [Abbey AI support](https://quesar.cloud/abbey-app/support): Help with the Abbey AI beta on iPhone, iPad and Mac: joining, choosing a model, sync, deleted chats, and how to reach us.
 
 ## Quasar
 - [New site — Quasar](https://quesar.cloud/quasar/new): Create a Next.js site from a prompt with your local Quasar service.
