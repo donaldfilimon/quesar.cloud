@@ -9,8 +9,9 @@ stays the static GitHub Pages site until you move its DNS.
                                         ├→ people service → PostgreSQL
                                         └→ model server (mlx_lm.server)
 
-Tried on 2026-12-24 on one Mac with throwaway data: the older arrangement, where `quesar-server`
-kept the accounts itself. The forwarding above is covered by tests against a stand-in. **Not
+Tried on 2026-12-24 on one Mac with throwaway data and a stand-in model: the browser suite in
+`e2e/server/` passed through both servers (sign-up, passkeys, consent, chat, studio, deletion), a
+request without the key was refused, and a stopped people service came back by itself. **Not
 tried:** a tunnel, a public name, a restart at login, or many visitors.
 
 ## Know this first
