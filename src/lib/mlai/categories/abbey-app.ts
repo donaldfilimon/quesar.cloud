@@ -120,7 +120,7 @@ export const abbeyAppPrivacy = [
   },
   {
     title: "Where your messages go",
-    body: "That depends on the model you choose. Apple Intelligence on your device and Abbey's own engine answer without sending your messages to a model service. If you choose Claude, a relay, a model server or another of your devices, your message goes there, with the chat so far, its attachments, your saved facts, and the instructions, files and open tasks of the chat's project. If you turn on Second Opinions, each model you pick there gets the same. Passages from your other chats go to an outside model only if you set Remember Other Chats to Any Model I Choose. In a voice chat with the camera or screen sharing on, a picture of what it shows goes with what you say. On a Mac, the Code page sends the model or agent you choose there what you ask and what it reads in your project. Each service's own privacy policy applies to what it receives.",
+    body: "That depends on the model you choose. Apple Intelligence on your device and Abbey's own engine answer without sending your messages to a model service. If you choose Claude, a relay, a model server or another of your devices, your message goes there, with the chat so far, its attachments, your saved facts, and the instructions, files and open tasks of the chat's project. If you turn on Second Opinions, each model you pick there gets the same. Passages from your other chats go to an outside model only if you set Remember Other Chats to Any Model I Choose. In a voice chat with the camera or screen sharing on, a picture of what it shows goes with what you say. On a Mac, the Code page sends the model or agent you choose there what you ask and what it reads in your project. What you send from the share sheet can go to the main model you chose, even if a persona has its own. Each service's own privacy policy applies to what it receives.",
   },
   {
     title: "Web search and downloads",
@@ -145,6 +145,10 @@ export const abbeyAppPrivacy = [
   {
     title: "Deleting and exporting",
     body: "You can export your data, delete it by kind, or have older chats deleted automatically, all on the app's Privacy page. A chat you delete stays in Recently Deleted for 30 days. Delete All Chats, and the setting that deletes older chats, remove them at once. We hold no copy, apart from anything you sent us by email or TestFlight.",
+  },
+  {
+    title: "Copies that can stay behind",
+    body: "If you use Claude with your own key or through a relay, a photo or PDF of 64 KB or more in a chat that isn't temporary is uploaded to the Anthropic account that key or relay uses. Deleting the message, the chat or the app doesn't delete that upload; it stays until it is deleted in that account. After Clear Chat, Abbey may still recall words from the chat until you write in it again or quit and reopen Abbey. Turning off iCloud sync doesn't remove what is already in your iCloud. Delete that in Abbey while sync is on, or in your device's iCloud storage settings.",
   },
   {
     title: "Which version this describes",
