@@ -1,13 +1,7 @@
 import { createFileRoute } from "@/framework/router";
-import {
-  BulletList,
-  CopyGrid,
-  HeroStatus,
-  PageClose,
-  PageHero,
-  RouteFrame,
-  Section,
-} from "@/components/site";
+import { AbbeyWindow } from "@/components/abbey-app/abbey-window";
+import { DemoProvider } from "@/components/abbey-app/demo-provider";
+import { BulletList, HeroStatus, PageClose, RouteFrame, Section } from "@/components/site";
 import { StepList } from "@/components/site/lab";
 import { AbbeyBetaButton, AppShot } from "@/components/site/abbey-beta";
 import { abbeyBeta, abbeyShots } from "@/lib/abbey-beta";
@@ -25,49 +19,30 @@ export const Route = createFileRoute("/abbey-app")({
   component: AbbeyAppPage,
 });
 
+/** The app window comes first. Below it are real screenshots, and the same steps and limits it gives. */
 function AbbeyAppPage() {
   return (
     <RouteFrame>
-      <PageHero title={abbeyApp.title} lede={abbeyApp.lede}>
-        <HeroStatus status="development" note={abbeyBeta.release} />
-        <div className="mt-8">
-          <AbbeyBetaButton size="lg" />
+      <DemoProvider>
+        <AbbeyWindow />
+      </DemoProvider>
+      <Section
+        title="The app itself."
+        lede="The window above is a web version you can try. These are screenshots of the app in development, taken December 24, 2026. The beta may look different."
+      >
+        <div className="grid items-center gap-6 md:grid-cols-[3fr_1fr]">
+          <AppShot shot={abbeyShots.macToday} className="h-auto w-full rounded-xl" />
+          <AppShot
+            shot={abbeyShots.iphoneToday}
+            className="mx-auto h-auto w-full max-w-56 rounded-3xl ring-1 ring-border"
+          />
         </div>
-      </PageHero>
-      <Section>
-        <figure>
-          <div className="grid items-center gap-6 md:grid-cols-[3fr_1fr]">
-            <AppShot shot={abbeyShots.macToday} eager className="h-auto w-full rounded-xl" />
-            <AppShot
-              shot={abbeyShots.iphoneToday}
-              eager
-              className="mx-auto h-auto w-full max-w-56 rounded-3xl ring-1 ring-border"
-            />
-          </div>
-          <figcaption className="mt-4 text-sm text-muted-foreground">
-            Screenshots of the app in development, December 24, 2026. The beta may look different.
-          </figcaption>
-        </figure>
-      </Section>
-      <Section title="Talk, remember, make.">
-        <CopyGrid items={abbeyApp.features} columns="sm:grid-cols-2 lg:grid-cols-3" />
-        <div className="mt-10 grid gap-6 md:grid-cols-2">
+        <div className="mt-6 grid gap-6 md:grid-cols-2">
           {abbeyApp.shots.map((shot) => (
             <AppShot key={shot.src} shot={shot} className="h-auto w-full rounded-xl" />
           ))}
         </div>
-      </Section>
-      <Section
-        title="You choose the model."
-        lede="Each chat shows which one is answering. Only the on-device choices keep your messages on your device. If you ask for a web search, the search words are sent out."
-      >
-        <CopyGrid items={abbeyApp.models} />
-      </Section>
-      <Section
-        title="No Abbey account."
-        lede="We collect nothing through the app. Your chats stay on your device, in your own iCloud unless you turn sync off, and with whichever model service you choose."
-      >
-        <div className="grid max-w-xl grid-cols-2 gap-6">
+        <div className="mt-6 grid max-w-xl grid-cols-2 gap-6">
           {abbeyApp.phoneShots.map((shot) => (
             <AppShot
               key={shot.src}
@@ -78,7 +53,10 @@ function AbbeyAppPage() {
         </div>
       </Section>
       <Section id="join" title="Four steps to try it.">
-        <StepList steps={abbeyApp.join} />
+        <HeroStatus status="development" note={abbeyBeta.release} />
+        <div className="mt-8">
+          <StepList steps={abbeyApp.join} />
+        </div>
         <div className="mt-8">
           <AbbeyBetaButton size="lg" />
         </div>
