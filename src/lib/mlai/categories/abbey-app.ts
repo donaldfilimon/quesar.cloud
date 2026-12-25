@@ -148,7 +148,7 @@ export const abbeyAppPrivacy = [
   },
   {
     title: "Copies that can stay behind",
-    body: "If you use Claude with your own key or through a relay, a photo or PDF of 64 KB or more in a chat that isn't temporary is uploaded to the Anthropic account that key or relay uses. Deleting the message, the chat or the app doesn't delete that upload; it stays until it is deleted in that account. After Clear Chat, Abbey may still recall words from the chat until you write in it again or quit and reopen Abbey. Turning off iCloud sync doesn't remove what is already in your iCloud. Delete that in Abbey while sync is on, or in your device's iCloud storage settings.",
+    body: "If you use Claude with your own key or through a relay, a picture or PDF of 64 KB or more in a chat that isn't temporary is uploaded to the Anthropic account that key or relay uses. That includes pictures from the camera or screen sharing in a voice chat. Deleting the message, the chat or the app doesn't delete that upload, and Abbey has no way to delete it; it stays until it is deleted in that account. After Clear Chat, Abbey may still recall words from the chat until you write in it again or quit and reopen Abbey. An answer you marked as a Good Answer stays longer, with your question, until you forget it in Teach ABI or the chat is deleted for good. Turning off iCloud sync doesn't remove what is already in your iCloud. To delete that, delete it in Abbey while sync is on and working.",
   },
   {
     title: "Which version this describes",
