@@ -116,6 +116,7 @@ async fn long_user_agent_is_cut_on_a_char_boundary() {
         .await
         .unwrap();
     assert_eq!(row.user_agent.as_deref(), Some("a".repeat(511).as_str()));
+    drop(conn);
     db.cleanup().await;
 }
 

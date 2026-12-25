@@ -1,6 +1,6 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { betaZodTool } from "@anthropic-ai/sdk/helpers/beta/zod";
-import { z } from "zod/v4";
+import { z } from "zod";
 import { listSiteFiles, readSiteFile, writeSiteFile } from "./siteFs";
 import type { GenerationEvent } from "../shared/index";
 import { buildSystemPrompt } from "./systemPrompt";

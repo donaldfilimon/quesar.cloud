@@ -43,7 +43,7 @@ fn agent(title: &str, tools: Value) -> Value {
     json!({ "title": title, "description": "", "instructions": format!("be {title}"), "tools": tools })
 }
 
-async fn count(h: &Harness, sql: &str) -> i64 {
+async fn count(h: &Harness, sql: &'static str) -> i64 {
     sqlx::query_scalar(sql).fetch_one(&h.db.pool).await.unwrap()
 }
 

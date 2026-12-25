@@ -1,7 +1,7 @@
 // Vendored from mlai `apps/quasar/packages/shared/src/index.ts` at b6f3686
 // (donaldfilimon/MLAI-CORPORATION-WWW): the `@quasar/shared` wire types, request
 // schemas and `slugify`. The schemas are written against zod 4 (quesar's pin);
-// the service validates with zod 3, and both accept the same bodies.
+// the service validates with zod 4 too, and both accept the same bodies.
 import { z } from "zod";
 
 export type SiteStatus = "idle" | "generating" | "error";

@@ -150,7 +150,9 @@ async fn apply_one(
 ) -> Result<(), sqlx::Error> {
     let mut tx = sqlx::Connection::begin(&mut *connection).await?;
     // `raw_sql` uses the simple-query protocol, which runs a multi-statement file whole.
-    sqlx::raw_sql(text).execute(&mut *tx).await?;
+    sqlx::raw_sql(sqlx::AssertSqlSafe(text))
+        .execute(&mut *tx)
+        .await?;
     sqlx::query("INSERT INTO _migrations (name) VALUES ($1)")
         .bind(name)
         .execute(&mut *tx)

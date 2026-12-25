@@ -49,7 +49,7 @@ fn parts(reply: &common::Reply) -> Vec<Value> {
         .collect()
 }
 
-async fn count(h: &Harness, sql: &str) -> i64 {
+async fn count(h: &Harness, sql: &'static str) -> i64 {
     sqlx::query_scalar(sql).fetch_one(&h.db.pool).await.unwrap()
 }
 

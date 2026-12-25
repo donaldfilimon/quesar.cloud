@@ -43,12 +43,12 @@ pub async fn create(
     now: OffsetDateTime,
 ) -> Result<(SessionRow, SecretToken), AuthError> {
     let token = SecretToken::generate();
-    let row: SessionRow = sqlx::query_as(&format!(
+    let row: SessionRow = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "insert into auth_sessions
            (id, user_id, token_hash, created_at, updated_at, expires_at, ip_address, user_agent)
          values ($1, $2, $3, $4, $4, $5, $6, $7)
          returning {SESSION_COLUMNS}"
-    ))
+    )))
     .bind(new_id())
     .bind(user_id)
     .bind(token.hash().to_vec())
@@ -83,9 +83,9 @@ pub async fn resolve(
     token: &str,
     now: OffsetDateTime,
 ) -> Result<Option<(SessionRow, UserRow, bool)>, AuthError> {
-    let row: Option<SessionRow> = sqlx::query_as(&format!(
+    let row: Option<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "select {SESSION_COLUMNS} from auth_sessions where token_hash = $1"
-    ))
+    )))
     .bind(token_hash(token).to_vec())
     .fetch_optional(pool)
     .await?;
@@ -132,11 +132,11 @@ pub async fn refresh_if_due(
     if row.expires_at - SESSION_TTL + UPDATE_AGE > now {
         return Ok(Some((row, false)));
     }
-    let refreshed: Option<SessionRow> = sqlx::query_as(&format!(
+    let refreshed: Option<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "update auth_sessions set expires_at = $2, updated_at = $3
          where id = $1 and expires_at = $4 and expires_at > $3
          returning {SESSION_COLUMNS}"
-    ))
+    )))
     .bind(&row.id)
     .bind(now + SESSION_TTL)
     .bind(now)
@@ -147,9 +147,9 @@ pub async fn refresh_if_due(
         return Ok(Some((updated, true)));
     }
     // Lost a race: the row is revoked, expired, or already refreshed.
-    let current: Option<SessionRow> = sqlx::query_as(&format!(
+    let current: Option<SessionRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "select {SESSION_COLUMNS} from auth_sessions where id = $1 and expires_at > $2"
-    ))
+    )))
     .bind(&row.id)
     .bind(now)
     .fetch_optional(pool)
@@ -202,11 +202,11 @@ pub async fn list(
     user_id: &str,
     now: OffsetDateTime,
 ) -> Result<Vec<SessionRow>, AuthError> {
-    Ok(sqlx::query_as(&format!(
+    Ok(sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "select {SESSION_COLUMNS} from auth_sessions
          where user_id = $1 and expires_at > $2
          order by created_at desc, id"
-    ))
+    )))
     .bind(user_id)
     .bind(now)
     .fetch_all(pool)

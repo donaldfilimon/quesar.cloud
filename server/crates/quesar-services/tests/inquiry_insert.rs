@@ -50,9 +50,9 @@ async fn rows(pool: &PgPool) -> Vec<(Option<String>, String, String, String, Str
 /// The SQLSTATE of a failed `select … nowait`.
 async fn nowait_code(pool: &PgPool, mode: &str, id: &str) -> Option<String> {
     let mut tx = pool.begin().await.unwrap();
-    let outcome = sqlx::query(&format!(
+    let outcome = sqlx::query(sqlx::AssertSqlSafe(format!(
         r#"select id from "user" where id = $1 for {mode} nowait"#
-    ))
+    )))
     .bind(id)
     .fetch_optional(&mut *tx)
     .await;

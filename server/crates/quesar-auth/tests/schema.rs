@@ -76,11 +76,13 @@ async fn insert_flow(pool: &PgPool, id: &str, kind: &str, user: Option<&str>) ->
 }
 
 async fn count(pool: &PgPool, table: &str) -> i64 {
-    sqlx::query(&format!("select count(*) as n from {table}"))
-        .fetch_one(pool)
-        .await
-        .unwrap()
-        .get("n")
+    sqlx::query(sqlx::AssertSqlSafe(format!(
+        "select count(*) as n from {table}"
+    )))
+    .fetch_one(pool)
+    .await
+    .unwrap()
+    .get("n")
 }
 
 #[tokio::test]

@@ -290,10 +290,12 @@ async fn nothing_is_stored() {
         if matches!(table.as_str(), "rate_limits" | "_migrations") {
             continue;
         }
-        let count: i64 = sqlx::query_scalar(&format!("select count(*) from \"{table}\""))
-            .fetch_one(&h.db.pool)
-            .await
-            .unwrap();
+        let count: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+            "select count(*) from \"{table}\""
+        )))
+        .fetch_one(&h.db.pool)
+        .await
+        .unwrap();
         assert_eq!(count, 0, "{table} has rows");
     }
     h.finish().await;

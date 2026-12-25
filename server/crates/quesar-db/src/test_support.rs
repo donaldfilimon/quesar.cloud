@@ -13,6 +13,7 @@ static COUNTER: AtomicU32 = AtomicU32::new(0);
 // A heavily loaded test host can spend longer connecting than a live request
 // should wait. Keep that headroom in fixtures only.
 const TEST_ACQUIRE_TIMEOUT: Duration = Duration::from_secs(30);
+const CLOSE_TIMEOUT: Duration = Duration::from_secs(30);
 
 /// An empty or whitespace-only value (`TEST_DATABASE_URL= cargo test`) is unset.
 fn configured_url(raw: Option<String>) -> Option<String> {
@@ -55,7 +56,7 @@ impl TestDatabase {
         let mut connection = PgConnection::connect_with(&admin)
             .await
             .unwrap_or_else(|error| panic!("cannot reach TEST_DATABASE_URL: {error}"));
-        sqlx::query(&format!("CREATE DATABASE \"{name}\""))
+        sqlx::query(sqlx::AssertSqlSafe(format!("CREATE DATABASE \"{name}\"")))
             .execute(&mut connection)
             .await
             .unwrap_or_else(|error| panic!("cannot create {name}: {error}"));
@@ -81,7 +82,10 @@ impl TestDatabase {
 
     /// Closes the pool and drops the database.
     pub async fn cleanup(mut self) {
-        self.pool.close().await;
+        // Closing waits for every connection, so one still held would hang the test.
+        tokio::time::timeout(CLOSE_TIMEOUT, self.pool.close())
+            .await
+            .expect("drop every connection and transaction before cleanup");
         drop_database(&self.admin, &self.name).await;
         self.cleaned = true;
     }
@@ -109,9 +113,11 @@ impl Drop for TestDatabase {
 
 async fn drop_database(admin: &PgConnectOptions, name: &str) {
     if let Ok(mut connection) = PgConnection::connect_with(admin).await {
-        let _ = sqlx::query(&format!("DROP DATABASE IF EXISTS \"{name}\" WITH (FORCE)"))
-            .execute(&mut connection)
-            .await;
+        let _ = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "DROP DATABASE IF EXISTS \"{name}\" WITH (FORCE)"
+        )))
+        .execute(&mut connection)
+        .await;
     }
 }
 

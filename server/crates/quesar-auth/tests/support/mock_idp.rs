@@ -122,7 +122,7 @@ pub fn sign(claims: &Value, signing: Signing) -> String {
         Signing::Hs256 => encode(
             Algorithm::HS256,
             PRIMARY_KID,
-            &EncodingKey::from_secret(b"not-a-real-secret"),
+            &EncodingKey::from_secret(b"not-a-real-secret").expect("fixture key"),
         ),
         Signing::NoneAlg => format!(
             "{}.{}.",

@@ -345,12 +345,12 @@ impl Console<'_> {
                 "select min(version) from studio_versions where document_id = $1 and version > $4"
             }
         };
-        let moved = sqlx::query(&format!(
+        let moved = sqlx::query(sqlx::AssertSqlSafe(format!(
             "update studio_documents set head = target.version, updated_at = $5
              from ({target}) as target (version)
              where id = $1 and user_id = $2 and kind = $3 and head = $4
                and target.version is not null"
-        ))
+        )))
         .bind(id)
         .bind(user_id)
         .bind(kind.name())

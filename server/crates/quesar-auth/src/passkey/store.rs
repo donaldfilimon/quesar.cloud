@@ -14,9 +14,9 @@ const COLUMNS: &str = "id, user_id, user_handle, credential_id, credential, name
 
 /// The user's keys, oldest first.
 pub async fn list(pool: &PgPool, user_id: &str) -> Result<Vec<PasskeyRow>, AuthError> {
-    Ok(sqlx::query_as(&format!(
+    Ok(sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "select {COLUMNS} from auth_passkeys where user_id = $1 order by created_at, id"
-    ))
+    )))
     .bind(user_id)
     .fetch_all(pool)
     .await?)
@@ -106,13 +106,13 @@ pub async fn insert(
     if existing.is_some_and(|handle| handle != new.user_handle) {
         return Ok(Inserted::HandleMismatch);
     }
-    let row: Option<PasskeyRow> = sqlx::query_as(&format!(
+    let row: Option<PasskeyRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "insert into auth_passkeys
            (id, user_id, user_handle, credential_id, credential, name, device_type, backed_up, created_at)
          values ($1, $2, $3, $4, $5, $6, $7, $8, $9)
          on conflict (credential_id) do nothing
          returning {COLUMNS}"
-    ))
+    )))
     .bind(new_id())
     .bind(new.user_id)
     .bind(new.user_handle)
@@ -144,9 +144,9 @@ pub async fn lock_by_credential_id(
     tx: &mut PgConnection,
     credential_id: &[u8],
 ) -> Result<Option<PasskeyRow>, AuthError> {
-    Ok(sqlx::query_as(&format!(
+    Ok(sqlx::query_as(sqlx::AssertSqlSafe(format!(
         "select {COLUMNS} from auth_passkeys where credential_id = $1 for update"
-    ))
+    )))
     .bind(credential_id)
     .fetch_optional(&mut *tx)
     .await?)

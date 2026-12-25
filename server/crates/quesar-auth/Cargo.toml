@@ -18,9 +18,9 @@ test-support = ["dep:axum", "dep:tokio"]
 argon2 = { version = "0.5", features = ["zeroize"] }
 base64 = "0.22"
 http = "1"
-# `rust_crypto`: jsonwebtoken 10 requires exactly one crypto backend and
+# `rust_crypto`: jsonwebtoken requires exactly one crypto backend and
 #   panics at the first verify without one. Pure Rust, like the rest here.
-jsonwebtoken = { version = "10", features = ["rust_crypto"] }
+jsonwebtoken = { version = "12", features = ["rust_crypto"] }
 p256 = { version = "0.13", default-features = false, features = ["ecdsa", "pem", "std"] }
 rand = "0.8"
 reqwest = { version = "0.12", default-features = false, features = ["rustls-tls"] }
@@ -43,7 +43,7 @@ webauthn-rs = { version = "0.5", features = ["danger-allow-state-serialisation",
 zeroize = "1"
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio"], optional = true }
 tokio = { version = "1", features = ["net", "rt", "sync"], optional = true }
-sqlx = { version = "0.8", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki", "derive", "time", "json", "uuid"] }
+sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki", "derive", "time", "json", "uuid"] }
 
 [dev-dependencies]
 quesar-auth = { path = ".", features = ["test-support"] }

@@ -188,9 +188,9 @@ pub async fn resolve(
     .fetch_optional(&mut *tx)
     .await?;
     if let Some((account_id, user_id)) = existing {
-        let user: Option<UserRow> = sqlx::query_as(&format!(
+        let user: Option<UserRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
             r#"select {USER_COLUMNS} from "user" where id = $1 for update"#
-        ))
+        )))
         .bind(&user_id)
         .fetch_optional(&mut *tx)
         .await?;
@@ -199,10 +199,10 @@ pub async fn resolve(
             return Ok(Outcome::Refused(Refusal::AccountNotLinked));
         };
         if local_verified && !user.email_verified && user.email == email {
-            user = sqlx::query_as(&format!(
+            user = sqlx::query_as(sqlx::AssertSqlSafe(format!(
                 r#"update "user" set "emailVerified" = true, "updatedAt" = $2
                    where id = $1 returning {USER_COLUMNS}"#
-            ))
+            )))
             .bind(&user.id)
             .bind(now)
             .fetch_one(&mut *tx)
@@ -217,9 +217,9 @@ pub async fn resolve(
     // 4. A user with this address exists: link only on a verified assertion
     //    from a provider that makes one, and only if the local address was
     //    verified too (`requireLocalEmailVerified`, Contradiction 3).
-    let by_email: Option<UserRow> = sqlx::query_as(&format!(
+    let by_email: Option<UserRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         r#"select {USER_COLUMNS} from "user" where email = $1 for update"#
-    ))
+    )))
     .bind(&email)
     .fetch_optional(&mut *tx)
     .await?;
@@ -234,12 +234,12 @@ pub async fn resolve(
 
     // 5. A new user. The unique email decides a race with a password sign-up,
     //    which does not take our lock: the loser sees the address as taken.
-    let created: Option<UserRow> = sqlx::query_as(&format!(
+    let created: Option<UserRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         r#"insert into "user" (id, name, email, "emailVerified", image, "createdAt", "updatedAt")
            values ($1, $2, $3, $4, $5, $6, $6)
            on conflict (email) do nothing
            returning {USER_COLUMNS}"#
-    ))
+    )))
     .bind(new_id())
     .bind(new_user_name(identity, &email))
     .bind(&email)

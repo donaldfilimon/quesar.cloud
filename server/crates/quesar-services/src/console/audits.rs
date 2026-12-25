@@ -214,11 +214,11 @@ impl Console<'_> {
         owner: Option<&str>,
     ) -> Result<Vec<AuditSummary>, AuthError> {
         self.log(access, "requested").await?;
-        let rows = sqlx::query_as::<_, SummaryRow>(&format!(
+        let rows = sqlx::query_as::<_, SummaryRow>(sqlx::AssertSqlSafe(format!(
             "select {SUMMARY} from conversation_audits
              where expires_at > $1 and ($2::text is null or user_id = $2)
              order by created_at desc, seq desc limit {LIST_LIMIT}"
-        ))
+        )))
         .bind(self.now())
         .bind(owner)
         .fetch_all(self.pool)
@@ -260,10 +260,10 @@ impl Console<'_> {
         };
         self.log(access, "requested").await?;
         let owner = (access.actor == Actor::User).then_some(access.actor_id);
-        let row = sqlx::query_as::<_, SealedRow>(&format!(
+        let row = sqlx::query_as::<_, SealedRow>(sqlx::AssertSqlSafe(format!(
             "select {SUMMARY}, sealed, content_digest from conversation_audits
              where id = $1 and expires_at > $2 and ($3::text is null or user_id = $3)"
-        ))
+        )))
         .bind(id)
         .bind(self.now())
         .bind(owner)

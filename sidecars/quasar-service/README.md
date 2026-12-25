@@ -25,7 +25,7 @@ Original merge changes:
 
 - The two workspace packages became one project. `@quasar/shared` is now the
   relative import `../shared/index`, and `package.json` merges both packages'
-  dependencies (zod takes the service's `^3.25.0`).
+  dependencies (zod was the service's `^3.25.0`; since 2026-12-24 it is `^4.6.7`).
 - `src/index.ts` finds the template at `../templates/next-site` (it was
   `../../../templates/next-site`).
 - `tsconfig.json` inlines mlai's `apps/quasar/tsconfig.base.json` and adds

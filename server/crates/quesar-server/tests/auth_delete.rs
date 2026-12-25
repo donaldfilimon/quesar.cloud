@@ -23,7 +23,7 @@ async fn user_id(h: &Harness, email: &str) -> String {
         .unwrap()
 }
 
-async fn count(h: &Harness, sql: &str, bind: &str) -> i64 {
+async fn count(h: &Harness, sql: &'static str, bind: &str) -> i64 {
     sqlx::query_scalar(sql)
         .bind(bind)
         .fetch_one(&h.db.pool)

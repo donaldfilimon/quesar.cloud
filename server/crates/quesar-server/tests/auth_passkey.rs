@@ -116,7 +116,7 @@ async fn sign_in(h: &Harness, browser: &mut SoftBrowser, credential_id: &str) ->
     sign_in_verify(h, &ceremony, &credential).await
 }
 
-async fn count(h: &Harness, sql: &str) -> i64 {
+async fn count(h: &Harness, sql: &'static str) -> i64 {
     sqlx::query_scalar(sql).fetch_one(&h.db.pool).await.unwrap()
 }
 

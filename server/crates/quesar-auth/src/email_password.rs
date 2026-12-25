@@ -70,12 +70,12 @@ pub async fn create_user_with_password(
     hash: &PhcString,
     now: OffsetDateTime,
 ) -> Result<NewUser, AuthError> {
-    let user: Option<UserRow> = sqlx::query_as(&format!(
+    let user: Option<UserRow> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
         r#"insert into "user" (id, name, email, "emailVerified", "createdAt", "updatedAt")
            values ($1, $2, $3, false, $4, $4)
            on conflict (email) do nothing
            returning {USER_COLUMNS}"#
-    ))
+    )))
     .bind(new_id())
     .bind(name)
     .bind(email)
@@ -167,10 +167,10 @@ pub async fn rename(
     name: &str,
     now: OffsetDateTime,
 ) -> Result<Option<UserRow>, AuthError> {
-    Ok(sqlx::query_as(&format!(
+    Ok(sqlx::query_as(sqlx::AssertSqlSafe(format!(
         r#"update "user" set name = $2, "updatedAt" = $3 where id = $1
            returning {USER_COLUMNS}"#
-    ))
+    )))
     .bind(user_id)
     .bind(name)
     .bind(now)

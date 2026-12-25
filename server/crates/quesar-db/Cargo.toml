@@ -15,8 +15,8 @@ workspace = true
 test-support = []
 
 [dependencies]
-sqlx = { version = "0.8", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki"] }
-tokio = { version = "1", features = ["fs", "rt"] }
+sqlx = { version = "0.9", default-features = false, features = ["postgres", "runtime-tokio", "tls-rustls-ring-webpki"] }
+tokio = { version = "1", features = ["fs", "rt", "time"] }
 tracing = "0.1"
 
 [dev-dependencies]
