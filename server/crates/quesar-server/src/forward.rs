@@ -97,6 +97,9 @@ impl Forward {
             Ok(answer) => {
                 let (mut head, body) = axum::http::Response::from(answer).into_parts();
                 remove_per_connection(&mut head.headers);
+                // The proxy credential belongs only on the upstream request.
+                // Never expose an accidentally reflected credential to a client.
+                head.headers.remove(KEY);
                 Response::from_parts(head, Body::new(body))
             }
             Err(error) => {

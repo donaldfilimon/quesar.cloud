@@ -57,6 +57,9 @@ fn answer(path: &str) -> Response {
                     .append(SET_COOKIE, cookie.parse().unwrap());
             }
             response
+                .headers_mut()
+                .insert("x-darkmind-key", "dh-ours".parse().unwrap());
+            response
         }
         "/api/auth/callback/google" => {
             (StatusCode::FOUND, [(LOCATION, "/dashboard")]).into_response()
@@ -187,6 +190,7 @@ async fn answers_come_back_as_they_are() {
     let signed_in = send("/api/auth/sign-in").await.unwrap();
     let cookies: Vec<_> = signed_in.headers().get_all(SET_COOKIE).iter().collect();
     assert_eq!(cookies, ["a=1; Secure", "b=2; Secure"]);
+    assert!(!signed_in.headers().contains_key("x-darkmind-key"));
 
     // The browser follows this one, not the server.
     let callback = send("/api/auth/callback/google?code=c").await.unwrap();

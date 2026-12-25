@@ -49,8 +49,15 @@ impl std::fmt::Display for ConfigError {
 impl std::error::Error for ConfigError {}
 
 /// The raw environment, trimmed: a blank or whitespace-only value reads as unset.
-#[derive(Debug, Clone, Default)]
+#[derive(Clone, Default)]
 pub struct Environment(HashMap<String, String>);
+
+// Environment may contain arbitrary credentials, not just DARKMIND_KEY.
+impl std::fmt::Debug for Environment {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.debug_struct("Environment").finish_non_exhaustive()
+    }
+}
 
 impl Environment {
     pub fn from_process() -> Self {
@@ -174,6 +181,26 @@ mod tests {
         assert_eq!(environment.read("A"), None);
         assert_eq!(environment.read("B"), Some("value"));
         assert_eq!(environment.read("C"), None);
+    }
+
+    #[test]
+    fn config_debug_never_prints_environment_values() {
+        let config = Config::from_env(Environment::from_pairs([
+            ("QUESAR_API", "darkmind"),
+            ("DARKMIND_URL", "http://127.0.0.1:4242"),
+            ("DARKMIND_KEY", "fixture-forward-secret"),
+            ("UNRELATED_TOKEN", "fixture-another-secret"),
+        ]))
+        .unwrap();
+        for rendered in [format!("{config:?}"), format!("{config:#?}")] {
+            assert!(!rendered.contains("fixture-forward-secret"));
+            assert!(!rendered.contains("fixture-another-secret"));
+            assert!(!rendered.contains("UNRELATED_TOKEN"));
+        }
+        assert_eq!(
+            config.environment.read("UNRELATED_TOKEN"),
+            Some("fixture-another-secret")
+        );
     }
 
     #[test]
