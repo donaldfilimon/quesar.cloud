@@ -65,7 +65,7 @@ export const sources: Source[] = [
     id: "server",
     name: "Local Server",
     place: "A model server you run",
-    stays: "On your own network, nothing leaves it",
+    stays: "Stays on your network, unless its model is a cloud one",
     reach: 1,
     needs: "its address",
   },
@@ -217,7 +217,7 @@ export function goes(source: Source): string {
     case "relay":
       return "Your message goes to your relay, which sends it on to Anthropic.";
     case "server":
-      return "Your message goes to the server you set up. On your own network it stays there. On the internet, it leaves.";
+      return "Your message goes to the server you set up. It stays on your network, unless that server is on the internet or runs the model in the cloud.";
     case "nearby":
       return "Your message goes, encrypted, to a device you paired. If that device answers from a server, it goes there too.";
     default:
